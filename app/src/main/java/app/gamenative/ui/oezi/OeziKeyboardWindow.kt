@@ -140,10 +140,12 @@ internal fun OeziKeyboardWindow(sink: OeziKeySink) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                BarKey("Esc", 38.dp, logic, XKeycode.KEY_ESC)
-                BarKey(stringResource(R.string.oezi_key_console), 60.dp, logic, XKeycode.KEY_GRAVE)
-                BarKey("Tab", 38.dp, logic, XKeycode.KEY_TAB)
-                BarSwitch("F1-12", functionKeys) { functionKeys = !functionKeys }
+                // The small window needs the room for its grip
+                val tight = width < 400.dp
+                BarKey("Esc", if (tight) 32.dp else 38.dp, logic, XKeycode.KEY_ESC)
+                BarKey(stringResource(R.string.oezi_key_console), if (tight) 54.dp else 60.dp, logic, XKeycode.KEY_GRAVE)
+                BarKey("Tab", if (tight) 32.dp else 38.dp, logic, XKeycode.KEY_TAB)
+                BarSwitch(if (tight) "Fn" else "F1-12", if (tight) 28.dp else 44.dp, functionKeys) { functionKeys = !functionKeys }
                 Grip(
                     Modifier.weight(1f),
                     onMove = { dx, dy ->
@@ -278,12 +280,12 @@ private fun BarKey(label: String, width: Dp, logic: OeziKeyLogic, key: XKeycode)
 }
 
 @Composable
-private fun BarSwitch(label: String, on: Boolean, onClick: () -> Unit) = Face(
+private fun BarSwitch(label: String, width: Dp, on: Boolean, onClick: () -> Unit) = Face(
     label = label,
     pressed = on,
     quiet = true,
     small = true,
-    modifier = Modifier.width(44.dp).fillMaxHeight().keyTouch(label, onDown = onClick, onUp = {}),
+    modifier = Modifier.width(width).fillMaxHeight().keyTouch(label, onDown = onClick, onUp = {}),
 )
 
 /** Drawn rather than written, because a font may show these signs as emoji. */
@@ -348,7 +350,7 @@ private fun Face(
 private fun BarIcon(icon: ImageVector, descriptionRes: Int, onClick: () -> Unit) {
     val description = stringResource(descriptionRes)
     Box(
-        Modifier.size(30.dp, 28.dp).keyTouch(icon, onDown = {}, onUp = onClick).semantics { contentDescription = description },
+        Modifier.size(28.dp).keyTouch(icon, onDown = {}, onUp = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, null, tint = Color.White.copy(alpha = 0.86f), modifier = Modifier.size(19.dp))

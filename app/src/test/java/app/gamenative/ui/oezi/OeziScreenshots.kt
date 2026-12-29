@@ -35,6 +35,13 @@ import app.gamenative.ui.theme.PluviaTheme
 import com.winlator.widget.InputControlsView
 import com.winlator.xserver.XKeycode
 import org.json.JSONObject
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -124,14 +131,51 @@ class OeziScreenshots {
 
     @Test fun game() = shot("1-oyun", millis = 4_000) { Game { Menu(visible = false) } }
 
+    private val sent = mutableListOf<String>()
+
     @Composable
     private fun Keyboard() {
-        val nowhere = object : OeziKeySink {
-            override fun press(key: XKeycode) = Unit
-            override fun release(key: XKeycode) = Unit
-            override fun type(codePoint: Int) = Unit
+        val recorder = remember {
+            object : OeziKeySink {
+                override fun press(key: XKeycode) { sent += "+${key.name.removePrefix("KEY_")}" }
+                override fun release(key: XKeycode) { sent += "-${key.name.removePrefix("KEY_")}" }
+                override fun type(codePoint: Int) { sent += String(Character.toChars(codePoint)) }
+            }
         }
-        Game(profile = null) { OeziKeyboardWindow(nowhere) }
+        Game(profile = null) { OeziKeyboardWindow(recorder) }
+    }
+
+    /** Real touches on the drawn keys, the way the thumbs of a player land on them. */
+    @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
+    fun keyboardTyping() {
+        OeziPrefs.keyboardLayout = "de"
+        OeziPrefs.keyboardSize = 1
+        OeziPrefs.keyboardX = 0.5f
+        OeziPrefs.keyboardY = 1f
+        compose.setContent { PluviaTheme { Keyboard() } }
+        fun tap(label: String) = compose.onNodeWithText(label, useUnmergedTree = true).performTouchInput { down(center); up() }
+        listOf("Konsole", "x", "p", "_", "1", "ü").forEach(::tap)
+        assertEquals("+GRAVE -GRAVE +X -X +P -P _ +1 -1 ü", sent.joinToString(" "))
+        sent.clear()
+        // Two fingers at once, and a finger that slides off its key keeps it down until it leaves
+        compose.onNodeWithText("w", useUnmergedTree = true).performTouchInput { down(center); moveBy(Offset(0f, 300f)) }
+        assertEquals("+W", sent.joinToString(" "))
+        compose.onNodeWithText("w", useUnmergedTree = true).performTouchInput { up() }
+        assertEquals("+W -W", sent.joinToString(" "))
+        sent.clear()
+        tap("!#+")
+        tap("@")
+        tap("ABC")
+        tap("q")
+        assertEquals("@ +Q -Q", sent.joinToString(" "))
+        // The grip moves the window and the place is kept
+        compose.onNodeWithContentDescription("Tastatur verschieben").performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(-30f, -20f)) }
+            up()
+        }
+        compose.waitForIdle()
+        assertTrue("${OeziPrefs.keyboardX} ${OeziPrefs.keyboardY}", OeziPrefs.keyboardX < 0.4f && OeziPrefs.keyboardY < 0.5f)
     }
 
     @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
