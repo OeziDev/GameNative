@@ -24,7 +24,6 @@ import app.gamenative.ui.component.QuickMenuAction
 import app.gamenative.ui.component.dialog.createControlLayoutPreviewView
 import app.gamenative.ui.components.BootingSplash
 import app.gamenative.ui.theme.PluviaTheme
-import com.winlator.inputcontrols.ControlElement
 import com.winlator.widget.InputControlsView
 import org.json.JSONObject
 import org.junit.Before
@@ -71,6 +70,8 @@ class OeziScreenshots {
         }
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        // The overlay loads its buttons on the first draw
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
         compose.runOnUiThread { before() }
         compose.mainClock.advanceTimeBy(100)
         compose.runOnUiThread { view.draw(Canvas(bitmap)) }
@@ -123,8 +124,7 @@ class OeziScreenshots {
                 overlay.setControlScale(1.15f)
                 // A selected toggle is drawn like a held button
                 overlay.profile.elements
-                    .filter { it.type == ControlElement.Type.BUTTON }
-                    .filterIndexed { index, _ -> index in listOf(2, 3, 4) }
+                    .filterIndexed { index, _ -> index in listOf(3, 6, 9, 11) }
                     .forEach { it.isSelected = true }
             },
         ) { Game(tune = { overlay = it }) }

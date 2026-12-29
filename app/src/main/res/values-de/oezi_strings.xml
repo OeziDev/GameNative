@@ -18,7 +18,7 @@
     <string name="oezi_style_touch_hint">Wie eine Maus</string>
     <string name="oezi_style_hidden">Versteckt</string>
     <string name="oezi_style_hidden_hint">Freies Bild</string>
-    <string name="oezi_tile_fps">FPS-Anzeige</string>
+    <string name="oezi_tile_fps">FPS-Zähler</string>
     <string name="oezi_tile_edit">Tasten bearbeiten</string>
     <string name="oezi_tile_layouts">Tastenlayouts</string>
     <string name="oezi_tile_menu_button">Ö-Taste</string>

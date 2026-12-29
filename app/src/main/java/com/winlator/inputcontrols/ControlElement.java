@@ -914,7 +914,8 @@ public class ControlElement {
             activeColor = oeziColor(buttonActiveColorCustom ? buttonActiveColor : OEZI_ACCENT, oeziOpacity() * 2.2f);
             strokeWidth = Math.max(2.0f, snappingSize * 0.13f * buttonStrokeScale);
             paint.setStrokeWidth(strokeWidth);
-            paint.setColor(oeziColor(oeziRestColor(), oeziOpacity() * 1.7f));
+            normalColor = oeziColor(oeziRestColor(), oeziOpacity() * 1.9f);
+            paint.setColor(normalColor);
             paint.setStyle(Paint.Style.STROKE);
         }
 
@@ -1241,9 +1242,14 @@ public class ControlElement {
         return OEZI_LINE;
     }
 
+    // Labels the built-in layouts ship with. Anything else was typed by the player and stays as it is.
+    private static final java.util.Set<String> STOCK_KEY_LABELS = new java.util.HashSet<>(Arrays.asList(
+            "MLB", "MRB", "ESC", "TAB", "DEL", "BKSP", "SPACE", "ENTER",
+            "L SHIFT", "R SHIFT", "L CTRL", "R CTRL", "L ALT", "R ALT"));
+
     /** The player's own text, else a word people know: "Shift" and "Left click", not "L SHIFT" and "MLB". */
     private String getOeziLabel() {
-        if (text != null && !text.isEmpty()) return text;
+        if (text != null && !text.isEmpty() && !STOCK_KEY_LABELS.contains(text)) return text;
         if (type == Type.SHOOTER_MODE) return inputControlsView.getContext().getString(app.gamenative.R.string.oezi_key_aim);
         BindingCombo combo = getBindingComboAt(0);
         if (combo.getBindings().size() > 1) return getDisplayText();

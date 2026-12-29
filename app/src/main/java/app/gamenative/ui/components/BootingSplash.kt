@@ -424,11 +424,16 @@ fun BootingSplash(
                 }
 
                 // Status text
+                val percent = if (progress in 0f..0.999f && '%' !in text) {
+                    "  " + stringResource(R.string.performance_hud_percentage_value, (progress * 100).toInt())
+                } else {
+                    ""
+                }
                 Text(
-                    text = text,
+                    text = text + percent,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium,
-                        letterSpacing = 1.sp,
+                        letterSpacing = 0.3.sp,
                         shadow = Shadow(
                             color = scrimColor.copy(alpha = if (useHeroBackdrop) 0.9f else 0f),
                             offset = Offset(0f, 1f),

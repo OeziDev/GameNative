@@ -429,7 +429,7 @@
     <string name="tools_wine_processes_running_hint">%1$d çalışıyor, kapatmak için bir işleme dokunun/tıklayın</string>
     <string name="tools_wine_processes_empty">Çalışan EXE bulunamadı.</string>
     <string name="performance_hud">Performans HUD</string>
-    <string name="performance_hud_description">Oyun içi yer paylaşımını gösterin veya gizleyin.</string>
+    <string name="performance_hud_description">Oyunun üstünde FPS, sıcaklık ve pil bilgisi gösterir.</string>
     <string name="performance_hud_fps_limiter">FPS sınırlayıcı</string>
     <string name="performance_hud_fps_limiter_description">Oyun içi kare hızını sınırlar. En fazla: %1$d Hz.</string>
     <string name="performance_hud_fps_limiter_target">Hedef FPS</string>

@@ -18,7 +18,7 @@
     <string name="oezi_style_touch_hint">Like a mouse</string>
     <string name="oezi_style_hidden">Hidden</string>
     <string name="oezi_style_hidden_hint">Clear screen</string>
-    <string name="oezi_tile_fps">FPS display</string>
+    <string name="oezi_tile_fps">FPS counter</string>
     <string name="oezi_tile_edit">Edit buttons</string>
     <string name="oezi_tile_layouts">Button layouts</string>
     <string name="oezi_tile_menu_button">Ö button</string>

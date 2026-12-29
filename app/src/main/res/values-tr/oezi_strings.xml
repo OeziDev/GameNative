@@ -18,7 +18,7 @@
     <string name="oezi_style_touch_hint">Fare gibi</string>
     <string name="oezi_style_hidden">Gizli</string>
     <string name="oezi_style_hidden_hint">Boş ekran</string>
-    <string name="oezi_tile_fps">FPS göstergesi</string>
+    <string name="oezi_tile_fps">FPS sayacı</string>
     <string name="oezi_tile_edit">Tuşları düzenle</string>
     <string name="oezi_tile_layouts">Tuş takımları</string>
     <string name="oezi_tile_menu_button">Ö düğmesi</string>
