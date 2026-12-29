@@ -81,3 +81,13 @@
     native <methods>;
     public void throw_error(int);
 }
+
+# OeziPlay: extras (vulkan.c) and the frame generation probe call these by name when a custom graphics
+# driver is chosen. No bytecode calls getNativeLibDir, so shrinking would remove it.
+-keepclassmembers class com.winlator.core.AppUtils {
+    public static java.lang.String getNativeLibDir(android.content.Context);
+}
+-keepclassmembers class com.winlator.contents.AdrenotoolsManager {
+    public <init>(android.content.Context);
+    public java.lang.String getLibraryName(java.lang.String);
+}

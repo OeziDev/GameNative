@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.utils.downloader
 
 import android.content.Context
@@ -76,7 +77,7 @@ object ContainerFilesDownloader {
             ?: throw Exception("Container file $componentId not found in $CONTAINER_FILES_MANIFEST_FILE")
 
         // Legacy variant: use bundled assets
-        if (!BuildConfig.MODERN_ANDROID) {
+        if (!BuildConfig.MODERN_ANDROID && PackedAsset.exists(context, "$componentId.tzst")) {
             Timber.d("Legacy variant: Container file $componentId will be extracted from bundled assets")
             return@withContext null
         }
@@ -152,11 +153,6 @@ object ContainerFilesDownloader {
      * Safe to call on app startup - runs in background and doesn't block.
      */
     suspend fun preloadAllContainerFiles(context: Context) = withContext(Dispatchers.IO) {
-        if (!BuildConfig.MODERN_ANDROID) {
-            Timber.d("Legacy variant: Skipping container files preload (using bundled assets)")
-            return@withContext
-        }
-
         try {
             val manifest = loadContainerFilesManifest(context)
             Timber.i("Preloading ${manifest.components.size} container files in background")

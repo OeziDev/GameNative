@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.utils.downloader
 
 import android.content.Context
@@ -54,7 +55,7 @@ object GraphicsDriverDownloader {
             ?: return@withContext null
 
         // Legacy variant: use bundled assets
-        if (!BuildConfig.MODERN_ANDROID) {
+        if (!BuildConfig.MODERN_ANDROID && PackedAsset.exists(context, "graphics_driver/$componentId.tzst")) {
             Timber.d("Legacy variant: Graphics driver $componentId will be extracted from bundled assets")
             return@withContext null
         }
