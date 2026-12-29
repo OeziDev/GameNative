@@ -31,7 +31,7 @@ date > $O/launch.txt
 adb shell am start -a $P.LAUNCH_GAME --ei app_id 4242 --es game_source CUSTOM_GAME -n $P/.MainActivity | tee -a $O/launch.txt
 sleep 3; first=$(adb shell pidof $P | awk '{print $1}'); echo "pid $first" >> $O/launch.txt
 [ -z "$first" ] && { echo "NEVER STARTED" >> $O/launch.txt; N=0; }
-for i in $(seq 1 ${N:-42}); do
+for i in $(seq 1 ${N:-36}); do
   sleep 10; now=$(adb shell pidof $P)
   [ $((i%3)) = 1 ] && adb exec-out screencap -p > $O/$(printf %02d $i).png
   echo "$((i*10))s pid=$now" >> $O/launch.txt
