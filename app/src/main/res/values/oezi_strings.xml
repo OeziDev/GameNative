@@ -126,4 +126,5 @@
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
     </plurals>
+    <string name="oezi_released">Released</string>
 </resources>

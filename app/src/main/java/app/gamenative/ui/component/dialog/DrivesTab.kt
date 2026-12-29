@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.component.dialog
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -38,6 +39,7 @@ import app.gamenative.ui.component.settings.SettingsTileActionFocus
 import app.gamenative.ui.theme.settingsTileColors
 import com.alorma.compose.settings.ui.SettingsGroup
 import app.gamenative.ui.component.settings.SettingsMenuLink
+import app.gamenative.ui.oezi.oeziInstallPlace
 import com.winlator.container.Container
 
 @Composable
@@ -54,7 +56,16 @@ fun DrivesTabContent(state: ContainerConfigState) {
                     SettingsMenuLink(
                         colors = settingsTileColors(),
                         title = { Text(driveLetter) },
-                        subtitle = { Text(drivePath) },
+                        subtitle = {
+                            Text(
+                                oeziInstallPlace(
+                                    path = drivePath,
+                                    packageName = context.packageName,
+                                    phone = stringResource(R.string.oezi_place_phone),
+                                    card = stringResource(R.string.oezi_place_card),
+                                ),
+                            )
+                        },
                         onClick = {},
                         action = if (deletable) {
                             {

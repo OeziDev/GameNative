@@ -430,7 +430,7 @@ fun SettingsGroupInterface(
             },
         )
 
-        SettingsSwitch(
+        if (BuildConfig.OFFICIAL_BUILD) SettingsSwitch(
             colors = settingsTileColorsAlt(),
             title = { Text(text = stringResource(R.string.settings_interface_show_recommendations_title)) },
             subtitle = { Text(text = stringResource(R.string.settings_interface_show_recommendations_subtitle)) },
@@ -465,7 +465,7 @@ fun SettingsGroupInterface(
         )
 
         var hideAiFeatures by rememberSaveable { mutableStateOf(PrefManager.hideAiFeatures) }
-        SettingsSwitch(
+        if (BuildConfig.OFFICIAL_BUILD) SettingsSwitch(
             colors = settingsTileColorsAlt(),
             title = { Text(text = stringResource(R.string.settings_hide_ai_title)) },
             subtitle = { Text(text = stringResource(R.string.settings_hide_ai_subtitle)) },

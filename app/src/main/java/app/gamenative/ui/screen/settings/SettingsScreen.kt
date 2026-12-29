@@ -47,7 +47,6 @@ import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.oezi.oeziLandscape
 import app.gamenative.ui.oezi.OeziRoundButton
-import app.gamenative.ui.oezi.OeziPanel
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.setValue
@@ -218,21 +217,19 @@ private fun SettingsPageContent(
     // Every page starts at its top
     val scroll = rememberSaveable(page, saver = ScrollState.Saver) { ScrollState(0) }
     Column(modifier.fillMaxHeight().verticalScroll(scroll).navigationBarsPadding().padding(top = 4.dp, bottom = 24.dp)) {
-        OeziPanel {
-            when (page) {
-                SettingsPage.GAMES -> SettingsGroupEmulation()
-                SettingsPage.SPEED -> SettingsGroupPerformance()
-                SettingsPage.LOOK -> SettingsGroupInterface(
-                    appTheme = appTheme,
-                    paletteStyle = paletteStyle,
-                    onAppTheme = onAppTheme,
-                    onPaletteStyle = onPaletteStyle,
-                )
-                SettingsPage.ACCOUNTS -> SettingsGroupAccounts()
-                SettingsPage.HELP -> SettingsGroupDebug()
-                SettingsPage.ABOUT -> SettingsGroupInfo()
-                null -> Unit
-            }
+        when (page) {
+            SettingsPage.GAMES -> SettingsGroupEmulation()
+            SettingsPage.SPEED -> SettingsGroupPerformance()
+            SettingsPage.LOOK -> SettingsGroupInterface(
+                appTheme = appTheme,
+                paletteStyle = paletteStyle,
+                onAppTheme = onAppTheme,
+                onPaletteStyle = onPaletteStyle,
+            )
+            SettingsPage.ACCOUNTS -> SettingsGroupAccounts()
+            SettingsPage.HELP -> SettingsGroupDebug()
+            SettingsPage.ABOUT -> SettingsGroupInfo()
+            null -> Unit
         }
     }
 }

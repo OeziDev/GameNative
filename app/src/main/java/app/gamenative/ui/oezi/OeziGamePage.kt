@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import app.gamenative.R
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.theme.PluviaTheme
+import app.gamenative.ui.util.gamepadHintSpace
 
 /** The one large button of a game: play, install, pause or resume. */
 internal data class OeziMainAction(
@@ -126,7 +127,7 @@ internal fun OeziGamePage(
                             WindowInsets.navigationBars.union(WindowInsets.displayCutout)
                                 .only(WindowInsetsSides.Bottom + WindowInsetsSides.Start),
                         )
-                        .padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
+                        .padding(start = 20.dp, end = 20.dp, bottom = 18.dp + gamepadHintSpace()),
                 ) {
                     Heading(name, maker, small = true)
                     MainButton(action, playFocus, onProgressPlaced, Modifier.padding(top = 14.dp))
@@ -141,7 +142,7 @@ internal fun OeziGamePage(
                         WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.displayCutout)
                             .only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                     )
-                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 24.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 24.dp + gamepadHintSpace()),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 notes()

@@ -1,5 +1,15 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.util
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
+import android.view.InputDevice
+import android.os.Looper
+import android.os.Handler
+import android.hardware.input.InputManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,8 +50,35 @@ fun shouldShowGamepadUI(): Boolean {
     if (!PrefManager.showGamepadHints) {
         return false
     }
-    return rememberWindowWidthClass() != WindowWidthClass.COMPACT
+    // The hints name controller buttons, so they only show while one is connected
+    return rememberGamepadConnected() && rememberWindowWidthClass() != WindowWidthClass.COMPACT
 }
+
+@Composable
+private fun rememberGamepadConnected(): Boolean {
+    val context = LocalContext.current
+    fun connected() = InputDevice.getDeviceIds().any { id ->
+        val sources = InputDevice.getDevice(id)?.takeUnless { it.isVirtual }?.sources ?: 0
+        sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD ||
+            sources and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
+    }
+    var present by remember { mutableStateOf(connected()) }
+    DisposableEffect(context) {
+        val manager = context.getSystemService(InputManager::class.java)
+        val listener = object : InputManager.InputDeviceListener {
+            override fun onInputDeviceAdded(deviceId: Int) { present = connected() }
+            override fun onInputDeviceRemoved(deviceId: Int) { present = connected() }
+            override fun onInputDeviceChanged(deviceId: Int) { present = connected() }
+        }
+        manager?.registerInputDeviceListener(listener, Handler(Looper.getMainLooper()))
+        onDispose { manager?.unregisterInputDeviceListener(listener) }
+    }
+    return present
+}
+
+/** Room the hint bar takes at the bottom, so nothing hides behind it. */
+@Composable
+internal fun gamepadHintSpace(): Dp = if (shouldShowGamepadUI()) 52.dp else 0.dp
 
 @Composable
 fun adaptivePanelWidth(preferredWidth: Dp, maxWidthPercent: Float = 0.85f): Dp {

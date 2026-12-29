@@ -318,7 +318,7 @@ fun UserLoginScreen(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun UserLoginScreenContent(
+internal fun UserLoginScreenContent(
     snackBarHostState: SnackbarHostState,
     connectionState: ConnectionState,
     userLoginState: UserLoginState,

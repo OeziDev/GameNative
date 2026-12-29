@@ -7,7 +7,9 @@
  */
 package app.gamenative.ui.oezi
 
+import android.content.Context
 import android.text.format.DateUtils
+import android.text.format.Formatter
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,7 +75,6 @@ import app.gamenative.ui.screen.library.components.getGridImageUrl
 import app.gamenative.ui.screen.library.components.rememberFavoriteCardIndicator
 import app.gamenative.ui.screen.library.components.toggleFavorite
 import app.gamenative.ui.theme.PluviaTheme
-import app.gamenative.utils.FormatUtils
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
 import kotlinx.coroutines.Dispatchers
@@ -171,7 +172,7 @@ internal fun oeziLastPlayed(millis: Long): String? = remember(millis) {
     }
 }
 
-internal fun oeziSize(bytes: Long): String? = if (bytes > 0L) FormatUtils.formatBytes(bytes) else null
+internal fun oeziSize(context: Context, bytes: Long): String? = if (bytes > 0L) Formatter.formatShortFileSize(context, bytes) else null
 
 /** Round button; [filled] is the one main action of a place, the rest stay quiet. */
 @Composable
@@ -330,7 +331,8 @@ private fun FavoriteMark(modifier: Modifier = Modifier) {
 /** "On this phone", or how much there is to download. */
 @Composable
 internal fun GameState(item: LibraryItem, modifier: Modifier = Modifier, extra: String? = null) {
-    val size = remember(item.sizeBytes) { oeziSize(item.sizeBytes) }
+    val context = LocalContext.current
+    val size = remember(item.sizeBytes) { oeziSize(context, item.sizeBytes) }
     val color = if (item.isInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val text = extra ?: if (item.isInstalled) stringResource(R.string.oezi_ready) else size ?: return
     Text(

@@ -71,7 +71,7 @@
     <string name="oezi_last_played">Son oynama: %1$s</string>
     <string name="oezi_nav_home">Ana sayfa</string>
     <string name="oezi_nav_library">Kütüphane</string>
-    <string name="oezi_nav_downloads">İndirme</string>
+    <string name="oezi_nav_downloads">İndirilenler</string>
     <string name="oezi_nav_you">Ben</string>
     <string name="oezi_offline">Çevrimdışı</string>
     <string name="oezi_home_installed">Yüklü oyunlar</string>
@@ -126,4 +126,5 @@
         <item quantity="one">%1$d oyun</item>
         <item quantity="other">%1$d oyun</item>
     </plurals>
+    <string name="oezi_released">Çıkış</string>
 </resources>

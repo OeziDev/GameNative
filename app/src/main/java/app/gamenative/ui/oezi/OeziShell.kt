@@ -67,6 +67,7 @@ import app.gamenative.R
 import app.gamenative.data.LibraryItem
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.theme.PluviaTheme
+import app.gamenative.ui.util.gamepadHintSpace
 
 /** The places the bar leads to. Downloads open on a screen of their own. */
 internal enum class OeziPlace { HOME, LIBRARY, YOU }
@@ -100,13 +101,13 @@ internal fun OeziShell(
                     .fillMaxHeight()
                     .width(RailWidth)
                     .focusGroup()
-                    .padding(top = 10.dp, bottom = 10.dp + systemBottom),
+                    .padding(top = 10.dp, bottom = 10.dp + systemBottom + gamepadHintSpace()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly,
             ) {
                 Slots(place, onPlace, onDownloads, lastGame, onContinue, Modifier.fillMaxWidth())
             }
-            Box(Modifier.weight(1f).fillMaxHeight()) { content(systemBottom + 12.dp) }
+            Box(Modifier.weight(1f).fillMaxHeight()) { content(systemBottom + 12.dp + gamepadHintSpace()) }
         }
     } else {
         Box(modifier.fillMaxSize()) {

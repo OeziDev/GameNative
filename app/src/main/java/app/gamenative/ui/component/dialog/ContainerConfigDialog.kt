@@ -1,7 +1,6 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.component.dialog
 
-import android.widget.Spinner
-import android.widget.ArrayAdapter
 import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,14 +31,9 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ViewList
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Palette
@@ -64,10 +58,8 @@ import app.gamenative.ui.component.FocusOnOpen
 import app.gamenative.ui.component.requestFocusAfterLayout
 import app.gamenative.ui.component.NoExtractOutlinedTextField
 import app.gamenative.ui.component.focusRing
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,13 +94,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.dp
@@ -124,21 +114,19 @@ import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.data.GameSource
 import app.gamenative.R
+import androidx.compose.ui.text.font.FontWeight
+import app.gamenative.ui.oezi.ConfigChip
+import app.gamenative.ui.oezi.ConfigChips
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.theme.ThemedDropdownMenuItem
 import app.gamenative.ui.theme.ThemedExposedDropdownMenu
 import app.gamenative.ui.theme.hasMenuFocusFill
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.ui.component.dialog.state.MessageDialogState
-import app.gamenative.ui.component.settings.SettingsCPUList
-import app.gamenative.ui.component.settings.SettingsCenteredLabel
-import app.gamenative.ui.component.settings.SettingsListDropdown
 import app.gamenative.ui.components.rememberCustomGameFolderPicker
 import app.gamenative.ui.components.requestPermissionsForPath
 import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.PluviaTheme
-import app.gamenative.ui.theme.settingsTileColors
-import app.gamenative.ui.theme.settingsTileColorsAlt
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.DxWrapperSelection
@@ -150,11 +138,7 @@ import app.gamenative.utils.ManifestInstaller
 import app.gamenative.service.SteamService
 import app.gamenative.service.download.SteamDownloadMode
 import app.gamenative.utils.ManifestComponentHelper.VersionOptionList
-import app.gamenative.utils.ManifestRepository
 import com.winlator.contents.ContentProfile
-import com.alorma.compose.settings.ui.SettingsGroup
-import app.gamenative.ui.component.settings.SettingsMenuLink
-import app.gamenative.ui.component.settings.SettingsSwitch
 import com.winlator.box86_64.Box86_64Preset
 import com.winlator.box86_64.Box86_64PresetManager
 import com.winlator.container.Container
@@ -165,10 +149,8 @@ import com.winlator.core.envvars.EnvVars
 import com.winlator.core.DefaultVersion
 import com.winlator.core.GPUHelper
 import com.winlator.core.GPUInformation
-import com.winlator.core.WineInfo
 import com.winlator.core.WineInfo.MAIN_WINE_VERSION
 import com.winlator.core.WineThemeManager
-import com.winlator.fexcore.FEXCoreManager
 import com.winlator.fexcore.FEXCorePreset
 import com.winlator.fexcore.FEXCorePresetManager
 import kotlinx.coroutines.Dispatchers
@@ -179,7 +161,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * Gets the component title for Win Components settings group.
@@ -1721,14 +1702,14 @@ fun ContainerConfigDialog(
                         val paneBackground = MaterialTheme.colorScheme.background.copy(alpha = 0.95f)
                         Column(modifier = Modifier.fillMaxSize()) {
                             Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                                Column(
+                                if (!compact) Column(
                                     modifier = Modifier
-                                        .width(if (compact) 56.dp else 172.dp)
+                                        .width(196.dp)
                                         .fillMaxHeight()
                                         .background(paneBackground)
                                         .padding(
                                             top = topInset,
-                                            bottom = if (compact) 0.dp else bottomInset,
+                                            bottom = bottomInset,
                                             start = startInset,
                                         ),
                                 ) {
@@ -1736,7 +1717,7 @@ fun ContainerConfigDialog(
                                         modifier = Modifier
                                             .weight(1f)
                                             .verticalScroll(rememberScrollState())
-                                            .padding(start = 4.dp, end = if (compact) 4.dp else 8.dp),
+                                            .padding(start = 8.dp, end = 8.dp),
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
                                         visibleTabs.forEach { index ->
@@ -1747,7 +1728,7 @@ fun ContainerConfigDialog(
                                                 selected = selectedTab == index,
                                                 enabled = tabEnabled[index],
                                                 interactionSource = tabInteraction,
-                                                iconOnly = compact,
+                                                iconOnly = false,
                                                 modifier = Modifier
                                                     .configTabFocus(index == selectedTab, tabFocus)
                                                     .focusRing(tabInteraction, PluviaTheme.shape(8.dp), width = 2.dp),
@@ -1755,7 +1736,7 @@ fun ContainerConfigDialog(
                                             )
                                         }
                                     }
-                                    if (!compact) {
+                                    run {
                                         ConfigDialogActions(
                                             onClose = onDismissCheck,
                                             html5 = html5,
@@ -1779,15 +1760,22 @@ fun ContainerConfigDialog(
                                         ),
                                 ) {
                                     Text(
-                                        text = tabs[selectedTab],
-                                        style = MaterialTheme.typography.headlineSmall,
-                                        fontSize = 20.sp,
+                                        text = if (compact) stringResource(R.string.oezi_game_settings) else tabs[selectedTab],
+                                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                                        fontSize = 24.sp,
                                         color = MaterialTheme.colorScheme.onBackground,
-                                        modifier = Modifier.padding(start = if (compact) 12.dp else 16.dp, bottom = 10.dp),
+                                        modifier = Modifier.padding(start = 16.dp, bottom = 10.dp),
                                     )
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
+                                    if (compact) {
+                                        ConfigChips(
+                                            tabs = visibleTabs.map { index ->
+                                                ConfigChip(index, tabs[index], tabIcons[index], tabEnabled[index], tabDirty[index])
+                                            },
+                                            selected = selectedTab,
+                                            onSelect = { selectedTab = it },
+                                            tabModifier = { Modifier.configTabFocus(it == selectedTab, tabFocus) },
+                                        )
+                                    }
                                     Column(
                                         modifier = Modifier
                                             .weight(1f)

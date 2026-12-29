@@ -17,14 +17,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import app.gamenative.PrefManager
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreGameDetails
+import app.gamenative.data.UserLoginState
 import app.gamenative.enums.AppTheme
+import app.gamenative.enums.ConnectionState
+import app.gamenative.ui.component.dialog.ContainerConfigDialog
 import app.gamenative.ui.data.AppMenuOption
 import app.gamenative.ui.data.DownloadDisplayDetails
 import app.gamenative.ui.data.GameDisplayInfo
@@ -35,10 +40,12 @@ import app.gamenative.ui.enums.PaneType
 import app.gamenative.ui.screen.library.AppScreenContent
 import app.gamenative.ui.screen.library.components.GameOptionsPanel
 import app.gamenative.ui.screen.library.components.LibraryListPane
+import app.gamenative.ui.screen.login.UserLoginScreenContent
 import app.gamenative.ui.screen.settings.SettingsPage
 import app.gamenative.ui.screen.settings.SettingsScreenContent
 import app.gamenative.ui.theme.PluviaTheme
 import com.materialkolor.PaletteStyle
+import com.winlator.container.ContainerData
 import `in`.dragonbra.javasteam.enums.EPersonaState
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -48,6 +55,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /** Draws the pages around the game the way a Galaxy S25 Ultra lays them out. No network, so games show without their pictures. */
@@ -60,7 +68,7 @@ class OeziAppPictures {
     @Before
     fun setUp() = PrefManager.init(ApplicationProvider.getApplicationContext())
 
-    private fun shot(name: String, content: @Composable () -> Unit) {
+    private fun shot(name: String, dialog: Boolean = false, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             PluviaTheme { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() } }
@@ -69,7 +77,7 @@ class OeziAppPictures {
             compose.mainClock.advanceTimeBy(400)
             Thread.sleep(60)
         }
-        val view = compose.activity.window.decorView
+        val view = if (dialog) ShadowDialog.getLatestDialog().window!!.decorView else compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         compose.runOnUiThread { view.draw(Canvas(bitmap)) }
         val file = File("build/oezi-screens/$name.png")
@@ -195,6 +203,28 @@ class OeziAppPictures {
 
     @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
     fun settingsWide() = shot("35-ayarlar-yatay") { Settings(SettingsPage.GAMES) }
+
+    @Composable
+    private fun GameSettings() = ContainerConfigDialog(
+        title = "Hearts of Iron IV",
+        initialConfig = ContainerData(name = "Hearts of Iron IV", executablePath = "hoi4.exe"),
+        onDismissRequest = {},
+        onSave = {},
+    )
+
+    @Test fun gameSettings() = shot("36-oyun-ayarlari", dialog = true) { GameSettings() }
+
+    @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
+    fun gameSettingsWide() = shot("37-oyun-ayarlari-yatay", dialog = true) { GameSettings() }
+
+    @Test fun login() = shot("38-giris") {
+        UserLoginScreenContent(
+            snackBarHostState = remember { SnackbarHostState() }, connectionState = ConnectionState.CONNECTED, userLoginState = UserLoginState(),
+            onUsername = {}, onPassword = {}, onShowLoginScreen = {}, onRememberSession = {}, onCredentialLogin = {}, onTwoFactorLogin = {},
+            onQrRetry = {}, onSetTwoFactor = {}, onUseGuardTotp = {}, onRetryConnection = {}, onContinueOffline = {}, onLaunchGog = {},
+            onLaunchEpic = {}, onLaunchAmazon = {},
+        )
+    }
 
     @Test
     fun installPlace() {

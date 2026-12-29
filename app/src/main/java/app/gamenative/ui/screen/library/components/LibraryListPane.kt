@@ -182,7 +182,7 @@ internal fun LibraryListPane(
             }
 
             if (state.appInfoList.isEmpty() && !state.isLoading) {
-                OeziNothingFound(searching = state.searchQuery.isNotEmpty(), onClearFilters = onFilter)
+                OeziNothingFound(searching = state.searchQuery.isNotEmpty(), onClearFilters = onFilter.takeIf { state.searchQuery.isEmpty() })
             }
 
             if (state.appInfoList.isNotEmpty()) {

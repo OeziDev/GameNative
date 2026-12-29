@@ -565,7 +565,8 @@ private fun StoreDetailsSection(
         ) {
             Text(
                 text = stringResource(R.string.recommended_about_heading),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Icon(
                 imageVector = if (aboutExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
@@ -1361,7 +1362,7 @@ private fun gameLines(info: GameDisplayInfo, isInstalled: Boolean): List<Pair<St
             val date = remember(info.releaseDate) {
                 DateFormat.getDateInstance(DateFormat.LONG).format(Date(info.releaseDate * 1000))
             }
-            add(stringResource(R.string.release_date) to date)
+            add(stringResource(R.string.oezi_released) to date)
         }
         if (isInstalled && info.installLocation != null) {
             add(

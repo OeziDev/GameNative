@@ -44,6 +44,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -139,7 +140,7 @@ private fun LazyListScope.installed(
                 item = game,
                 onClick = { onOpen(game) },
                 onPlay = { onPlay(game) },
-                detail = played?.let { stringResource(R.string.oezi_last_played, it) } ?: oeziSize(game.sizeBytes),
+                detail = played?.let { stringResource(R.string.oezi_last_played, it) } ?: oeziSize(LocalContext.current, game.sizeBytes),
                 refresh = state.refresh,
             )
         }
