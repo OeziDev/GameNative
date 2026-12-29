@@ -33,7 +33,7 @@ jobs:
       - name: Render
         run: ./gradlew :app:testModernDebugUnitTest --tests 'app.gamenative.ui.oezi.*' --continue
       - name: Publish pictures
-        if: always()
+        if: success() || failure()
         run: |
           mkdir -p "$RUNNER_TEMP/s"
           cp app/build/oezi-screens/*.png "$RUNNER_TEMP/s/" 2>/dev/null || true

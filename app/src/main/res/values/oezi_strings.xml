@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- OeziPlay by OeziDev, 2026 -->
 <resources>
     <string name="oezi_tab_title">Game menu</string>
     <string name="oezi_section_mode">Game mode</string>
@@ -48,10 +49,16 @@
     <string name="oezi_tip_5">If the phone gets hot, choose Cool in the menu.</string>
     <string name="oezi_tip_6">Buttons too big or too faint? The menu has Size and Visibility.</string>
     <string name="oezi_about_title">OeziPlay %1$s</string>
-    <string name="oezi_about_text">Built on GameNative (GPL-3.0). Tap for the source code.</string>
+    <string name="oezi_about_text">Made by OeziDev. Open source (GPL-3.0), based on GameNative.</string>
     <string name="oezi_section_fine">Fine tuning</string>
     <string name="oezi_fps_limit">FPS limit</string>
     <string name="oezi_key_aim">Aim</string>
     <string name="oezi_key_left_click">L click</string>
     <string name="oezi_key_right_click">R click</string>
+    <string name="oezi_crash_title">Something crashed last time</string>
+    <string name="oezi_crash_java">OeziPlay closed because of an unexpected error.</string>
+    <string name="oezi_crash_native">The game engine or the graphics driver crashed.</string>
+    <string name="oezi_crash_memory">The phone ran out of memory and Android closed the app. Close other apps and try again.</string>
+    <string name="oezi_crash_frozen">OeziPlay stopped responding and was closed.</string>
+    <string name="oezi_crash_share">Share the log</string>
 </resources>

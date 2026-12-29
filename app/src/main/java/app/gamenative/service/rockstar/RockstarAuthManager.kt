@@ -21,8 +21,7 @@ data class RockstarCredentials(
      * The gateway also returns these. They are what the sign-in page's "keep me signed in" box
      * controls, and they are the means of getting a fresh ScAuthToken later without sending the
      * user back through the form -- ScAuthTokens expire, so throwing them away would turn every
-     * expiry into a full re-login. The machine token is also required next to the ScAuthToken of
-     * an account with two-step verification; other accounts get none.
+     * expiry into a full re-login. Kept for that, not used yet.
      */
     val loginGuid: String = "",
     val rememberedMachineToken: String = "",

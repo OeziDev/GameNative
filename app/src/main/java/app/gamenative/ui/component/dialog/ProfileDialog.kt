@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.component.dialog
 
 import android.content.res.Configuration
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.gamenative.BuildConfig
 import app.gamenative.R
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.RingFilledTonalButton
@@ -170,13 +172,13 @@ fun ProfileDialog(
                                     Text(text = stringResource(R.string.settings_text))
                                 }
 
-                                RingFilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = { uriHandler.openUri("https://discord.gg/2hKv4VfZfE") }, colors = PluviaTheme.tonalButtonColors()) {
+                                if (BuildConfig.OFFICIAL_BUILD) RingFilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = { uriHandler.openUri("https://discord.gg/2hKv4VfZfE") }, colors = PluviaTheme.tonalButtonColors()) {
                                     Icon(imageVector = Icons.AutoMirrored.Filled.Help, contentDescription = null)
                                     Spacer(modifier = Modifier.size(ButtonDefaults.IconSize))
                                     Text(text = stringResource(R.string.help_and_support))
                                 }
 
-                                RingFilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = { showSupporters = true }, colors = PluviaTheme.tonalButtonColors()) {
+                                if (BuildConfig.OFFICIAL_BUILD) RingFilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = { showSupporters = true }, colors = PluviaTheme.tonalButtonColors()) {
                                     Icon(imageVector = Icons.AutoMirrored.Filled.StarHalf, contentDescription = null)
                                     Spacer(modifier = Modifier.size(ButtonDefaults.IconSize))
                                     Text(text = stringResource(R.string.hall_of_fame))

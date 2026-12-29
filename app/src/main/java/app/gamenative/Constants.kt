@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative
 
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,7 @@ object Constants {
     }
 
     object Misc {
-        const val GITHUB_LINK = "https://github.com/utkarshdalal/GameNative"
+        const val GITHUB_LINK = "https://github.com/OeziDev/GameNative"
         const val PRIVACY_LINK = "https://github.com/utkarshdalal/GameNative/tree/master/PrivacyPolicy"
         const val UPDATE_CHECK_URL = "https://api.gamenative.app/api/update-check"
     }

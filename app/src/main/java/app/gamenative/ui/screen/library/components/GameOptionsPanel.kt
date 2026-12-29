@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.library.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -86,6 +87,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.gamenative.BuildConfig
 import app.gamenative.R
 import app.gamenative.ui.component.focusOnNavigationKey
 import app.gamenative.ui.component.focusRing
@@ -414,6 +416,16 @@ private fun getIconForOption(type: AppOptionMenuType): ImageVector {
     }
 }
 
+// These need the original project's server or community, which serve its own builds only.
+private val ORIGINAL_SERVICE_OPTIONS = setOf(
+    AppOptionMenuType.GetSupport,
+    AppOptionMenuType.SubmitFeedback,
+    AppOptionMenuType.Optimize,
+    AppOptionMenuType.AiDebugRun,
+    AppOptionMenuType.BrowseCommunityConfigs,
+    AppOptionMenuType.UseKnownConfig,
+)
+
 private fun groupOptions(options: List<AppMenuOption>): Map<OptionCategory, List<AppMenuOption>> {
     val quickActions = mutableListOf<AppMenuOption>()
     val gameManagement = mutableListOf<AppMenuOption>()
@@ -421,7 +433,7 @@ private fun groupOptions(options: List<AppMenuOption>): Map<OptionCategory, List
     val cloudSaves = mutableListOf<AppMenuOption>()
     val helpInfo = mutableListOf<AppMenuOption>()
 
-    options.forEach { option ->
+    options.filter { BuildConfig.OFFICIAL_BUILD || it.optionType !in ORIGINAL_SERVICE_OPTIONS }.forEach { option ->
         when (option.optionType) {
             // Quick Actions
             AppOptionMenuType.Optimize,

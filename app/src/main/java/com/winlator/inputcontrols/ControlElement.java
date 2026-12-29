@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.inputcontrols;
 
 import android.graphics.Bitmap;

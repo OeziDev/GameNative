@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.widget;
 
 import android.annotation.SuppressLint;

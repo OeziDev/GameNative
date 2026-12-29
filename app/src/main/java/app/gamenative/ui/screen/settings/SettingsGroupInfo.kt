@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.settings
 
 import androidx.compose.material.icons.Icons
@@ -41,11 +42,20 @@ fun SettingsGroupInfo() {
 
         SettingsMenuLink(
             colors = settingsTileColors(),
-            title = { Text(text = stringResource(R.string.oezi_about_title, BuildConfig.VERSION_NAME)) },
+            title = { Text(text = stringResource(R.string.oezi_about_title, app.gamenative.ui.oezi.OeziPlay.VERSION)) },
             subtitle = { Text(text = stringResource(R.string.oezi_about_text)) },
             icon = { app.gamenative.ui.oezi.OeziMark(size = 26.dp) },
             onClick = { uriHandler.openUri("https://github.com/OeziDev/GameNative/tree/oeziplay") },
         )
+
+        SettingsMenuLink(
+            colors = settingsTileColors(),
+            title = { Text(text = stringResource(R.string.settings_info_libraries_title)) },
+            subtitle = { Text(text = stringResource(R.string.settings_info_libraries_subtitle)) },
+            onClick = { showLibrariesDialog = true },
+        )
+
+        if (!BuildConfig.OFFICIAL_BUILD) return@SettingsGroup
 
         if (!Membership.isMember()) {
             SettingsMenuLink(
@@ -73,13 +83,6 @@ fun SettingsGroupInfo() {
             title = { Text(text = stringResource(R.string.settings_info_source_title)) },
             subtitle = { Text(text = stringResource(R.string.settings_info_source_subtitle)) },
             onClick = { uriHandler.openUri(Constants.Misc.GITHUB_LINK) },
-        )
-
-        SettingsMenuLink(
-            colors = settingsTileColors(),
-            title = { Text(text = stringResource(R.string.settings_info_libraries_title)) },
-            subtitle = { Text(text = stringResource(R.string.settings_info_libraries_subtitle)) },
-            onClick = { showLibrariesDialog = true },
         )
 
         SettingsMenuLink(

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- OeziPlay by OeziDev, 2026 -->
 <resources>
     <string name="oezi_tab_title">Oyun menüsü</string>
     <string name="oezi_section_mode">Oyun modu</string>
@@ -48,10 +49,16 @@
     <string name="oezi_tip_5">Telefon ısınırsa menüden Serin modu seç.</string>
     <string name="oezi_tip_6">Tuşlar büyük ya da silik mi? Menüde Boyut ve Görünürlük ayarı var.</string>
     <string name="oezi_about_title">OeziPlay %1$s</string>
-    <string name="oezi_about_text">GameNative üzerine kuruldu (GPL-3.0). Kaynak kodu için dokun.</string>
+    <string name="oezi_about_text">OeziDev tarafından geliştirildi. Açık kaynak (GPL-3.0), GameNative temel alındı.</string>
     <string name="oezi_section_fine">İnce ayar</string>
     <string name="oezi_fps_limit">FPS sınırı</string>
     <string name="oezi_key_aim">Nişan</string>
     <string name="oezi_key_left_click">Sol tık</string>
     <string name="oezi_key_right_click">Sağ tık</string>
+    <string name="oezi_crash_title">Son seferde bir şey çöktü</string>
+    <string name="oezi_crash_java">OeziPlay beklenmedik bir hatayla kapandı.</string>
+    <string name="oezi_crash_native">Oyun motoru ya da grafik sürücüsü çöktü.</string>
+    <string name="oezi_crash_memory">Telefonun belleği yetmedi, Android uygulamayı kapattı. Arka plandaki uygulamaları kapatıp tekrar dene.</string>
+    <string name="oezi_crash_frozen">OeziPlay dondu ve kapatıldı.</string>
+    <string name="oezi_crash_share">Kaydı paylaş</string>
 </resources>

@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -143,7 +144,6 @@ fun BootingSplash(
             context.getString(R.string.game_launch_tip_7),
             context.getString(R.string.game_launch_tip_8),
             context.getString(R.string.game_launch_tip_9, context.getString(R.string.option_open_container)),
-            context.getString(R.string.game_launch_tip_10),
             context.getString(R.string.game_launch_tip_11),
             context.getString(R.string.game_launch_tip_12),
             context.getString(R.string.game_launch_tip_13),

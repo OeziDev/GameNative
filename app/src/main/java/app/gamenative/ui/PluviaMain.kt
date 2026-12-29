@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui
 
 import app.gamenative.service.store.StoreLaunchPrep
@@ -213,7 +214,7 @@ private var workshopUpdateDeferred: CompletableDeferred<Boolean>? = null
 private var steamUpdateDeferred: CompletableDeferred<Boolean>? = null
 
 /** Valve Windows client tree (build 1788652215, 2026-09-03) + headless steam.exe for Real Steam mode; see extractSteamFiles. */
-const val REAL_STEAM_CLIENT_ARCHIVE = "steamhost-20261228.tzst"
+const val REAL_STEAM_CLIENT_ARCHIVE = "steamhost-20261214.tzst"
 
 /** gbe_fork release-2026_09_27 experimental steamclient + ColdClientLoader, plus StubDRM64; see SteamUtils.replaceSteamclientDll. */
 const val STEAM_EMULATOR_ARCHIVE = "experimental-drm-20261029.tzst"
@@ -876,7 +877,7 @@ fun PluviaMain(
                     }
                 }
 
-                MainViewModel.MainUiEvent.ShowDiscordSupportDialog -> {
+                MainViewModel.MainUiEvent.ShowDiscordSupportDialog -> if (BuildConfig.OFFICIAL_BUILD) {
                     msgDialogState = MessageDialogState(
                         visible = true,
                         type = DialogType.DISCORD,
@@ -887,14 +888,14 @@ fun PluviaMain(
                     )
                 }
 
-                is MainViewModel.MainUiEvent.ShowGameFeedbackDialog -> {
+                is MainViewModel.MainUiEvent.ShowGameFeedbackDialog -> if (BuildConfig.OFFICIAL_BUILD) {
                     gameFeedbackState = GameFeedbackDialogState(
                         visible = true,
                         appId = event.appId,
                     )
                 }
 
-                is MainViewModel.MainUiEvent.ShowMembershipPitch -> {
+                is MainViewModel.MainUiEvent.ShowMembershipPitch -> if (BuildConfig.OFFICIAL_BUILD) {
                     val gameName = ContainerUtils.resolveGameName(event.appId)
                     PrefManager.lastWarmPitchTime = System.currentTimeMillis()
                     membershipPitchTrigger = event.trigger
@@ -2295,7 +2296,7 @@ fun PluviaMain(
                                     confirmBtnText = context.getString(R.string.main_update_button),
                                     dismissBtnText = context.getString(R.string.main_later_button),
                                 )
-                            } else if (state.hasCrashedLastStart) {
+                            } else if (BuildConfig.OFFICIAL_BUILD && state.hasCrashedLastStart) {
                                 viewModel.setAnnoyingDialogShown(true)
                                 msgDialogState = MessageDialogState(
                                     visible = true,

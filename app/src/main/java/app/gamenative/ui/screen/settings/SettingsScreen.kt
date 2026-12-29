@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.settings
 
 import android.content.res.Configuration
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.enums.AppTheme
@@ -164,7 +166,7 @@ private fun SettingsScreenContent(
                     SettingsGroupEmulation()
                 }
 
-                SettingsSection(
+                if (BuildConfig.OFFICIAL_BUILD) SettingsSection(
                     title = stringResource(R.string.gamenative_account_title),
                     icon = Icons.Default.AccountCircle,
                     iconTint = PluviaTheme.colors.accentPurple,

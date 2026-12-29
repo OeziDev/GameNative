@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.settings
 
 import android.content.res.Configuration
@@ -475,6 +476,7 @@ fun SettingsGroupInterface(
             },
         )
 
+        if (BuildConfig.OFFICIAL_BUILD) {
         var bootScreenAds by rememberSaveable { mutableStateOf(PrefManager.bootScreenAdsEnabled) }
         SettingsSwitch(
             colors = settingsTileColorsAlt(),
@@ -498,6 +500,7 @@ fun SettingsGroupInterface(
                 PrefManager.bootScreenRecommendationsEnabled = it
             },
         )
+        }
 
         var verboseBootProgress by rememberSaveable { mutableStateOf(PrefManager.verboseBootProgress) }
         SettingsSwitch(

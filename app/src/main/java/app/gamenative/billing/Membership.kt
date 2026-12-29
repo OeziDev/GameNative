@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.billing
 
 import android.content.Context
@@ -39,7 +40,7 @@ object Membership {
     fun tierKnown(): Boolean = !PrefManager.gameNativeSignedIn.value || AccountApi.account.value != null
 
     /** The occasional membership pitch; the "ask for tip" switch turns only this off. */
-    fun canPitch(): Boolean = tierKnown() && !isMember() && !PrefManager.tipped
+    fun canPitch(): Boolean = BuildConfig.OFFICIAL_BUILD && tierKnown() && !isMember() && !PrefManager.tipped
 
     /** The account's tier, "none" when signed out, for noticing a plan change; null while the tier is not loaded. */
     fun planKey(): String? = if (tierKnown()) AccountApi.account.value?.tier ?: "none" else null
@@ -65,6 +66,7 @@ object Membership {
     }
 
     suspend fun refresh() {
+        if (!BuildConfig.OFFICIAL_BUILD) return
         PlayBilling.refresh()
         if (AccountApi.loadSignedInState()) {
             val result = AccountApi.fetchAccount()

@@ -1,17 +1,18 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.theme
 
 /** The example theme [ThemeManager.exportStarterTheme] writes; it doubles as the `--gn-*` authoring reference. */
 object StarterTheme {
 
-    const val FOLDER = "GameNative Starter"
+    const val FOLDER = "OeziPlay Starter"
     const val IMAGE = "background.png"
 
     val themeJson: String = """
 {
-  "name": "GameNative Starter",
+  "name": "OeziPlay Starter",
   "author": "You",
   "version": "v1.0",
-  "description": "Example theme for GameNative. Edit theme.css, zip the folder and import it.",
+  "description": "Example theme for OeziPlay. Edit theme.css, zip the folder and import it.",
   "manifest_version": 9,
   "target": "System-Wide",
   "inject": {
@@ -64,8 +65,8 @@ object StarterTheme {
 
     val themeCss: String = """
 /*
- * GameNative theme variables. Set any of them in :root; anything left out keeps the app default.
- * A --gn-* variable always wins over values GameNative reads from Steam class rules.
+ * OeziPlay theme variables. Set any of them in :root; anything left out keeps the app default.
+ * A --gn-* variable always wins over values OeziPlay reads from Steam class rules.
  * Lengths are in px (1px = 1dp). url() paths are relative to this file.
  *
  *   --gn-background          page background color

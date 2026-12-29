@@ -1,3 +1,10 @@
+/*
+ * OeziPlay
+ * Copyright (C) 2026 OeziDev
+ *
+ * This file is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License as published by the Free Software Foundation, version 3 or later.
+ */
 package app.gamenative.ui.oezi
 
 import android.app.Application

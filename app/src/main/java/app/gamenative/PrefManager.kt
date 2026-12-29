@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative
 
 import android.content.Context
@@ -16,6 +17,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.gamenative.BuildConfig
 import app.gamenative.data.EulaInfo
 import app.gamenative.data.GameSource
 import app.gamenative.data.SteamApp
@@ -141,6 +143,9 @@ object PrefManager {
 
     fun setFloat(key: String, value: Float): Unit =
         setPref(floatPreferencesKey(key), value)
+
+    fun setString(key: String, value: String): Unit =
+        setPref(stringPreferencesKey(key), value)
 
     fun setBoolean(key: String, value: Boolean): Unit =
         setPref(booleanPreferencesKey(key), value)
@@ -1704,7 +1709,7 @@ object PrefManager {
 
     private val HIDE_AI_FEATURES = booleanPreferencesKey("hide_ai_features")
     var hideAiFeatures: Boolean
-        get() = getPref(HIDE_AI_FEATURES, false)
+        get() = getPref(HIDE_AI_FEATURES, !BuildConfig.OFFICIAL_BUILD)
         set(value) {
             setPref(HIDE_AI_FEATURES, value)
         }

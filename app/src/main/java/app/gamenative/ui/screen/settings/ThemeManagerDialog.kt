@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.settings
 
 import android.net.Uri
@@ -105,6 +106,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.gamenative.BuildConfig
 import app.gamenative.ui.component.FocusOnOpen
 import app.gamenative.ui.component.PluviaSwitch
 import app.gamenative.PrefManager
@@ -462,8 +464,9 @@ fun ThemeManagerDialog(
                     }
                 }
 
-                TabRow(selectedTabIndex = tab.ordinal, modifier = Modifier.fillMaxWidth()) {
-                    ThemeTab.entries.forEach { entry ->
+                val tabs = ThemeTab.entries.filter { BuildConfig.OFFICIAL_BUILD || it != ThemeTab.COMMUNITY }
+                TabRow(selectedTabIndex = tabs.indexOf(tab).coerceAtLeast(0), modifier = Modifier.fillMaxWidth()) {
+                    tabs.forEach { entry ->
                         Tab(
                             selected = entry == tab,
                             onClick = { tab = entry },

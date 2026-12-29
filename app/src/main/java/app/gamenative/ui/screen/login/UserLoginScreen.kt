@@ -1,6 +1,8 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.login
 
 import android.content.Context
+import app.gamenative.BuildConfig
 import app.gamenative.ui.component.RingButton
 import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.RingTextButton
@@ -369,7 +371,7 @@ private fun UserLoginScreenContent(
 
                 // Privacy Policy Button
                 val uriHandler = LocalUriHandler.current
-                RingTextButton(
+                if (BuildConfig.OFFICIAL_BUILD) RingTextButton(
                     onClick = { uriHandler.openUri(Constants.Misc.PRIVACY_LINK) },
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(8.dp),

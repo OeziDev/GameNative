@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative
 
 import android.Manifest
@@ -351,6 +352,7 @@ class MainActivity : ComponentActivity() {
                 LocalSnackbarHostController provides snackbarController,
             ) {
                 PluviaMain()
+                app.gamenative.ui.oezi.OeziCrashDialog()
             }
         }
     }

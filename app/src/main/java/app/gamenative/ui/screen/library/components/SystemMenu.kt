@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 @file:OptIn(ExperimentalFoundationApi::class)
 
 package app.gamenative.ui.screen.library.components
@@ -95,6 +96,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.gamenative.BuildConfig
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
@@ -328,7 +330,7 @@ fun SystemMenu(
     val listScroll = rememberScrollState()
     val cardIntoView = remember { BringIntoViewRequester() }
 
-    val showMembershipRow = Membership.isMember() || Membership.tierKnown()
+    val showMembershipRow = BuildConfig.OFFICIAL_BUILD && (Membership.isMember() || Membership.tierKnown())
 
     LaunchedEffect(isOpen) {
         if (isOpen && PrefManager.gameNativeSignedIn.value) AccountApi.fetchAccount()
@@ -762,7 +764,7 @@ fun SystemMenu(
                             },
                         )
 
-                        SystemMenuItem(
+                        if (BuildConfig.OFFICIAL_BUILD) SystemMenuItem(
                             text = stringResource(R.string.support_title),
                             icon = Icons.Default.SupportAgent,
                             onClick = {
@@ -781,7 +783,7 @@ fun SystemMenu(
                             },
                         )
 
-                        SystemMenuItem(
+                        if (BuildConfig.OFFICIAL_BUILD) SystemMenuItem(
                             text = stringResource(R.string.help_and_support),
                             icon = Icons.AutoMirrored.Filled.Help,
                             onClick = {
