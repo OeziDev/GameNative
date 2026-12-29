@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oezi_tab_title">Hızlı mod</string>
+    <string name="oezi_section_mode">Oyun modu</string>
+    <string name="oezi_section_screen">Ekran</string>
+    <string name="oezi_mode_unlimited">Sınırsız</string>
+    <string name="oezi_mode_cool">Serin</string>
+    <string name="oezi_mode_cool_desc">En az ısınma, en uzun pil</string>
+    <string name="oezi_mode_balanced">Dengeli</string>
+    <string name="oezi_mode_balanced_desc">Uzun oyunlar için ideal</string>
+    <string name="oezi_mode_smooth">Akıcı</string>
+    <string name="oezi_mode_smooth_desc">Tam güç, 60 FPS sınırı</string>
+    <string name="oezi_mode_max">Maksimum</string>
+    <string name="oezi_mode_max_desc">FPS sınırı yok, telefon ısınır</string>
+</resources>

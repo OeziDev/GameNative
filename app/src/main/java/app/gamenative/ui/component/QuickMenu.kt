@@ -48,6 +48,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Fingerprint
@@ -116,6 +117,7 @@ import app.gamenative.ui.component.dialog.GyroSettingsDialog
 import app.gamenative.ui.component.dialog.OnScreenControllerSettingsDialog
 import app.gamenative.ui.component.dialog.ControlProfileLibraryDialog
 import app.gamenative.ui.component.quickMenus.GamescopeQuickMenuTab
+import app.gamenative.ui.component.quickMenus.OeziQuickMenuTab
 import app.gamenative.neuralscale.NeuralscaleQuickMenuTab
 import app.gamenative.ui.component.quickMenus.PowerControlQuickMenuTab
 import app.gamenative.ui.data.PerformanceHudConfig
@@ -172,6 +174,7 @@ private object QuickMenuTab {
     const val POWER = 7
     const val GAMESCOPE = 8
     const val NEURALSCALE = 9
+    const val OEZI = 10
 }
 
 private class GyroQuickMenuState(private val container: Container) {
@@ -625,7 +628,7 @@ fun QuickMenu(
         mutableIntStateOf(
             when {
                 // html5 hides EFFECTS/TOOLS/LSFG.
-                isHtml5 && PrefManager.quickMenuLastTab in setOf(QuickMenuTab.EFFECTS, QuickMenuTab.TOOLS, QuickMenuTab.LSFG) ->
+                isHtml5 && PrefManager.quickMenuLastTab in setOf(QuickMenuTab.EFFECTS, QuickMenuTab.TOOLS, QuickMenuTab.LSFG, QuickMenuTab.OEZI) ->
                     QuickMenuTab.CONTROLLER
                 PrefManager.quickMenuLastTab == QuickMenuTab.LSFG && !isLsfgAvailable -> QuickMenuTab.HUD
                 PrefManager.quickMenuLastTab == QuickMenuTab.INVITE && inviteMenu == null -> QuickMenuTab.HUD
@@ -639,6 +642,7 @@ fun QuickMenu(
         )
     }
     val selectedTabLabelResId = when (selectedTab) {
+        QuickMenuTab.OEZI -> R.string.oezi_tab_title
         QuickMenuTab.HUD -> R.string.performance_hud
         QuickMenuTab.LSFG -> R.string.lsfg_tab_title
         QuickMenuTab.EFFECTS -> R.string.screen_effects
@@ -729,6 +733,7 @@ fun QuickMenu(
     // QuickMenuTabButton below is gated on (isLsfgAvailable, a renderer being available, etc).
     val availableTabs = remember(isLsfgAvailable, hasEffectsTab, hasNeuralscaleTab, immersiveControls, inviteMenu, isGamescopeSession, isHtml5) {
         buildList {
+            if (!isHtml5) add(QuickMenuTab.OEZI)
             add(QuickMenuTab.HUD)
             if (!isHtml5) add(QuickMenuTab.POWER)
             if (isGamescopeSession) add(QuickMenuTab.GAMESCOPE)
@@ -924,6 +929,19 @@ fun QuickMenu(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
+                                if (!isHtml5) {
+                                    QuickMenuTabButton(
+                                        icon = Icons.Default.Bolt,
+                                        contentDescriptionResId = R.string.oezi_tab_title,
+                                        selected = selectedTab == QuickMenuTab.OEZI,
+                                        accentColor = PluviaTheme.colors.accentPurple,
+                                        onSelected = {
+                                            selectedTab = QuickMenuTab.OEZI
+                                            PrefManager.quickMenuLastTab = selectedTab
+                                        },
+                                        modifier = Modifier.width(56.dp),
+                                    )
+                                }
                                 QuickMenuTabButton(
                                     icon = Icons.Default.QueryStats,
                                     contentDescriptionResId = R.string.performance_hud,
@@ -1108,6 +1126,18 @@ fun QuickMenu(
                                 modifier = Modifier.weight(1f),
                             ) {
                                 when (selectedTab) {
+                                    QuickMenuTab.OEZI -> {
+                                        // Shares the HUD tab's focus requester: only one of the two is ever composed.
+                                        OeziQuickMenuTab(
+                                            performance = performance,
+                                            activeToggleIds = activeToggleIds,
+                                            onItemSelected = onItemSelected,
+                                            onDismiss = onDismiss,
+                                            focusRequester = hudItemFocusRequester,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    }
+
                                     QuickMenuTab.HUD -> {
                                         PerformanceHudQuickMenuTab(
                                             isPerformanceHudEnabled = isPerformanceHudEnabled,
@@ -1419,7 +1449,7 @@ fun QuickMenu(
             repeat(3) { attempt ->
                 try {
                     when (selectedTab) {
-                        QuickMenuTab.HUD -> hudItemFocusRequester.requestFocus()
+                        QuickMenuTab.HUD, QuickMenuTab.OEZI -> hudItemFocusRequester.requestFocus()
                         QuickMenuTab.LSFG -> lsfgItemFocusRequester.requestFocus()
                         QuickMenuTab.INVITE -> inviteItemFocusRequester.requestFocus()
                         QuickMenuTab.EFFECTS -> effectsItemFocusRequester.requestFocus()

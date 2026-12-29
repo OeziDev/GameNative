@@ -28,6 +28,8 @@ object UpdateChecker {
         .build()
 
     suspend fun checkForUpdate(context: Context): UpdateInfo? = withContext(Dispatchers.IO) {
+        // OeziPlay: the official update is signed with another key and could not install over this build.
+        if (!BuildConfig.OFFICIAL_BUILD) return@withContext null
         try {
             // An XR build says so, and the server answers with the XR APK of the release.
             val xr = if (BuildConfig.XR_BUILD) "&xr=true" else ""

@@ -1,0 +1,89 @@
+name: OeziPlay APK
+
+on:
+  push:
+    branches: [oeziplay]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oeziplay
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Analytics off: no key, and a host that cannot resolve
+      POSTHOG_API_KEY: dummy
+      POSTHOG_HOST: https://analytics.invalid
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Check out leveldb + snappy submodules
+        run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
+
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /mnt/swapfile.ci
+          sudo chmod 600 /mnt/swapfile.ci
+          sudo mkswap /mnt/swapfile.ci
+          sudo swapon /mnt/swapfile.ci
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Write local.properties
+        run: |
+          printf 'POSTHOG_API_KEY=%s\nPOSTHOG_HOST=%s\n' "$POSTHOG_API_KEY" "$POSTHOG_HOST" > local.properties
+
+      - name: Build
+        run: ./gradlew --stacktrace -POEZI_BUILD=${{ github.run_number }} :app:bundleLegacyRelease
+
+      - name: Stop Gradle
+        run: ./gradlew --stop
+
+      # OEZI_SIGNING is "<password>:<base64 keystore>". Without it the bundle is published unsigned
+      # and signed elsewhere; the key itself never goes into the repository.
+      - name: Make the APK
+        env:
+          OEZI_SIGNING: ${{ secrets.OEZI_SIGNING }}
+        run: |
+          mkdir -p out
+          mv app/build/outputs/bundle/legacyRelease/app-legacy-release.aab out/OeziPlay.aab
+          if [ -z "$OEZI_SIGNING" ]; then
+            echo "No signing key set, publishing the bundle only"
+            exit 0
+          fi
+          umask 077
+          pass="${OEZI_SIGNING%%:*}"
+          printf '%s' "${OEZI_SIGNING#*:}" | base64 --decode > "$RUNNER_TEMP/oezi.p12"
+          printf '%s' "$pass" > "$RUNNER_TEMP/oezi.pass"
+          java -Xmx3g -jar tools/bundletool-all-1.17.2.jar build-apks \
+            --bundle=out/OeziPlay.aab --output=app.apks --mode=universal \
+            --ks="$RUNNER_TEMP/oezi.p12" --ks-key-alias=oeziplay \
+            --ks-pass=file:"$RUNNER_TEMP/oezi.pass" --key-pass=file:"$RUNNER_TEMP/oezi.pass"
+          unzip -p app.apks universal.apk > out/OeziPlay.apk
+          rm -f "$RUNNER_TEMP/oezi.p12" "$RUNNER_TEMP/oezi.pass" app.apks out/OeziPlay.aab
+          ls -lh out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "oezi-${{ github.run_number }}" out/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "OeziPlay ${{ github.run_number }}" \
+            --notes "Personal build based on GameNative (GPL-3.0), not affiliated with the GameNative project. Source: this branch."

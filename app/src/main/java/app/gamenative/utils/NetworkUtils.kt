@@ -51,6 +51,7 @@ object Net {
     val http: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .dns(fallbackDns)
+            .addInterceptor(OfficialApiGuard)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

@@ -535,9 +535,9 @@ object PrefManager {
 
     private val QUICK_MENU_LAST_TAB = intPreferencesKey("quick_menu_last_tab")
     var quickMenuLastTab: Int
-        get() = getPref(QUICK_MENU_LAST_TAB, 0)
+        get() = getPref(QUICK_MENU_LAST_TAB, 10)
         set(value) {
-            setPref(QUICK_MENU_LAST_TAB, value.coerceIn(0, 9))
+            setPref(QUICK_MENU_LAST_TAB, value.coerceIn(0, 10))
         }
 
     private val SHOW_FPS = booleanPreferencesKey("show_fps")

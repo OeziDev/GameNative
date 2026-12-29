@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="oezi_tab_title">Quick modes</string>
+    <string name="oezi_section_mode">Game mode</string>
+    <string name="oezi_section_screen">Screen</string>
+    <string name="oezi_mode_unlimited">No limit</string>
+    <string name="oezi_mode_cool">Cool</string>
+    <string name="oezi_mode_cool_desc">Least heat, longest battery</string>
+    <string name="oezi_mode_balanced">Balanced</string>
+    <string name="oezi_mode_balanced_desc">Good for long sessions</string>
+    <string name="oezi_mode_smooth">Smooth</string>
+    <string name="oezi_mode_smooth_desc">Full power, 60 FPS cap</string>
+    <string name="oezi_mode_max">Maximum</string>
+    <string name="oezi_mode_max_desc">No FPS cap, phone gets hot</string>
+</resources>

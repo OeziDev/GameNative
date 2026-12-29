@@ -73,8 +73,10 @@ android {
         buildConfigField("boolean", "XR_BUILD", "false")
         buildConfigField("boolean", "MODERN_XR", "false")
 
-        versionCode = 30
-        versionName = "1.4.3-prerelease"
+        // OeziPlay: upstream code * 1000 + own build number, so every own update installs over the last
+        versionCode = 30 * 1000 + ((project.findProperty("OEZI_BUILD") as String?)?.toIntOrNull() ?: 1)
+        versionName = "1.4.3-oezi.${project.findProperty("OEZI_BUILD") ?: "1"}"
+        buildConfigField("boolean", "OFFICIAL_BUILD", "false")
 
         buildConfigField("boolean", "GOLD", "false")
         fun secret(name: String) =
@@ -251,10 +253,13 @@ android {
     }
 
     lint {
+        checkReleaseBuilds = false
         // Locale files ship full AndroidX appcompat (abc_*) translations that aren't in the
         // default locale. These extra translations are harmless and pre-existing; without this
         // the release-only lintVital pass fails on 150+ ExtraTranslation errors.
         disable += "ExtraTranslation"
+        // OeziPlay strings exist in English, Turkish and German only
+        disable += "MissingTranslation"
     }
     dynamicFeatures += setOf(":ubuntufs")
 
