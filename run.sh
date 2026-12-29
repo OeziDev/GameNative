@@ -15,6 +15,8 @@ adb install -r -g app.apk 2>&1 | tee $O/install.txt
 adb shell svc power stayon true; adb shell wm size 1080x2340; adb shell wm density 420
 adb logcat -G 16M
 adb shell pm grant $P android.permission.READ_LOGS; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+python3 seed.py; U=$(adb shell dumpsys package $P | grep -m1 -oE "(userId|appId)=[0-9]+" | cut -d= -f2)
+D=/data/data/$P/files/datastore; adb shell mkdir -p $D; adb push w.pb $D/WinlatorPreferences.preferences_pb; adb shell chown -R $U:$U /data/data/$P/files; adb shell restorecon -R /data/data/$P; adb shell ls -laZ $D
 adb shell am start -W -n $P/.MainActivity
 sleep 30; adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml $O/ui-start.xml
 adb exec-out screencap -p > $O/00-start.png
@@ -28,7 +30,7 @@ date > $O/launch.txt
 adb shell am start -a $P.LAUNCH_GAME --ei app_id 4242 --es game_source CUSTOM_GAME -n $P/.MainActivity | tee -a $O/launch.txt
 sleep 3; first=$(adb shell pidof $P | awk '{print $1}'); echo "pid $first" >> $O/launch.txt
 [ -z "$first" ] && { echo "NEVER STARTED" >> $O/launch.txt; N=0; }
-for i in $(seq 1 ${N:-60}); do
+for i in $(seq 1 ${N:-85}); do
   sleep 10; now=$(adb shell pidof $P)
   [ $((i%3)) = 1 ] && adb exec-out screencap -p > $O/$(printf %02d $i).png
   echo "$((i*10))s pid=$now" >> $O/launch.txt
