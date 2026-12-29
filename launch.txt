@@ -1,0 +1,4 @@
+Tue Dec 29 16:36:19 UTC 2026
+Starting: Intent { act=app.gamenative.LAUNCH_GAME cmp=app.gamenative/.MainActivity (has extras) }
+pid 
+NEVER STARTED
