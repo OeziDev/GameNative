@@ -1,0 +1,15 @@
+/data/data/app.gamenative/files:
+total 56
+drwxrwx--x 7 u0_a192 u0_a192 4096 2026-12-29 16:41 .
+drwx------ 9 u0_a192 u0_a192 4096 2026-12-29 16:41 ..
+drwx------ 3 u0_a192 u0_a192 4096 2026-12-29 16:41 assets
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 16:41 datastore
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 16:41 exit_info
+drwx------ 3 u0_a192 u0_a192 4096 2026-12-29 16:41 imagefs
+drwx------ 3 u0_a192 u0_a192 4096 2026-12-29 16:41 splitcompat
+
+/data/data/app.gamenative/files/imagefs:
+total 24
+drwx------ 3 u0_a192 u0_a192 4096 2026-12-29 16:41 .
+drwxrwx--x 7 u0_a192 u0_a192 4096 2026-12-29 16:41 ..
+drwx------ 2 u0_a192 u0_a192 4096 2026-12-29 16:41 .winlator

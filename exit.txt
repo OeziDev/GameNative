@@ -1,0 +1,12 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: app.gamenative
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-29 16:42:17.959 pid=5484 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=app.gamenative reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=11
+          importance=100 pss=43MB rss=174MB description=crash state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-29 16:41:47.462 pid=4901 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=app.gamenative reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=11
+          importance=100 pss=48MB rss=183MB description=null state=empty trace=null
