@@ -1,0 +1,19 @@
+/data/data/app.gamenative/files:
+total 88
+drwxrwx--x 9 u0_a216 u0_a216 4096 2026-12-29 16:36 .
+drwx------ 9 u0_a216 u0_a216 4096 2026-12-29 16:36 ..
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-29 16:36 amazon
+drwx------ 3 u0_a216 u0_a216 4096 2026-12-29 16:36 assets
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-29 16:36 datastore
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-29 16:36 epic
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-29 16:36 exit_info
+drwx------ 3 u0_a216 u0_a216 4096 2026-12-29 16:36 imagefs
+-rw------- 1 u0_a216 u0_a216   24 2026-12-29 16:36 profileInstalled
+-rw------- 1 u0_a216 u0_a216    8 2026-12-29 16:36 profileinstaller_profileWrittenFor_lastUpdateTime.dat
+drwx------ 3 u0_a216 u0_a216 4096 2026-12-29 16:36 splitcompat
+
+/data/data/app.gamenative/files/imagefs:
+total 24
+drwx------ 3 u0_a216 u0_a216 4096 2026-12-29 16:36 .
+drwxrwx--x 9 u0_a216 u0_a216 4096 2026-12-29 16:36 ..
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-29 16:36 .winlator
