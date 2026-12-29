@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.library
 
 import app.gamenative.service.store.StoreAdapters
@@ -24,9 +25,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +36,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -63,7 +61,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +73,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -93,6 +89,15 @@ import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.PluviaApp
 import app.gamenative.R
+import app.gamenative.ui.screen.PluviaScreen
+import app.gamenative.ui.oezi.oeziLandscape
+import app.gamenative.ui.oezi.OeziYou
+import app.gamenative.ui.oezi.OeziStore
+import app.gamenative.ui.oezi.OeziShell
+import app.gamenative.ui.oezi.OeziPlace
+import app.gamenative.ui.oezi.OeziLibraryHeader
+import app.gamenative.ui.oezi.OeziHomeState
+import app.gamenative.ui.oezi.OeziHome
 import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.FavoritesManager
 import app.gamenative.data.GameSource
@@ -118,15 +123,11 @@ import app.gamenative.ui.model.LibraryViewModel
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.state.GameManagerDialogState
 import app.gamenative.ui.screen.library.appscreen.SteamAppScreen
-import app.gamenative.ui.screen.library.components.LibraryCarouselPane
 import app.gamenative.ui.screen.library.components.LibraryDetailPane
 import app.gamenative.ui.screen.library.components.LibraryListPane
 import app.gamenative.ui.screen.library.components.LibraryFavoritesEmptyState
-import app.gamenative.ui.screen.library.components.RecommendationDisclosureDialog
 import app.gamenative.ui.screen.library.components.LibraryOptionsPanel
-import app.gamenative.ui.screen.library.components.LibrarySearchBar
 import app.gamenative.ui.screen.library.components.LibrarySourceNotLoggedInSplash
-import app.gamenative.ui.screen.library.components.LibraryTabBar
 import app.gamenative.ui.screen.library.components.shelfHomeIndex
 import app.gamenative.ui.screen.library.components.shelfLeadsWithRecommendation
 import app.gamenative.ui.screen.library.components.shelfScrollAnchor
@@ -134,7 +135,6 @@ import app.gamenative.ui.screen.library.components.toggleFavorite
 import app.gamenative.ui.screen.auth.AmazonOAuthActivity
 import app.gamenative.ui.screen.auth.EpicOAuthActivity
 import app.gamenative.ui.screen.auth.GOGOAuthActivity
-import app.gamenative.ui.screen.library.components.SystemMenu
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.PageSoundOnOpenChange
 import app.gamenative.ui.util.PlatformAuthUiHelpers
@@ -146,7 +146,6 @@ import app.gamenative.service.gog.GOGService
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.PlatformOAuthHandlers
 import app.gamenative.utils.SteamUtils
-import com.posthog.PostHog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -376,7 +375,6 @@ private fun LibraryScreenContent(
     PageSoundOnOpenChange(selectedAppId != null)
     TabSoundOnChange(state.currentTab)
     val carouselListState = rememberLazyListState()
-    val isViewWide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var savedPaneType by remember { mutableStateOf(PrefManager.libraryLayout) }
     // While a theme is on, a layout picked by hand wins over the theme's and is kept apart from the no-theme
     // preference; it is forgotten once no theme applies anything.
@@ -389,26 +387,15 @@ private fun LibraryScreenContent(
         !themed -> savedPaneType
         themedPaneType != PaneType.UNDECIDED -> themedPaneType
         else -> themeSpec.layout?.libraryLayout.toThemePaneType() ?: savedPaneType
-    }
+        // The library is a page of tiles or rows; the home page takes the place of the carousels
+    }.let { if (it.isCarouselPane || it == PaneType.UNDECIDED) PaneType.GRID_CAPSULE else it }
+    var oeziPlace by rememberSaveable { mutableStateOf(OeziPlace.HOME) }
     // The Shelf keeps a sort of its own, recently played until one is picked there.
     val shelfShown = currentPaneType == PaneType.ROW
-    var recDisclosureShown by remember { mutableStateOf(PrefManager.recDisclosureShown) }
-    var showRecTeaserDialog by remember { mutableStateOf(false) }
-    val onRecTeaserTapped = {
-        if (PrefManager.usageAnalyticsEnabled) PostHog.capture(event = "rec_teaser_tapped")
-        showRecTeaserDialog = true
-    }
-    val recTeaserVisible = state.appInfoList.firstOrNull()?.isRecTeaser == true
-    LaunchedEffect(recTeaserVisible) {
-        if (recTeaserVisible && PrefManager.usageAnalyticsEnabled) {
-            PostHog.capture(event = "rec_teaser_shown")
-        }
-    }
-
     // Initialize layout if undecided
     LaunchedEffect(Unit) {
         if (savedPaneType == PaneType.UNDECIDED) {
-            savedPaneType = if (isViewWide) PaneType.GRID_HERO else PaneType.GRID_CAPSULE
+            savedPaneType = PaneType.GRID_CAPSULE
             PrefManager.libraryLayout = savedPaneType
         }
     }
@@ -637,7 +624,7 @@ private fun LibraryScreenContent(
     }
 
     fun focusedLibraryItem(): LibraryItem? {
-        if (state.currentTab == LibraryTab.RECOMMENDED) return null
+        if (oeziPlace != OeziPlace.LIBRARY || state.currentTab == LibraryTab.RECOMMENDED) return null
         val focusedIndex = if (currentPaneType.isCarouselPane) {
             currentCarouselFocusTargetIndex()
         } else {
@@ -701,6 +688,41 @@ private fun LibraryScreenContent(
         } else {
             folderPicker.launchPicker()
         }
+    }
+
+    fun showPlace(place: OeziPlace) {
+        if (place != OeziPlace.LIBRARY && state.isSearching) {
+            onIsSearching(false)
+            onSearchQuery("")
+        }
+        isSystemMenuOpen = place == OeziPlace.YOU
+        if (place != OeziPlace.YOU) oeziPlace = place
+    }
+
+    // The shoulder buttons walk through the stores of the library; from another page they lead there first.
+    fun stepTab(forward: Boolean) {
+        if (oeziPlace != OeziPlace.LIBRARY) {
+            showPlace(OeziPlace.LIBRARY)
+        } else if (forward) {
+            onNextTab()
+        } else {
+            onPreviousTab()
+        }
+    }
+
+    fun openGame(item: LibraryItem) {
+        // a tap opens a game without focusing its card
+        lastFocusedAppId = item.appId
+        selectedAppId = item.appId
+        selectedLibraryItem = item
+    }
+
+    LaunchedEffect(state.isSearching) {
+        if (state.isSearching) showPlace(OeziPlace.LIBRARY)
+    }
+
+    BackHandler(enabled = oeziPlace == OeziPlace.LIBRARY && selectedAppId == null) {
+        showPlace(OeziPlace.HOME)
     }
 
     BackHandler(enabled = isSystemMenuOpen) {
@@ -995,7 +1017,7 @@ private fun LibraryScreenContent(
                 when (event.keyCode) {
                     KeyEvent.KEYCODE_BUTTON_L1 -> {
                         if (canNavigateTabsWithoutFocus()) {
-                            onPreviousTab()
+                            stepTab(forward = false)
                             requestRootFocusSafe()
                             true
                         } else {
@@ -1005,7 +1027,7 @@ private fun LibraryScreenContent(
 
                     KeyEvent.KEYCODE_BUTTON_R1 -> {
                         if (canNavigateTabsWithoutFocus()) {
-                            onNextTab()
+                            stepTab(forward = true)
                             requestRootFocusSafe()
                             true
                         } else {
@@ -1164,7 +1186,7 @@ private fun LibraryScreenContent(
                                 if (canBootstrapContentFocus) {
                                     requestContentFocusOrDefer()
                                 }
-                                onPreviousTab()
+                                stepTab(forward = false)
                                 true
                             } else {
                                 false
@@ -1177,7 +1199,7 @@ private fun LibraryScreenContent(
                                 if (canBootstrapContentFocus) {
                                     requestContentFocusOrDefer()
                                 }
-                                onNextTab()
+                                stepTab(forward = true)
                                 true
                             } else {
                                 false
@@ -1264,134 +1286,125 @@ private fun LibraryScreenContent(
     ) {
         if (selectedAppId == null) {
             val barBlur = LocalBarBlur.current
-            // Use Box to allow content to scroll behind the tab bar
-            Box(modifier = Modifier.fillMaxSize()) {
-                if (showRecTeaserDialog) {
-                    RecommendationDisclosureDialog(
-                        onContinue = {
-                            PrefManager.recDisclosureShown = true
-                            recDisclosureShown = true
-                            showRecTeaserDialog = false
-                            PluviaApp.events.emit(AndroidEvent.RecommendationToggleChanged)
-                        },
-                        onDismiss = {
-                            PrefManager.recTeaserDismissedDay = System.currentTimeMillis() / (24L * 60 * 60 * 1000)
-                            showRecTeaserDialog = false
-                        },
-                        source = "hero",
-                    )
+            // The bar and the header count as one row above the games for the focus logic
+            val onBarFocus: (Boolean) -> Unit = {
+                tabBarHasFocus = it
+                // Cancel any deferred grid-focus so the retry loop can't pull focus
+                // back off a button the user just landed on.
+                if (it) {
+                    pendingGridFocusRequest = false
+                    pendingCarouselFocusRequest = false
                 }
-                // When on Steam/GOG/Epic/Amazon tab and not logged in, or LOCAL tab with no custom games, show splash
-                if (state.currentTab == LibraryTab.RECOMMENDED) {
-                    if (recDisclosureShown) {
-                        RecommendedTabPane(
-                            currentPaneType = currentPaneType,
-                            onNavigate = { item ->
-                                selectedAppId = item.appId
-                                selectedLibraryItem = item
-                            },
-                            modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
-                            firstCarouselItemFocusRequester = carouselFocusRequester,
-                            firstGridItemFocusRequester = gridFirstItemFocusRequester,
-                            focusTargetListIndex = if (currentPaneType.isCarouselPane) currentCarouselFocusTargetIndex() else gridFocusTargetListIndex,
-                            onFocusedIndexChanged = { carouselFocusTargetListIndex = it },
-                            onItemCountChanged = { recommendationItemCount = it },
-                        )
-                    } else {
-                        Box(modifier = Modifier.fillMaxSize())
-                        RecommendationDisclosureDialog(
-                            onContinue = {
-                                PrefManager.recDisclosureShown = true
-                                recDisclosureShown = true
-                                PluviaApp.events.emit(AndroidEvent.RecommendationToggleChanged)
-                            },
-                            onDismiss = { onTabChanged(LibraryTab.ALL) },
-                        )
-                    }
-                } else {
-                val storeHelperFailures by StoreGames.helperFailures.collectAsStateWithLifecycle()
-                val showEmptyStateSplash = when (state.currentTab) {
-                    LibraryTab.STEAM -> !SteamUtils.hasStoredCredentials() && !state.isLoading
-                    LibraryTab.GOG -> !GOGService.hasStoredCredentials(context)
-                    LibraryTab.EPIC -> !EpicService.hasStoredCredentials(context)
-                    LibraryTab.AMAZON -> !AmazonService.hasStoredCredentials(context)
-                    LibraryTab.LOCAL -> PrefManager.customGamesCount == 0
-                    else -> state.currentTab.store?.let {
-                        !StoreGames.isSignedIn(context, it) || it in storeHelperFailures ||
-                            StoreGames.availability(context, it) == StoreGames.Availability.UNAVAILABLE
-                    } ?: false
-                }
-                // Favorites tab has its own empty state. Only show it once favorites have loaded and
-                // the list has settled, so a genuinely empty tab is explained instead of flashing a
-                // blank screen (or the empty message before stored favorites arrive).
-                val showFavoritesEmptyState = state.currentTab == LibraryTab.FAVORITES &&
-                    favoritesLoaded && !state.isLoading && state.appInfoList.isEmpty()
-                if (showEmptyStateSplash) {
-                    val (messageResId, buttonResId, onAction) = sourceSplashAction(
-                        tab = state.currentTab,
-                        context = context,
+            }
+            OeziShell(
+                place = if (isSystemMenuOpen) OeziPlace.YOU else oeziPlace,
+                onPlace = ::showPlace,
+                onDownloads = onDownloadsClick,
+                lastGame = state.homeGames.firstOrNull(),
+                onContinue = { onClickPlay(it.appId, false) },
+                barModifier = Modifier.onFocusChanged { onBarFocus(it.hasFocus) },
+            ) { bottomSpace ->
+                if (isSystemMenuOpen) {
+                    OeziYou(
+                        isOffline = isOffline,
+                        stores = oeziStores(
+                            onGog = { gogOAuthLauncher.launch(Intent(context, GOGOAuthActivity::class.java)) },
+                            onEpic = { epicOAuthLauncher.launch(Intent(context, EpicOAuthActivity::class.java)) },
+                            onAmazon = { amazonOAuthLauncher.launch(Intent(context, AmazonOAuthActivity::class.java)) },
+                        ),
+                        bottomSpace = bottomSpace,
+                        onSettings = { onNavigateRoute(PluviaScreen.Settings.route) },
                         onGoOnline = onGoOnline,
-                        onAddCustomGameClick = onAddCustomGameClick,
-                        launchGogOAuth = { gogOAuthLauncher.launch(Intent(context, GOGOAuthActivity::class.java)) },
-                        launchEpicOAuth = { epicOAuthLauncher.launch(Intent(context, EpicOAuthActivity::class.java)) },
-                        launchAmazonOAuth = { amazonOAuthLauncher.launch(Intent(context, AmazonOAuthActivity::class.java)) },
+                        onGoOffline = { onNavigateRoute(PluviaScreen.Home.route + "?offline=true") },
+                        onLogout = onLogout,
                     )
-                    LibrarySourceNotLoggedInSplash(
-                        messageResId = messageResId,
-                        signInButtonLabelResId = buttonResId,
-                        onSignInClick = onAction,
-                        messageArgs = state.currentTab.store?.let { arrayOf<Any>(StoreAdapters.displayName(it)) } ?: emptyArray(),
-                        modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
+                } else if (oeziPlace == OeziPlace.HOME) {
+                    OeziHome(
+                        state = OeziHomeState(
+                            games = state.homeGames,
+                            lastPlayed = state.homeLastPlayed,
+                            librarySize = state.allCount,
+                            loading = state.isLoading && state.homeGames.isEmpty(),
+                            signedIn = SteamUtils.hasStoredCredentials(),
+                            offline = isOffline,
+                            refresh = state.imageRefreshCounter,
+                        ),
+                        bottomSpace = bottomSpace,
+                        onPlay = { onClickPlay(it.appId, false) },
+                        onOpen = ::openGame,
+                        onLibrary = { showPlace(OeziPlace.LIBRARY) },
+                        onSearch = { onIsSearching(true) },
+                        onSignIn = onGoOnline,
+                        firstFocus = gridFirstItemFocusRequester,
                     )
-                } else if (showFavoritesEmptyState) {
-                    if (favorites.isEmpty()) {
-                        LibraryFavoritesEmptyState(
-                            titleResId = R.string.favorites_empty_title,
-                            messageResId = R.string.favorites_empty_message,
-                            actionLabelResId = R.string.favorites_empty_action,
-                            onAction = { onTabChanged(LibraryTab.ALL) },
-                            modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
-                        )
-                    } else {
-                        // Favorites exist but none are visible — filtered out by the current search
-                        // or unavailable (source logged out / game removed).
-                        LibraryFavoritesEmptyState(
-                            titleResId = R.string.favorites_empty_filtered_title,
-                            messageResId = R.string.favorites_empty_filtered_message,
-                            modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
-                        )
+                } else Column(Modifier.fillMaxSize()) {
+                    OeziLibraryHeader(
+                        tabs = state.visibleLibraryTabs,
+                        counts = libraryTabCounts(state),
+                        current = state.currentTab,
+                        onTab = onTabChanged,
+                        shown = state.totalAppsInFilter,
+                        searching = state.isSearching,
+                        query = state.searchQuery,
+                        onSearching = onIsSearching,
+                        onQuery = onSearchQuery,
+                        onFilter = { onOptionsPanelToggle(true) },
+                        onAdd = onAddCustomGameClick,
+                        onDown = { if (isListFocusable()) searchFocusScope.launch { focusFirstSearchResult() } },
+                        modifier = Modifier.onFocusChanged { onBarFocus(it.hasFocus) },
+                    )
+                    val storeHelperFailures by StoreGames.helperFailures.collectAsStateWithLifecycle()
+                    val showEmptyStateSplash = when (state.currentTab) {
+                        LibraryTab.STEAM -> !SteamUtils.hasStoredCredentials() && !state.isLoading
+                        LibraryTab.GOG -> !GOGService.hasStoredCredentials(context)
+                        LibraryTab.EPIC -> !EpicService.hasStoredCredentials(context)
+                        LibraryTab.AMAZON -> !AmazonService.hasStoredCredentials(context)
+                        LibraryTab.LOCAL -> PrefManager.customGamesCount == 0
+                        else -> state.currentTab.store?.let {
+                            !StoreGames.isSignedIn(context, it) || it in storeHelperFailures ||
+                                StoreGames.availability(context, it) == StoreGames.Availability.UNAVAILABLE
+                        } ?: false
                     }
-                } else {
-                    // Library list (content scrolls behind tab bar)
-                    if (currentPaneType.isCarouselPane) {
-                        LibraryCarouselPane(
-                            state = state,
-                            listState = carouselListState,
-                            onPageChange = onPageChange,
-                            onNavigate = { appId ->
-                                val item = state.appInfoList.find { it.appId == appId }
-                                if (item?.isRecTeaser == true) {
-                                    if (!item.isRecLoading && !recDisclosureShown) {
-                                        onRecTeaserTapped()
-                                    }
-                                } else {
-                                    // a tap opens a game without focusing its card
-                                    lastFocusedAppId = appId
-                                    selectedAppId = appId
-                                    selectedLibraryItem = item
-                                }
-                            },
-                            onRefresh = onRefresh,
-                            modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
-                            firstCarouselItemFocusRequester = carouselFocusRequester,
-                            focusTargetListIndex = currentCarouselFocusTargetIndex(),
-                            // Focus landing on the opening game keeps it the opening one while the list settles.
-                            onFocusedIndexChanged = {
-                                if (it != currentCarouselFocusTargetIndex()) carouselFocusTargetListIndex = it
-                                onContentFocused(it)
-                            },
-                            shelf = currentPaneType == PaneType.ROW,
+                    // Favorites tab has its own empty state. Only show it once favorites have loaded and
+                    // the list has settled, so a genuinely empty tab is explained instead of flashing a
+                    // blank screen (or the empty message before stored favorites arrive).
+                    val showFavoritesEmptyState = state.currentTab == LibraryTab.FAVORITES &&
+                        favoritesLoaded && !state.isLoading && state.appInfoList.isEmpty()
+                    if (showEmptyStateSplash) {
+                        val (messageResId, buttonResId, onAction) = sourceSplashAction(
+                            tab = state.currentTab,
+                            context = context,
+                            onGoOnline = onGoOnline,
+                            onAddCustomGameClick = onAddCustomGameClick,
+                            launchGogOAuth = { gogOAuthLauncher.launch(Intent(context, GOGOAuthActivity::class.java)) },
+                            launchEpicOAuth = { epicOAuthLauncher.launch(Intent(context, EpicOAuthActivity::class.java)) },
+                            launchAmazonOAuth = { amazonOAuthLauncher.launch(Intent(context, AmazonOAuthActivity::class.java)) },
                         )
+                        LibrarySourceNotLoggedInSplash(
+                            messageResId = messageResId,
+                            signInButtonLabelResId = buttonResId,
+                            onSignInClick = onAction,
+                            messageArgs = state.currentTab.store?.let { arrayOf<Any>(StoreAdapters.displayName(it)) } ?: emptyArray(),
+                            modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
+                        )
+                    } else if (showFavoritesEmptyState) {
+                        if (favorites.isEmpty()) {
+                            LibraryFavoritesEmptyState(
+                                titleResId = R.string.favorites_empty_title,
+                                messageResId = R.string.favorites_empty_message,
+                                actionLabelResId = R.string.favorites_empty_action,
+                                onAction = { onTabChanged(LibraryTab.ALL) },
+                                modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
+                            )
+                        } else {
+                            // Favorites exist but none are visible — filtered out by the current search
+                            // or unavailable (source logged out / game removed).
+                            LibraryFavoritesEmptyState(
+                                titleResId = R.string.favorites_empty_filtered_title,
+                                messageResId = R.string.favorites_empty_filtered_message,
+                                modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
+                            )
+                        }
                     } else {
                         LibraryListPane(
                             state = state,
@@ -1400,87 +1413,17 @@ private fun LibraryScreenContent(
                             firstGridItemFocusRequester = gridFirstItemFocusRequester,
                             focusTargetListIndex = gridFocusTargetListIndex,
                             onPageChange = onPageChange,
-                            onNavigate = { appId ->
-                                val item = state.appInfoList.find { it.appId == appId }
-                                if (item?.isRecTeaser == true) {
-                                    if (!item.isRecLoading && !recDisclosureShown) {
-                                        onRecTeaserTapped()
-                                    }
-                                } else {
-                                    lastFocusedAppId = appId
-                                    selectedAppId = appId
-                                    selectedLibraryItem = item
-                                }
-                            },
+                            onNavigate = { appId -> state.appInfoList.find { it.appId == appId }?.let(::openGame) },
                             onRefresh = onRefresh,
                             modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
                             onFocusedIndexChanged = {
                                 gridFocusTargetListIndex = it
                                 onContentFocused(it)
                             },
+                            bottomSpace = bottomSpace,
+                            onFilter = { onOptionsPanelToggle(true) },
                         )
                     }
-                }
-                }
-
-                // Top overlay: Tab bar OR Search bar
-                if (state.isSearching) {
-                    // Search overlay replaces tab bar when searching
-                    // TODO: Gamepad focus is a bit wonky whenever we show the search bar
-                    LibrarySearchBar(
-                        isVisible = true,
-                        searchQuery = state.searchQuery,
-                        resultCount = state.totalAppsInFilter,
-                        onScrollToTop = {
-                            if (currentPaneType.isCarouselPane) {
-                                carouselFocusTargetListIndex = 0
-                                carouselListState.scrollToItem(0)
-                            } else {
-                                // moves the first-item requester onto the first result for D-pad Down
-                                gridFocusTargetListIndex = 0
-                                listState.scrollToItem(0)
-                            }
-                        },
-                        onSearchQuery = onSearchQuery,
-                        onDismiss = { onIsSearching(false) },
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth(),
-                        onNavigateDown = {
-                            if (isListFocusable()) searchFocusScope.launch { focusFirstSearchResult() }
-                        },
-                    )
-                } else {
-                    // Tab bar when not searching
-                    LibraryTabBar(
-                        currentTab = state.currentTab,
-                        tabs = state.visibleLibraryTabs,
-                        tabCounts = libraryTabCounts(state),
-                        onTabSelected = onTabChanged,
-                        onOptionsClick = { onOptionsPanelToggle(true) },
-                        onSearchClick = { onIsSearching(true) },
-                        onAddGameClick = onAddCustomGameClick,
-                        onMenuClick = { isSystemMenuOpen = true },
-                        onNavigateDownToGrid = {
-                            if (isListFocusable()) {
-                                requestContentFocusOrDefer()
-                            }
-                        },
-                        onPreviousTab = onPreviousTab,
-                        onNextTab = onNextTab,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth()
-                            .onFocusChanged { focusState ->
-                                tabBarHasFocus = focusState.hasFocus
-                                // Cancel any deferred grid-focus so the retry loop can't pull focus
-                                // back off a tab-bar button the user just landed on.
-                                if (focusState.hasFocus) {
-                                    pendingGridFocusRequest = false
-                                    pendingCarouselFocusRequest = false
-                                }
-                            },
-                    )
                 }
             }
         } else {
@@ -1528,7 +1471,7 @@ private fun LibraryScreenContent(
 
             GamepadActionBar(
                 actions = libraryActions,
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (oeziLandscape) 0.dp else 66.dp),
                 visible = true,
             )
         }
@@ -1567,56 +1510,6 @@ private fun LibraryScreenContent(
                 onCuratedListToggle = onCuratedListToggle,
                 onClearCuratedLists = onClearCuratedLists,
             )
-
-            // System menu (START) - renders on top of everything
-            val context = LocalContext.current
-            val gogLoggedIn = app.gamenative.service.gog.GOGAuthManager.hasStoredCredentials(context)
-            val epicLoggedIn = app.gamenative.service.epic.EpicAuthManager.hasStoredCredentials(context)
-            val amazonLoggedIn = app.gamenative.service.amazon.AmazonAuthManager.hasStoredCredentials(context)
-
-            SystemMenu(
-                isOpen = isSystemMenuOpen,
-                onDismiss = { isSystemMenuOpen = false },
-                onNavigateRoute = onNavigateRoute,
-                onDownloadsClick = onDownloadsClick,
-                onLogout = onLogout,
-                onGoOnline = onGoOnline,
-                isOffline = isOffline,
-                gogLoggedIn = gogLoggedIn,
-                epicLoggedIn = epicLoggedIn,
-                amazonLoggedIn = amazonLoggedIn,
-                onGogLoginClick = {
-                    gogOAuthLauncher.launch(Intent(context, GOGOAuthActivity::class.java))
-                },
-                onGogLogoutClick = {
-                    PlatformAuthUiHelpers.logoutGog(
-                        context = context,
-                        scope = lifecycleScope,
-                        callbacks = PlatformLogoutCallbacks(),
-                    )
-                },
-                onEpicLoginClick = {
-                    epicOAuthLauncher.launch(Intent(context, EpicOAuthActivity::class.java))
-                },
-                onEpicLogoutClick = {
-                    PlatformAuthUiHelpers.logoutEpic(
-                        context = context,
-                        scope = lifecycleScope,
-                        callbacks = PlatformLogoutCallbacks(),
-                    )
-                },
-                onAmazonLoginClick = {
-                    amazonOAuthLauncher.launch(Intent(context, AmazonOAuthActivity::class.java))
-                },
-                onAmazonLogoutClick = {
-                    PlatformAuthUiHelpers.logoutAmazon(
-                        context = context,
-                        scope = lifecycleScope,
-                        callbacks = PlatformLogoutCallbacks(),
-                    )
-                },
-            )
-
         }
 
         // Pre-import dialog (modern add path)
@@ -1755,6 +1648,22 @@ private fun sourceSplashAction(
             Triple(R.string.store_library_signed_out, R.string.store_sign_in, { StoreGames.startSignIn(context, store) })
         }
     }
+}
+
+/** The stores that sign in on a page of their own. EA and Ubisoft are added by the profile page. */
+@Composable
+private fun oeziStores(onGog: () -> Unit, onEpic: () -> Unit, onAmazon: () -> Unit): List<OeziStore> {
+    val context = LocalContext.current
+    val scope = LocalLifecycleOwner.current.lifecycleScope
+    val none = PlatformLogoutCallbacks()
+    val gog = GOGService.hasStoredCredentials(context)
+    val epic = EpicService.hasStoredCredentials(context)
+    val amazon = AmazonService.hasStoredCredentials(context)
+    return listOf(
+        OeziStore("GOG", gog) { if (gog) PlatformAuthUiHelpers.logoutGog(context, scope, none) else onGog() },
+        OeziStore("Epic Games", epic) { if (epic) PlatformAuthUiHelpers.logoutEpic(context, scope, none) else onEpic() },
+        OeziStore("Amazon Games", amazon) { if (amazon) PlatformAuthUiHelpers.logoutAmazon(context, scope, none) else onAmazon() },
+    )
 }
 
 private fun libraryTabCounts(state: LibraryState): Map<LibraryTab, Int> =

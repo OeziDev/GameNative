@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.data
 
 import app.gamenative.PrefManager
@@ -83,6 +84,10 @@ data class LibraryState(
     val storeCounts: Map<GameSource, Int> = emptyMap(),
     val localCount: Int = 0,
     val favoritesCount: Int = 0,
+
+    // Every installed game of every store, the last played one first, for the home page
+    val homeGames: List<LibraryItem> = emptyList(),
+    val homeLastPlayed: Map<String, Long> = emptyMap(),
 )
 
 /**

@@ -1,40 +1,26 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.screen.library.components
 
 import android.content.res.Configuration
-import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
@@ -44,8 +30,6 @@ import androidx.compose.material.icons.filled.PhotoSizeSelectActual
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Star
@@ -53,7 +37,6 @@ import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,21 +55,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.ui.oezi.OeziSheet
+import app.gamenative.BuildConfig
 import app.gamenative.data.SteamCollection
-import app.gamenative.ui.component.GameStatsKey
 import app.gamenative.ui.component.OptionListItem
 import app.gamenative.ui.component.focusOnNavigationKey
 import app.gamenative.ui.component.OptionRadioItem
 import app.gamenative.ui.component.OptionSectionHeader
-import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.RingTextButton
 import app.gamenative.ui.component.ringClickable
 import app.gamenative.ui.enums.AppFilter
@@ -94,10 +75,7 @@ import app.gamenative.ui.enums.PaneType
 import app.gamenative.ui.enums.SortOption
 import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.PluviaTheme
-import app.gamenative.ui.theme.themePanelLayers
-import app.gamenative.ui.theme.themedPanelColor
 import app.gamenative.ui.util.MenuSoundOnOpenChange
-import app.gamenative.ui.util.adaptivePanelWidth
 import java.util.EnumSet
 
 @Composable
@@ -134,273 +112,178 @@ fun LibraryOptionsPanel(
         onDismiss()
     }
 
-    Box(modifier = modifier.fillMaxSize().focusOnNavigationKey(firstItemFocusRequester, enabled = isOpen)) {
-        AnimatedVisibility(
-            visible = isOpen,
-            enter = fadeIn(animationSpec = tween(200)),
-            exit = fadeOut(animationSpec = tween(150))
-        ) {
-            Box(
+    OeziSheet(
+        isOpen = isOpen,
+        onDismiss = onDismiss,
+        title = stringResource(R.string.oezi_library_filter),
+        modifier = modifier.focusOnNavigationKey(firstItemFocusRequester, enabled = isOpen),
+    ) {
+        MenuColorScope {
+            Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f))
-                    // tap-to-dismiss only; as a D-pad stop it would hold focus with nothing drawn
-                    .focusProperties { canFocus = false }
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onDismiss
-                    )
-            )
-        }
-
-        AnimatedVisibility(
-            visible = isOpen,
-            enter = slideInHorizontally(
-                initialOffsetX = { fullWidth -> -fullWidth },
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
-            exit = slideOutHorizontally(
-                targetOffsetX = { fullWidth -> -fullWidth },
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
-            )
-        ) {
-            MenuColorScope {
-                Surface(
+                    .fillMaxWidth()
+                    .trapFocusWhile { currentIsOpen }
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
+            ) {
+                OptionSectionHeader(text = stringResource(R.string.library_layout_title))
+                Column(
                     modifier = Modifier
-                        .width(adaptivePanelWidth(300.dp))
-                        .fillMaxHeight(),
-                    shape = RoundedCornerShape(topEnd = PluviaTheme.radius(24.dp), bottomEnd = PluviaTheme.radius(24.dp)),
-                    color = themedPanelColor(MaterialTheme.colorScheme.surface),
-                    tonalElevation = 2.dp,
-                    shadowElevation = 24.dp,
+                        .fillMaxWidth()
+                        .focusGroup()
+                        .padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .themePanelLayers()
-                            .statusBarsPadding()
-                            .trapFocusWhile { currentIsOpen }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.options_panel_title),
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            RingIconButton(onClick = onDismiss) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.options_panel_close),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                    OptionRadioItem(
+                        text = stringResource(R.string.library_layout_list),
+                        selected = currentView == PaneType.LIST,
+                        onClick = { onViewChanged(PaneType.LIST) },
+                        icon = Icons.AutoMirrored.Filled.List,
+                        focusRequester = firstItemFocusRequester,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OptionRadioItem(
+                        text = stringResource(R.string.library_layout_capsule),
+                        selected = currentView == PaneType.GRID_CAPSULE,
+                        onClick = { onViewChanged(PaneType.GRID_CAPSULE) },
+                        icon = Icons.Default.PhotoAlbum,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OptionRadioItem(
+                        text = stringResource(R.string.library_layout_hero),
+                        selected = currentView == PaneType.GRID_HERO,
+                        onClick = { onViewChanged(PaneType.GRID_HERO) },
+                        icon = Icons.Default.PhotoSizeSelectActual,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                Spacer(modifier = Modifier.height(20.dp))
+
+                OptionSectionHeader(text = stringResource(R.string.options_sort_by))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusGroup()
+                        .padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    SortOption.entries.filter { BuildConfig.OFFICIAL_BUILD || it !in ORIGINAL_SERVICE_SORTS || it == currentSortOption }.forEach { option ->
+                        OptionRadioItem(
+                            text = stringResource(option.displayTextRes),
+                            selected = currentSortOption == option,
+                            onClick = { onSortOptionChanged(option) },
+                            icon = option.icon(),
+                            modifier = Modifier.fillMaxWidth()
                         )
+                    }
+                }
 
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 12.dp)
+                Spacer(modifier = Modifier.height(20.dp))
+
+                OptionSectionHeader(text = stringResource(R.string.library_app_type))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusGroup()
+                        .padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    AppFilter.entries.forEach { appFilter ->
+                        if (appFilter in listOf(
+                                AppFilter.GAME,
+                                AppFilter.APPLICATION,
+                                AppFilter.TOOL,
+                                AppFilter.DEMO,
+                                AppFilter.PLAYTEST,
+                            )
                         ) {
-                            GameStatsKey(modifier = Modifier.padding(horizontal = 8.dp))
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            OptionSectionHeader(text = stringResource(R.string.options_sort_by))
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusGroup()
-                                    .padding(horizontal = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                SortOption.entries.forEachIndexed { index, option ->
-                                    OptionRadioItem(
-                                        text = stringResource(option.displayTextRes),
-                                        selected = currentSortOption == option,
-                                        onClick = { onSortOptionChanged(option) },
-                                        icon = option.icon(),
-                                        focusRequester = if (index == 0) firstItemFocusRequester else remember { FocusRequester() },
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            OptionSectionHeader(text = stringResource(R.string.library_app_type))
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusGroup()
-                                    .padding(horizontal = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                AppFilter.entries.forEach { appFilter ->
-                                    if (appFilter in listOf(
-                                            AppFilter.GAME,
-                                            AppFilter.APPLICATION,
-                                            AppFilter.TOOL,
-                                            AppFilter.DEMO,
-                                            AppFilter.PLAYTEST,
-                                        )
-                                    ) {
-                                        OptionListItem(
-                                            text = stringResource(appFilter.displayTextRes),
-                                            selected = selectedFilters.contains(appFilter),
-                                            onClick = { onFilterChanged(appFilter) },
-                                            icon = appFilter.icon,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            OptionSectionHeader(text = stringResource(R.string.library_app_status))
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusGroup()
-                                    .padding(horizontal = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                AppFilter.entries.forEach { appFilter ->
-                                    if (appFilter in listOf(
-                                            AppFilter.INSTALLED,
-                                            AppFilter.SHARED,
-                                            AppFilter.COMPATIBLE,
-                                            AppFilter.EXPIRED,
-                                            AppFilter.PLAYABLE,
-                                            AppFilter.FIVE_STAR,
-                                            AppFilter.FIVE_STAR_GPU,
-                                            AppFilter.PROVEN_GPU,
-                                            AppFilter.VR,
-                                        )
-                                    ) {
-                                        OptionListItem(
-                                            text = stringResource(appFilter.displayTextRes),
-                                            selected = selectedFilters.contains(appFilter),
-                                            onClick = { onFilterChanged(appFilter) },
-                                            icon = appFilter.icon,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            OptionSectionHeader(text = stringResource(R.string.library_layout_title))
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusGroup()
-                                    .padding(horizontal = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                OptionRadioItem(
-                                    text = stringResource(R.string.library_layout_list),
-                                    selected = currentView == PaneType.LIST,
-                                    onClick = { onViewChanged(PaneType.LIST) },
-                                    icon = Icons.AutoMirrored.Filled.List,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                OptionRadioItem(
-                                    text = stringResource(R.string.library_layout_capsule),
-                                    selected = currentView == PaneType.GRID_CAPSULE,
-                                    onClick = { onViewChanged(PaneType.GRID_CAPSULE) },
-                                    icon = Icons.Default.PhotoAlbum,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                OptionRadioItem(
-                                    text = stringResource(R.string.library_layout_hero),
-                                    selected = currentView == PaneType.GRID_HERO,
-                                    onClick = { onViewChanged(PaneType.GRID_HERO) },
-                                    icon = Icons.Default.PhotoSizeSelectActual,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                OptionRadioItem(
-                                    text = stringResource(R.string.library_layout_carousel),
-                                    selected = currentView == PaneType.CAROUSEL,
-                                    onClick = { onViewChanged(PaneType.CAROUSEL) },
-                                    icon = Icons.Default.ViewCarousel,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                OptionRadioItem(
-                                    text = stringResource(R.string.library_layout_shelf),
-                                    selected = currentView == PaneType.ROW,
-                                    onClick = { onViewChanged(PaneType.ROW) },
-                                    icon = Icons.Default.ViewWeek,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-
-                            // Steam collections — local view filter, shown only when Steam is connected.
-                            if (isSteamConnected) {
-                                CollectionFilterSection(
-                                    collections = steamCollections,
-                                    selectedIds = selectedSteamCollectionIds,
-                                    counts = steamCollectionCounts,
-                                    titleRes = R.string.steam_collections_title,
-                                    loadingRes = R.string.steam_collections_loading,
-                                    clearRes = R.string.steam_collections_clear,
-                                    // No static collections to list, but still explain why (offline /
-                                    // only smart collections) so the section doesn't look broken.
-                                    messageRes = buildList {
-                                        if (isOffline) add(R.string.steam_collections_offline)
-                                        if (skippedDynamicCollections) {
-                                            add(R.string.steam_collections_smart_unsupported)
-                                        }
-                                    },
-                                    onToggle = onSteamCollectionToggle,
-                                    onClear = onClearSteamCollections,
-                                )
-                            }
-                            if (isSteamConnected || hasSteamCredentials) {
-                                CollectionFilterSection(
-                                    collections = curatedLists,
-                                    selectedIds = selectedCuratedListIds,
-                                    counts = curatedListCounts,
-                                    titleRes = R.string.curated_lists_title,
-                                    loadingRes = R.string.curated_lists_loading,
-                                    clearRes = R.string.curated_lists_clear,
-                                    emptyRes = R.string.curated_lists_empty,
-                                    messageRes = if (isOffline) {
-                                        listOf(R.string.curated_lists_offline)
-                                    } else {
-                                        emptyList()
-                                    },
-                                    onToggle = onCuratedListToggle,
-                                    onClear = onClearCuratedLists,
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(24.dp))
+                            OptionListItem(
+                                text = stringResource(appFilter.displayTextRes),
+                                selected = selectedFilters.contains(appFilter),
+                                onClick = { onFilterChanged(appFilter) },
+                                icon = appFilter.icon,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                OptionSectionHeader(text = stringResource(R.string.library_app_status))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusGroup()
+                        .padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    AppFilter.entries.filter { BuildConfig.OFFICIAL_BUILD || it !in ORIGINAL_SERVICE_FILTERS || it in selectedFilters }.forEach { appFilter ->
+                        if (appFilter in listOf(
+                                AppFilter.INSTALLED,
+                                AppFilter.SHARED,
+                                AppFilter.COMPATIBLE,
+                                AppFilter.EXPIRED,
+                                AppFilter.PLAYABLE,
+                                AppFilter.FIVE_STAR,
+                                AppFilter.FIVE_STAR_GPU,
+                                AppFilter.PROVEN_GPU,
+                                AppFilter.VR,
+                            )
+                        ) {
+                            OptionListItem(
+                                text = stringResource(appFilter.displayTextRes),
+                                selected = selectedFilters.contains(appFilter),
+                                onClick = { onFilterChanged(appFilter) },
+                                icon = appFilter.icon,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+
+                // Steam collections — local view filter, shown only when Steam is connected.
+                if (isSteamConnected) {
+                    CollectionFilterSection(
+                        collections = steamCollections,
+                        selectedIds = selectedSteamCollectionIds,
+                        counts = steamCollectionCounts,
+                        titleRes = R.string.steam_collections_title,
+                        loadingRes = R.string.steam_collections_loading,
+                        clearRes = R.string.steam_collections_clear,
+                        // No static collections to list, but still explain why (offline /
+                        // only smart collections) so the section doesn't look broken.
+                        messageRes = buildList {
+                            if (isOffline) add(R.string.steam_collections_offline)
+                            if (skippedDynamicCollections) {
+                                add(R.string.steam_collections_smart_unsupported)
+                            }
+                        },
+                        onToggle = onSteamCollectionToggle,
+                        onClear = onClearSteamCollections,
+                    )
+                }
+                if (isSteamConnected || hasSteamCredentials) {
+                    CollectionFilterSection(
+                        collections = curatedLists,
+                        selectedIds = selectedCuratedListIds,
+                        counts = curatedListCounts,
+                        titleRes = R.string.curated_lists_title,
+                        loadingRes = R.string.curated_lists_loading,
+                        clearRes = R.string.curated_lists_clear,
+                        emptyRes = R.string.curated_lists_empty,
+                        messageRes = if (isOffline) {
+                            listOf(R.string.curated_lists_offline)
+                        } else {
+                            emptyList()
+                        },
+                        onToggle = onCuratedListToggle,
+                        onClear = onClearCuratedLists,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
@@ -415,6 +298,14 @@ fun LibraryOptionsPanel(
         }
     }
 }
+
+/** These rank by numbers the original project's server collects; it serves its own builds only. */
+private val ORIGINAL_SERVICE_SORTS = setOf(
+    SortOption.FPS_HIGH, SortOption.RUNS_HIGH, SortOption.REVIEWS_HIGH, SortOption.REVIEWS_GPU_HIGH, SortOption.COMPATIBILITY,
+)
+private val ORIGINAL_SERVICE_FILTERS = setOf(
+    AppFilter.COMPATIBLE, AppFilter.PLAYABLE, AppFilter.FIVE_STAR, AppFilter.FIVE_STAR_GPU, AppFilter.PROVEN_GPU,
+)
 
 // keeps d-pad moves inside a panel while [active], off the dimmed library behind it. requests made in code (enter,
 // such as the library restoring its card while the panel animates out) still leave.

@@ -239,7 +239,7 @@ private val LocalThemeSpec = staticCompositionLocalOf { ThemeSpec.EMPTY }
  */
 private val DarkColorScheme = darkColorScheme(
     primary = PluviaPrimary,
-    onPrimary = PluviaForeground,
+    onPrimary = PluviaOnPrimary,
     primaryContainer = PluviaPrimary.copy(alpha = 0.2f),
     onPrimaryContainer = PluviaForeground,
 
@@ -249,7 +249,7 @@ private val DarkColorScheme = darkColorScheme(
     onSecondaryContainer = PluviaForeground,
 
     tertiary = PluviaCyan,
-    onTertiary = PluviaForeground,
+    onTertiary = PluviaOnPrimary,
     tertiaryContainer = PluviaCyan.copy(alpha = 0.2f),
     onTertiaryContainer = PluviaForeground,
 
@@ -267,18 +267,18 @@ private val DarkColorScheme = darkColorScheme(
     inversePrimary = PluviaPrimary,
 
     error = PluviaDestructive,
-    onError = PluviaForeground,
+    onError = PluviaBackground,
     errorContainer = PluviaDestructive.copy(alpha = 0.2f),
     onErrorContainer = PluviaForeground,
 
     outline = PluviaForegroundMuted,
-    outlineVariant = PluviaSecondary,
+    outlineVariant = PluviaBorder,
 
     scrim = Color.Black.copy(alpha = 0.5f),
     surfaceBright = PluviaSecondary,
     surfaceDim = PluviaBackground,
-    surfaceContainer = PluviaCard,
-    surfaceContainerHigh = PluviaSecondary,
+    surfaceContainer = PluviaSurface,
+    surfaceContainerHigh = PluviaSurfaceElevated,
     surfaceContainerHighest = PluviaSecondary.copy(alpha = 0.9f),
     surfaceContainerLow = PluviaBackground,
     surfaceContainerLowest = PluviaBackground,
@@ -343,9 +343,9 @@ fun Color.scaleAlpha(factor: Float): Color = copy(alpha = (alpha * factor).coerc
 
 /** Base for light themes: Material light defaults with the Pluvia accent. */
 private val LightColorScheme = lightColorScheme(
-    primary = PluviaPrimary,
+    primary = Color(0xFF0E7C86),
     onPrimary = PluviaForeground,
-    tertiary = PluviaPrimary,
+    tertiary = Color(0xFF0E7C86),
     onTertiary = PluviaForeground,
     scrim = Color.Black.copy(alpha = 0.5f),
 )

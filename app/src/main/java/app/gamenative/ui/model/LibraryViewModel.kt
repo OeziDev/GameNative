@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.model
 
 import app.gamenative.service.store.StoreAdapters
@@ -1520,6 +1521,23 @@ class LibraryViewModel @Inject constructor(
             if (generation != filterGeneration.get()) return@launch
             favoriteEligibleAppIds = favoriteEligible
 
+            // The home page lists what is on the phone, whatever tab the library shows. A search narrows
+            // the entries, so the lists stay as they are until it ends.
+            val homeEntries = if (currentState.searchQuery.isEmpty()) {
+                buildList {
+                    addAll(steamEntries)
+                    addAll(customEntries)
+                    if (GOGService.hasStoredCredentials(context)) addAll(gogEntries)
+                    if (EpicService.hasStoredCredentials(context)) addAll(epicEntries)
+                    if (AmazonService.hasStoredCredentials(context)) addAll(amazonEntries)
+                    addAll(storeEntries)
+                }.filter { it.isInstalled }
+                    .distinctBy { it.item.appId }
+                    .sortedWith(compareByDescending<LibraryEntry> { it.lastPlayed }.thenBy { it.item.name.lowercase() })
+            } else {
+                null
+            }
+
             _state.update {
                 it.copy(
                     appInfoList = pagedList,
@@ -1544,6 +1562,8 @@ class LibraryViewModel @Inject constructor(
                     steamCollectionCounts = steamCollectionCounts,
                     curatedListCounts = curatedListCounts,
                     favoritesCount = FavoritesUtils.countPresent(favoriteIds, favoriteEligible),
+                    homeGames = homeEntries?.map { entry -> entry.item.copy(isInstalled = true) } ?: it.homeGames,
+                    homeLastPlayed = homeEntries?.associate { entry -> entry.item.appId to entry.lastPlayed } ?: it.homeLastPlayed,
                 )
             }
         }

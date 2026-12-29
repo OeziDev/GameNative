@@ -1,5 +1,7 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.enums
 
+import app.gamenative.BuildConfig
 import app.gamenative.data.GameSource
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
@@ -127,7 +129,7 @@ enum class LibraryTab(
          * in place via all-files access, modern imports them into app-owned storage.
          */
         val visibleEntries: List<LibraryTab>
-            get() = entries.toList()
+            get() = if (BuildConfig.OFFICIAL_BUILD) entries.toList() else entries.filter { it != RECOMMENDED }
 
         fun normalizeVisibleTabs(
             serialized: String,

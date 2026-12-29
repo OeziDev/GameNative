@@ -2,18 +2,12 @@
 package app.gamenative.ui.screen.settings
 
 import android.content.res.Configuration
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,23 +17,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,11 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -60,20 +43,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.ui.oezi.oeziLandscape
+import app.gamenative.ui.oezi.OeziRoundButton
+import app.gamenative.ui.oezi.OeziPanel
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.ScrollState
+import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.component.FocusOnOpen
 import app.gamenative.ui.component.focusOnNavigationKey
-import app.gamenative.ui.component.barBlurSource
 import app.gamenative.ui.component.focusRing
-import app.gamenative.ui.component.rememberBarBlurState
-import app.gamenative.ui.component.themedBar
-import app.gamenative.ui.component.themedHeaderOrNull
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemeBackdrop
-import app.gamenative.ui.theme.scaleAlpha
 import com.materialkolor.PaletteStyle
 
 @Composable
@@ -93,318 +90,149 @@ fun SettingsScreen(
     )
 }
 
+/** The groups of the settings, each on a page of its own. */
+internal enum class SettingsPage(@StringRes val title: Int, @StringRes val about: Int, val icon: ImageVector) {
+    GAMES(R.string.oezi_settings_games, R.string.oezi_settings_games_about, Icons.Rounded.SportsEsports),
+    SPEED(R.string.oezi_settings_speed, R.string.oezi_settings_speed_about, Icons.Rounded.Speed),
+    LOOK(R.string.oezi_settings_look, R.string.oezi_settings_look_about, Icons.Rounded.Palette),
+    ACCOUNTS(R.string.oezi_settings_accounts, R.string.oezi_settings_accounts_about, Icons.Rounded.ManageAccounts),
+    HELP(R.string.oezi_settings_help, R.string.oezi_settings_help_about, Icons.Rounded.BugReport),
+    ABOUT(R.string.oezi_settings_about, R.string.oezi_settings_about_about, Icons.Rounded.Info),
+}
+
+/** Upright: the list first, then the page picked from it. On its side: both next to each other. */
 @Composable
-private fun SettingsScreenContent(
+internal fun SettingsScreenContent(
     appTheme: AppTheme,
     paletteStyle: PaletteStyle,
     onAppTheme: (AppTheme) -> Unit,
     onPaletteStyle: (PaletteStyle) -> Unit,
     onBack: () -> Unit,
+    start: SettingsPage? = null,
 ) {
-    val scrollState = rememberScrollState()
-    val hasBackdrop = PluviaTheme.hasBackdrop
+    val landscape = oeziLandscape
+    var open by rememberSaveable { mutableStateOf(start) }
+    val shown = open ?: if (landscape) SettingsPage.GAMES else null
     val rowsFocus = remember { FocusRequester() }
     val backFocus = remember { FocusRequester() }
     FocusOnOpen(rowsFocus, fallback = backFocus)
-    val barBlur = if (hasBackdrop) rememberBarBlurState(footer = false) else null
+
+    BackHandler(enabled = open != null && !landscape) { open = null }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .focusOnNavigationKey(rowsFocus, fallback = backFocus)
-            .then(
-                if (hasBackdrop) {
-                    Modifier
-                } else {
-                    Modifier.background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                PluviaTheme.colors.surfacePanel,
-                                MaterialTheme.colorScheme.background,
-                                MaterialTheme.colorScheme.background,
-                            ),
-                        ),
-                    )
-                },
-            ),
+            .then(if (PluviaTheme.hasBackdrop) Modifier else Modifier.background(MaterialTheme.colorScheme.background)),
     ) {
-        ThemeBackdrop(modifier = Modifier.barBlurSource(barBlur))
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .displayCutoutPadding(),
-        ) {
-            SettingsHeader(
-                onBack = onBack,
-                backFocus = backFocus,
-                modifier = Modifier
-                    .then(
-                        themedHeaderOrNull()?.let { Modifier.themedBar(it, contentBelow = true, blurState = barBlur) }
-                            ?: Modifier,
-                    )
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-
-            // Scrollable content
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .focusRequester(rowsFocus)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Emulation section
-                SettingsSection(
-                    title = stringResource(R.string.settings_emulation_title),
-                    icon = Icons.Default.Gamepad,
-                    iconTint = PluviaTheme.colors.accentCyan,
-                ) {
-                    SettingsGroupEmulation()
-                }
-
-                if (BuildConfig.OFFICIAL_BUILD) SettingsSection(
-                    title = stringResource(R.string.gamenative_account_title),
-                    icon = Icons.Default.AccountCircle,
-                    iconTint = PluviaTheme.colors.accentPurple,
-                ) {
-                    SettingsGroupGameNativeAccount()
-                }
-
-                // Game launcher accounts section
-                SettingsSection(
-                    title = stringResource(R.string.settings_accounts_title),
-                    icon = Icons.Default.ManageAccounts,
-                    iconTint = PluviaTheme.colors.accentCyan,
-                ) {
-                    SettingsGroupAccounts()
-                }
-
-                // Performance section
-                SettingsSection(
-                    title = stringResource(R.string.settings_performance_title),
-                    icon = Icons.Default.Speed,
-                    iconTint = PluviaTheme.colors.accentWarning,
-                ) {
-                    SettingsGroupPerformance()
-                }
-
-                // Interface section
-                SettingsSection(
-                    title = stringResource(R.string.settings_interface_title),
-                    icon = Icons.Default.Palette,
-                    iconTint = PluviaTheme.colors.accentPurple,
-                ) {
-                    SettingsGroupInterface(
-                        appTheme = appTheme,
-                        paletteStyle = paletteStyle,
-                        onAppTheme = onAppTheme,
-                        onPaletteStyle = onPaletteStyle,
-                    )
-                }
-
-                // Info section
-                SettingsSection(
-                    title = stringResource(R.string.settings_info_title),
-                    icon = Icons.Default.Info,
-                    iconTint = PluviaTheme.colors.accentSuccess,
-                ) {
-                    SettingsGroupInfo()
-                }
-
-                // Debug section
-                SettingsSection(
-                    title = stringResource(R.string.settings_debug_title),
-                    icon = Icons.Default.BugReport,
-                    iconTint = PluviaTheme.colors.accentWarning,
-                ) {
-                    SettingsGroupDebug()
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun SettingsHeader(
-    onBack: () -> Unit,
-    backFocus: FocusRequester,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        BackButton(onClick = onBack, modifier = Modifier.focusRequester(backFocus))
-
-        // Title
-        Column {
-            Text(
-                text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
-                ),
-                color = themedHeaderOrNull()?.contentColor ?: MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.settings_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = PluviaTheme.colors.textMuted,
-            )
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // Settings icon decoration
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            PluviaTheme.colors.accentCyan.copy(alpha = 0.2f),
-                            Color.Transparent,
-                        ),
-                    ),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Default.Settings,
-                contentDescription = null,
-                tint = PluviaTheme.colors.accentCyan.copy(alpha = 0.6f),
-                modifier = Modifier.size(24.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun BackButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    // the ring marks focus; a theme focus color also tints the fill and icon
-    val focusColor = if (PluviaTheme.spec.focus != null) PluviaTheme.colors.focus else null
-
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "backButtonScale",
-    )
-
-    Box(
-        modifier = modifier
-            .scale(scale)
-            .size(44.dp)
-            .clip(CircleShape)
-            .background(
-                if (isFocused && focusColor != null) {
-                    focusColor.copy(alpha = 0.2f)
-                } else {
-                    PluviaTheme.colors.surfaceElevated
-                },
-            )
-            .then(
-                if (isFocused) {
-                    Modifier
-                } else {
-                    Modifier.border(
-                        1.dp,
-                        PluviaTheme.colors.borderDefault.copy(alpha = 0.3f),
-                        CircleShape,
-                    )
-                },
-            )
-            .focusRing(interactionSource, CircleShape, width = 2.dp)
-            .selectable(
-                selected = isFocused,
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-            contentDescription = stringResource(R.string.back),
-            tint = if (isFocused && focusColor != null) focusColor else themedHeaderOrNull()?.contentColor?.scaleAlpha(0.8f) ?: Color.White.copy(alpha = 0.8f),
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-@Composable
-private fun SettingsSection(
-    title: String,
-    icon: ImageVector,
-    iconTint: Color,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = PluviaTheme.colors.surfaceElevated,
-        tonalElevation = 0.dp,
-    ) {
-        Column(
-            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-        ) {
-            // Section header
+        ThemeBackdrop()
+        Column(Modifier.fillMaxSize().statusBarsPadding().displayCutoutPadding()) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Icon with glow background
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(iconTint.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-
+                OeziRoundButton(
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    description = stringResource(R.string.back),
+                    onClick = { if (open != null && !landscape) open = null else onBack() },
+                    modifier = Modifier.focusRequester(backFocus),
+                )
                 Text(
-                    text = PluviaTheme.headingText(title),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = PluviaTheme.headingWeight(FontWeight.SemiBold),
-                        letterSpacing = 0.3.sp,
-                    ),
-                    color = PluviaTheme.headingColor(Color.White),
+                    text = stringResource(if (landscape || shown == null) R.string.settings_title else shown.title),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = 26.sp),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (landscape) {
+                Row(Modifier.weight(1f).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    SettingsPages(shown, { open = it }, Modifier.weight(0.4f).focusRequester(rowsFocus))
+                    SettingsPageContent(shown, appTheme, paletteStyle, onAppTheme, onPaletteStyle, Modifier.weight(0.6f))
+                }
+            } else if (shown == null) {
+                SettingsPages(null, { open = it }, Modifier.weight(1f).padding(horizontal = 16.dp).focusRequester(rowsFocus))
+            } else {
+                SettingsPageContent(
+                    shown, appTheme, paletteStyle, onAppTheme, onPaletteStyle,
+                    Modifier.weight(1f).padding(horizontal = 16.dp).focusRequester(rowsFocus),
+                )
+            }
+        }
+    }
+}
 
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                color = PluviaTheme.colors.borderDefault.copy(alpha = 0.2f),
-            )
+@Composable
+private fun SettingsPages(selected: SettingsPage?, onOpen: (SettingsPage) -> Unit, modifier: Modifier) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SettingsPage.entries.forEach { page ->
+            val source = remember { MutableInteractionSource() }
+            val shape = PluviaTheme.shape(20.dp)
+            val on = page == selected
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else PluviaTheme.colors.surfacePanel)
+                    .focusRing(source, shape, width = 3.dp)
+                    .selectable(selected = on, interactionSource = source, indication = null, role = Role.Tab) { onOpen(page) }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Icon(
+                    page.icon, null,
+                    tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(26.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(page.title),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(page.about),
+                        style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
 
-            // Section content
-            content()
+@Composable
+private fun SettingsPageContent(
+    page: SettingsPage?,
+    appTheme: AppTheme,
+    paletteStyle: PaletteStyle,
+    onAppTheme: (AppTheme) -> Unit,
+    onPaletteStyle: (PaletteStyle) -> Unit,
+    modifier: Modifier,
+) {
+    // Every page starts at its top
+    val scroll = rememberSaveable(page, saver = ScrollState.Saver) { ScrollState(0) }
+    Column(modifier.fillMaxHeight().verticalScroll(scroll).navigationBarsPadding().padding(top = 4.dp, bottom = 24.dp)) {
+        OeziPanel {
+            when (page) {
+                SettingsPage.GAMES -> SettingsGroupEmulation()
+                SettingsPage.SPEED -> SettingsGroupPerformance()
+                SettingsPage.LOOK -> SettingsGroupInterface(
+                    appTheme = appTheme,
+                    paletteStyle = paletteStyle,
+                    onAppTheme = onAppTheme,
+                    onPaletteStyle = onPaletteStyle,
+                )
+                SettingsPage.ACCOUNTS -> SettingsGroupAccounts()
+                SettingsPage.HELP -> SettingsGroupDebug()
+                SettingsPage.ABOUT -> SettingsGroupInfo()
+                null -> Unit
+            }
         }
     }
 }

@@ -1717,7 +1717,7 @@ object PrefManager {
     // Show game recommendations in library
     private val SHOW_RECOMMENDATIONS = booleanPreferencesKey("show_recommendations")
     var showRecommendations: Boolean
-        get() = getPref(SHOW_RECOMMENDATIONS, true)
+        get() = BuildConfig.OFFICIAL_BUILD && getPref(SHOW_RECOMMENDATIONS, true)
         set(value) {
             setPref(SHOW_RECOMMENDATIONS, value)
         }

@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.contentdialog;
 
 import android.content.Context;
@@ -95,7 +96,7 @@ public class NavigationDialog extends ContentDialog {
         text.setLines(2);
         text.setTextColor(context.getColor(R.color.navigation_dialog_item_color));
         text.setAlpha(alpha); // Apply alpha for greying out
-        Typeface tf = ResourcesCompat.getFont(context, R.font.bricolage_grotesque_regular);
+        Typeface tf = ResourcesCompat.getFont(context, R.font.rubik_regular);
         if (tf != null) {
             text.setTypeface(tf);
         }
