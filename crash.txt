@@ -1,0 +1,27 @@
+--------- beginning of crash
+12-29 16:21:01.724  4500  4563 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 4563 (pool-3-thread-1), pid 4500 (app.gamenative)
+12-29 16:21:04.942  4574  4574 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-29 16:21:04.942  4574  4574 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+12-29 16:21:04.942  4574  4574 F DEBUG   : Revision: '0'
+12-29 16:21:04.942  4574  4574 F DEBUG   : ABI: 'x86_64'
+12-29 16:21:04.942  4574  4574 F DEBUG   : Guest architecture: 'arm64'
+12-29 16:21:04.942  4574  4574 F DEBUG   : Timestamp: 2026-12-29 16:21:02.053801656+0000
+12-29 16:21:04.942  4574  4574 F DEBUG   : Process uptime: 3s
+12-29 16:21:04.943  4574  4574 F DEBUG   : Cmdline: app.gamenative
+12-29 16:21:04.943  4574  4574 F DEBUG   : pid: 4500, tid: 4563, name: pool-3-thread-1  >>> app.gamenative <<<
+12-29 16:21:04.943  4574  4574 F DEBUG   : uid: 10209
+12-29 16:21:04.943  4574  4574 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+12-29 16:21:04.943  4574  4574 F DEBUG   : Cause: null pointer dereference
+12-29 16:21:04.943  4574  4574 F DEBUG   :     rax 00007e41a5862c50  rbx 00007e41a0204020  rcx 00007e3e687d3720  rdx 0000000000000002
+12-29 16:21:04.943  4574  4574 F DEBUG   :     r8  00007e3ebbb6fb01  r9  0000000000000001  r10 0aaaaaaaaaaaaaaa  r11 aaaaaaaaaaaaaaab
+12-29 16:21:04.943  4574  4574 F DEBUG   :     r12 00007e3ebbbe4da8  r13 00007e3e51ec5c30  r14 00007e3e52026b28  r15 00007e3e50d6a624
+12-29 16:21:04.943  4574  4574 F DEBUG   :     rdi 0000000000000000  rsi 00007e3e51ec5c30
+12-29 16:21:04.943  4574  4574 F DEBUG   :     rbp 00007e41a0204020  rsp 00007e3e51fce218  rip 00007e41a5862c50
+12-29 16:21:04.943  4574  4574 F DEBUG   : 2 total frames
+12-29 16:21:04.943  4574  4574 F DEBUG   : backtrace:
+12-29 16:21:04.944  4574  4574 F DEBUG   :       #00 pc 000000000001cc50  /system/lib64/libvulkan.so (vkGetPhysicalDeviceProperties+0) (BuildId: c1ad1d32dd2eea0ae60944e1a369b4db)
+12-29 16:21:04.944  4574  4574 F DEBUG   :       #01 pc 00000000003ac74e  /memfd:exec (deleted)
+12-29 16:21:04.967  4574  4574 F DEBUG   : 1 total frames
+12-29 16:21:04.967  4574  4574 F DEBUG   : backtrace:
+12-29 16:21:04.971  4574  4574 F DEBUG   : 3 total frames
+12-29 16:21:04.971  4574  4574 F DEBUG   : backtrace:
