@@ -13,11 +13,11 @@
     <string name="oezi_style_gamepad">Tasten</string>
     <string name="oezi_style_gamepad_hint">Gamepad</string>
     <string name="oezi_style_shooter">Shooter</string>
-    <string name="oezi_style_shooter_hint">Ziehen und zielen</string>
+    <string name="oezi_style_shooter_hint">FPS-Spiele</string>
     <string name="oezi_style_touch">Touch</string>
-    <string name="oezi_style_touch_hint">Finger als Maus</string>
+    <string name="oezi_style_touch_hint">Wie eine Maus</string>
     <string name="oezi_style_hidden">Versteckt</string>
-    <string name="oezi_style_hidden_hint">Freier Bildschirm</string>
+    <string name="oezi_style_hidden_hint">Freies Bild</string>
     <string name="oezi_tile_fps">FPS-Anzeige</string>
     <string name="oezi_tile_edit">Tasten bearbeiten</string>
     <string name="oezi_tile_layouts">Tastenlayouts</string>
@@ -49,4 +49,9 @@
     <string name="oezi_tip_6">Tasten zu groß oder zu blass? Im Menü gibt es Größe und Sichtbarkeit.</string>
     <string name="oezi_about_title">OeziPlay %1$s</string>
     <string name="oezi_about_text">Basiert auf GameNative (GPL-3.0). Tippen für den Quellcode.</string>
+    <string name="oezi_section_fine">Feineinstellung</string>
+    <string name="oezi_fps_limit">FPS-Limit</string>
+    <string name="oezi_key_aim">Zielen</string>
+    <string name="oezi_key_left_click">L-Klick</string>
+    <string name="oezi_key_right_click">R-Klick</string>
 </resources>

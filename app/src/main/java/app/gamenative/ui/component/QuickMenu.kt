@@ -29,6 +29,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -127,6 +128,7 @@ import app.gamenative.ui.oezi.OeziExitGuard
 import app.gamenative.ui.oezi.OeziFloatingButton
 import app.gamenative.ui.oezi.OeziGyro
 import app.gamenative.ui.oezi.OeziHomeTab
+import app.gamenative.ui.oezi.OeziMark
 import app.gamenative.ui.oezi.OeziStatusStrip
 import app.gamenative.ui.oezi.oeziRailLabel
 import app.gamenative.ui.oezi.rememberOeziStatus
@@ -2294,13 +2296,16 @@ internal fun QuickMenuSectionHeader(
 @Composable
 private fun QuickMenuHeader(modifier: Modifier = Modifier) {
     val status by rememberOeziStatus(active = true)
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        OeziBrandRow(markSize = 24.dp, fontSize = 19.sp)
-        OeziStatusStrip(status = status, modifier = Modifier.padding(end = 4.dp))
+    BoxWithConstraints(modifier = modifier) {
+        val roomy = maxWidth >= 380.dp
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            if (roomy) OeziBrandRow(markSize = 24.dp, fontSize = 19.sp) else OeziMark(size = 26.dp)
+            OeziStatusStrip(status = status, modifier = Modifier.padding(end = 4.dp))
+        }
     }
 }
 

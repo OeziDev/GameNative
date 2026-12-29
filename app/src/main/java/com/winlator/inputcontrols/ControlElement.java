@@ -911,7 +911,10 @@ public class ControlElement {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(oeziColor(OEZI_GLASS, oeziOpacity() * 1.1f));
             canvas.drawRoundRect(boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, backing, backing, paint);
-            paint.setColor(primaryColor);
+            activeColor = oeziColor(buttonActiveColorCustom ? buttonActiveColor : OEZI_ACCENT, oeziOpacity() * 2.2f);
+            strokeWidth = Math.max(2.0f, snappingSize * 0.13f * buttonStrokeScale);
+            paint.setStrokeWidth(strokeWidth);
+            paint.setColor(oeziColor(oeziRestColor(), oeziOpacity() * 1.7f));
             paint.setStyle(Paint.Style.STROKE);
         }
 
@@ -1238,12 +1241,35 @@ public class ControlElement {
         return OEZI_LINE;
     }
 
+    /** The player's own text, else a word people know: "Shift" and "Left click", not "L SHIFT" and "MLB". */
+    private String getOeziLabel() {
+        if (text != null && !text.isEmpty()) return text;
+        if (type == Type.SHOOTER_MODE) return inputControlsView.getContext().getString(app.gamenative.R.string.oezi_key_aim);
+        BindingCombo combo = getBindingComboAt(0);
+        if (combo.getBindings().size() > 1) return getDisplayText();
+        switch (combo.getPrimaryBinding()) {
+            case MOUSE_LEFT_BUTTON: return inputControlsView.getContext().getString(app.gamenative.R.string.oezi_key_left_click);
+            case MOUSE_RIGHT_BUTTON: return inputControlsView.getContext().getString(app.gamenative.R.string.oezi_key_right_click);
+            case KEY_SHIFT_L: case KEY_SHIFT_R: return "Shift";
+            case KEY_CTRL_L: case KEY_CTRL_R: return "Ctrl";
+            case KEY_ALT_L: case KEY_ALT_R: return "Alt";
+            case KEY_ESC: return "Esc";
+            case KEY_TAB: return "Tab";
+            case KEY_DEL: return "Del";
+            case KEY_SPACE: return "Space";
+            case KEY_ENTER: return "Enter";
+            case KEY_BKSP: return "\u232B";
+            default: return getDisplayText();
+        }
+    }
+
     private void drawOeziShape(Canvas canvas, Paint paint, Rect box, float grow, float corner) {
         if (type == Type.SHOOTER_MODE || shape == Shape.CIRCLE) {
             canvas.drawCircle(box.exactCenterX(), box.exactCenterY(), box.width() * 0.5f + grow, paint);
             return;
         }
-        float radius = shape == Shape.ROUND_RECT ? box.height() * 0.5f + grow : corner + grow;
+        if (shape == Shape.RECT) grow -= inputControlsView.getSnappingSize() * 0.3f;
+        float radius = shape == Shape.ROUND_RECT ? box.height() * 0.5f + grow : Math.max(1.0f, corner + grow);
         canvas.drawRoundRect(box.left - grow, box.top - grow, box.right + grow, box.bottom + grow, radius, radius, paint);
     }
 
@@ -1267,7 +1293,7 @@ public class ControlElement {
         switch (type) {
             case BUTTON:
             case SHOOTER_MODE: {
-                float corner = unit * (shape == Shape.RECT ? 0.5f : 1.0f);
+                float corner = unit * 1.0f;
                 paint.setStyle(Paint.Style.FILL);
                 if (active) {
                     paint.setColor(oeziColor(press, opacity * 0.4f));
@@ -1291,10 +1317,10 @@ public class ControlElement {
                     drawIcon(canvas, cx, cy, box.width(), box.height(), iconId, content);
                 }
                 else {
-                    String label = type == Type.SHOOTER_MODE && (text == null || text.isEmpty()) ? "DJ" : getDisplayText();
+                    String label = getOeziLabel();
                     paint.setFakeBoldText(true);
                     paint.setTextAlign(Paint.Align.CENTER);
-                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, label, box.width() - unit * 1.2f), unit * 2.1f));
+                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, label, box.width() - unit * 1.2f), Math.min(unit * 2.1f, inputControlsView.getSnappingSize() * 2.6f)));
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(content);
                     canvas.drawText(label, cx, cy - (paint.descent() + paint.ascent()) * 0.5f, paint);

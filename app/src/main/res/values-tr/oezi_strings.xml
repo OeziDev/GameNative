@@ -13,11 +13,11 @@
     <string name="oezi_style_gamepad">Tuşlar</string>
     <string name="oezi_style_gamepad_hint">Gamepad</string>
     <string name="oezi_style_shooter">Nişancı</string>
-    <string name="oezi_style_shooter_hint">Sürükle, nişan al</string>
+    <string name="oezi_style_shooter_hint">FPS oyunları</string>
     <string name="oezi_style_touch">Dokunma</string>
-    <string name="oezi_style_touch_hint">Parmak fare olur</string>
+    <string name="oezi_style_touch_hint">Fare gibi</string>
     <string name="oezi_style_hidden">Gizli</string>
-    <string name="oezi_style_hidden_hint">Tuşsuz ekran</string>
+    <string name="oezi_style_hidden_hint">Boş ekran</string>
     <string name="oezi_tile_fps">FPS göstergesi</string>
     <string name="oezi_tile_edit">Tuşları düzenle</string>
     <string name="oezi_tile_layouts">Tuş takımları</string>
@@ -49,4 +49,9 @@
     <string name="oezi_tip_6">Tuşlar büyük ya da silik mi? Menüde Boyut ve Görünürlük ayarı var.</string>
     <string name="oezi_about_title">OeziPlay %1$s</string>
     <string name="oezi_about_text">GameNative üzerine kuruldu (GPL-3.0). Kaynak kodu için dokun.</string>
+    <string name="oezi_section_fine">İnce ayar</string>
+    <string name="oezi_fps_limit">FPS sınırı</string>
+    <string name="oezi_key_aim">Nişan</string>
+    <string name="oezi_key_left_click">Sol tık</string>
+    <string name="oezi_key_right_click">Sağ tık</string>
 </resources>

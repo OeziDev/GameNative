@@ -396,9 +396,12 @@ fun BootingSplash(
                     // Glow layer (blurred behind)
                     Box(
                         modifier = Modifier
-                            .size(150.dp)
-                            .blur(36.dp)
-                            .background(PluviaTheme.colors.accentCyan.copy(alpha = glowAlpha * 0.22f), CircleShape),
+                            .size(260.dp)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(PluviaTheme.colors.accentPurple.copy(alpha = glowAlpha * 0.24f), Color.Transparent),
+                                ),
+                            ),
                     )
 
                     // The mark's ring fills up with the download or unpack progress
@@ -408,17 +411,17 @@ fun BootingSplash(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
-
-                ProgressBar(
-                    progress = progress,
-                    shimmerPosition = shimmerPosition,
-                    modifier = Modifier
-                        .fillMaxWidth(0.7f)
-                        .height(4.dp),
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
+                // With a known progress the ring of the mark is the progress bar
+                if (progress !in 0f..0.999f) {
+                    ProgressBar(
+                        progress = progress,
+                        shimmerPosition = shimmerPosition,
+                        modifier = Modifier
+                            .fillMaxWidth(0.4f)
+                            .height(4.dp),
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
 
                 // Status text
                 Text(

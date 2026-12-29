@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
@@ -39,6 +40,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,11 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -63,12 +68,7 @@ import androidx.compose.ui.unit.sp
 import app.gamenative.R
 import app.gamenative.ui.component.PerformanceQuickMenuState
 import app.gamenative.ui.component.QuickMenuAction
-import app.gamenative.ui.component.QuickMenuAdjustmentRow
-import app.gamenative.ui.component.QuickMenuToggleRow
 import app.gamenative.ui.component.focusRing
-import app.gamenative.ui.component.fpsLimiterProgress
-import app.gamenative.ui.component.nextFpsLimiterValue
-import app.gamenative.ui.component.previousFpsLimiterValue
 import app.gamenative.ui.theme.PluviaTheme
 import com.winlator.widget.InputControlsView
 import kotlinx.coroutines.Dispatchers
@@ -186,23 +186,8 @@ internal fun OeziHomeTab(
             ButtonLook()
 
             if (performance.fpsLimiterEnabled) {
-                Spacer(Modifier.height(8.dp))
-                QuickMenuAdjustmentRow(
-                    title = stringResource(R.string.performance_hud_fps_limiter_target),
-                    valueText = stringResource(R.string.performance_hud_fps_limiter_value, performance.fpsLimiterTarget),
-                    progress = fpsLimiterProgress(performance.fpsLimiterTarget, performance.fpsLimiterMax),
-                    onDecrease = {
-                        performance.onFpsLimiterChanged(
-                            previousFpsLimiterValue(performance.fpsLimiterTarget, performance.fpsLimiterMax),
-                        )
-                    },
-                    onIncrease = {
-                        performance.onFpsLimiterChanged(
-                            nextFpsLimiterValue(performance.fpsLimiterTarget, performance.fpsLimiterMax),
-                        )
-                    },
-                    accentColor = OeziTurquoise,
-                )
+                GroupTitle(R.string.oezi_section_fine)
+                FpsSlider(performance)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -218,6 +203,7 @@ private fun ButtonLook() {
 
     LabeledSlider(
         title = stringResource(R.string.oezi_button_opacity),
+        valueText = percent(opacity),
         value = opacity,
         range = 0.1f..1f,
         onChange = { value ->
@@ -228,6 +214,7 @@ private fun ButtonLook() {
     )
     LabeledSlider(
         title = stringResource(R.string.oezi_button_size),
+        valueText = percent(size),
         value = size,
         range = InputControlsView.MIN_CONTROL_SCALE..InputControlsView.MAX_CONTROL_SCALE,
         onChange = { value ->
@@ -236,22 +223,57 @@ private fun ButtonLook() {
         },
         onDone = { OeziPrefs.controlScale = size },
     )
-    QuickMenuToggleRow(
-        title = stringResource(R.string.oezi_button_glass),
-        enabled = glass,
-        onToggle = {
-            glass = !glass
-            OeziPrefs.glassControls = glass
-            InputControlsView.setOeziStyle(glass)
-            OeziPrefs.onOverlay { }
-        },
-        accentColor = OeziTurquoise,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .toggleable(value = glass, role = Role.Switch) {
+                glass = it
+                OeziPrefs.glassControls = it
+                InputControlsView.setOeziStyle(it)
+                OeziPrefs.onOverlay { }
+            },
+    ) {
+        Text(
+            text = stringResource(R.string.oezi_button_glass),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(
+            checked = glass,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(checkedTrackColor = OeziTurquoise, checkedThumbColor = Color(0xFF04211E)),
+            modifier = Modifier.scale(0.85f),
+        )
+    }
+}
+
+@Composable
+private fun percent(value: Float): String =
+    stringResource(R.string.performance_hud_percentage_value, (value * 100).roundToInt())
+
+/** The frame limit in steps of five. The game follows once the thumb is let go. */
+@Composable
+private fun FpsSlider(performance: PerformanceQuickMenuState) {
+    val max = (performance.fpsLimiterMax / 5 * 5).coerceAtLeast(60)
+    var dragged by remember(performance.fpsLimiterTarget) { mutableFloatStateOf(performance.fpsLimiterTarget.toFloat()) }
+    val fps = (dragged / 5f).roundToInt() * 5
+    LabeledSlider(
+        title = stringResource(R.string.oezi_fps_limit),
+        valueText = "$fps",
+        value = dragged,
+        range = 20f..max.toFloat(),
+        onChange = { dragged = it },
+        onDone = { performance.onFpsLimiterChanged(fps.coerceAtMost(performance.fpsLimiterMax)) },
     )
 }
 
 @Composable
 private fun LabeledSlider(
     title: String,
+    valueText: String,
     value: Float,
     range: ClosedFloatingPointRange<Float>,
     onChange: (Float) -> Unit,
@@ -264,7 +286,7 @@ private fun LabeledSlider(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(112.dp),
+            modifier = Modifier.width(88.dp),
         )
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
@@ -279,7 +301,7 @@ private fun LabeledSlider(
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = stringResource(R.string.performance_hud_percentage_value, (value * 100).roundToInt()),
+            text = valueText,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = OeziTurquoise,

@@ -13,9 +13,9 @@
     <string name="oezi_style_gamepad">Buttons</string>
     <string name="oezi_style_gamepad_hint">Gamepad</string>
     <string name="oezi_style_shooter">Shooter</string>
-    <string name="oezi_style_shooter_hint">Drag to aim</string>
+    <string name="oezi_style_shooter_hint">FPS games</string>
     <string name="oezi_style_touch">Touch</string>
-    <string name="oezi_style_touch_hint">Finger is the mouse</string>
+    <string name="oezi_style_touch_hint">Like a mouse</string>
     <string name="oezi_style_hidden">Hidden</string>
     <string name="oezi_style_hidden_hint">Clear screen</string>
     <string name="oezi_tile_fps">FPS display</string>
@@ -49,4 +49,9 @@
     <string name="oezi_tip_6">Buttons too big or too faint? The menu has Size and Visibility.</string>
     <string name="oezi_about_title">OeziPlay %1$s</string>
     <string name="oezi_about_text">Built on GameNative (GPL-3.0). Tap for the source code.</string>
+    <string name="oezi_section_fine">Fine tuning</string>
+    <string name="oezi_fps_limit">FPS limit</string>
+    <string name="oezi_key_aim">Aim</string>
+    <string name="oezi_key_left_click">L click</string>
+    <string name="oezi_key_right_click">R click</string>
 </resources>

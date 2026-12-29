@@ -48,6 +48,7 @@ class OeziScreenshots {
     @Before
     fun setUp() {
         PrefManager.init(app)
+        PowerManager.initialize(app)
         PowerManager.currentFps = 58f
         InputControlsView.setOeziStyle(true)
         battery(tempTenths = 368)
@@ -61,7 +62,7 @@ class OeziScreenshots {
             .putExtra(BatteryManager.EXTRA_TEMPERATURE, tempTenths),
     )
 
-    private fun shot(name: String, millis: Long = 2_500, content: @Composable () -> Unit) {
+    private fun shot(name: String, millis: Long = 2_500, before: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { PluviaTheme { content() } }
         repeat(5) {
@@ -70,6 +71,8 @@ class OeziScreenshots {
         }
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { before() }
+        compose.mainClock.advanceTimeBy(100)
         compose.runOnUiThread { view.draw(Canvas(bitmap)) }
         val file = File("build/oezi-screens/$name.png")
         file.parentFile?.mkdirs()
@@ -111,14 +114,20 @@ class OeziScreenshots {
 
     @Test fun game() = shot("1-oyun", millis = 4_000) { Game { Menu(visible = false) } }
 
-    @Test fun pressed() = shot("2-tuslar-basili") {
-        Game(tune = { view ->
-            view.setOverlayOpacity(0.55f)
-            view.post {
-                view.profile.elements.filter { it.type == ControlElement.Type.BUTTON }.take(3).forEach { it.isSelected = true }
-                view.invalidate()
-            }
-        })
+    @Test fun pressed() {
+        lateinit var overlay: InputControlsView
+        shot(
+            name = "2-tuslar-basili",
+            before = {
+                overlay.setOverlayOpacity(0.55f)
+                overlay.setControlScale(1.15f)
+                // A selected toggle is drawn like a held button
+                overlay.profile.elements
+                    .filter { it.type == ControlElement.Type.BUTTON }
+                    .filterIndexed { index, _ -> index in listOf(2, 3, 4) }
+                    .forEach { it.isSelected = true }
+            },
+        ) { Game(tune = { overlay = it }) }
     }
 
     @Test fun menuHome() = shot("3-menu") { Game { Menu(visible = true) } }
