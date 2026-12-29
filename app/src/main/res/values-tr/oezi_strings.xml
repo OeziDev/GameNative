@@ -137,4 +137,6 @@
     <string name="oezi_game_channel">Çalışan oyun</string>
     <string name="oezi_game_running">Oyun çalışıyor. Dönmek için dokun.</string>
     <string name="oezi_game_close">Oyunu kapat</string>
+    <string name="oezi_key_paste">Yapıştır</string>
+    <string name="oezi_paste_empty">Kopyalanmış yazı yok</string>
 </resources>

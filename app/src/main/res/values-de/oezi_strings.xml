@@ -137,4 +137,6 @@
     <string name="oezi_game_channel">Laufendes Spiel</string>
     <string name="oezi_game_running">Das Spiel läuft. Tippen, um zurückzukehren.</string>
     <string name="oezi_game_close">Spiel beenden</string>
+    <string name="oezi_key_paste">Einfügen</string>
+    <string name="oezi_paste_empty">Noch nichts kopiert</string>
 </resources>

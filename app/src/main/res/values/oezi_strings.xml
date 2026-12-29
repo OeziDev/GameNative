@@ -137,4 +137,6 @@
     <string name="oezi_game_channel">Running game</string>
     <string name="oezi_game_running">The game is running. Tap to go back.</string>
     <string name="oezi_game_close">Close game</string>
+    <string name="oezi_key_paste">Paste</string>
+    <string name="oezi_paste_empty">Nothing copied yet</string>
 </resources>

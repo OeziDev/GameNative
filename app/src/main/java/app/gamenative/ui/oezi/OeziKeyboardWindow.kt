@@ -7,7 +7,10 @@
  */
 package app.gamenative.ui.oezi
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -35,6 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -50,6 +54,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -73,12 +79,14 @@ import app.gamenative.PluviaApp
 import app.gamenative.R
 import app.gamenative.ui.theme.PluviaTheme
 import com.winlator.xserver.XKeycode
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val WindowGlass = Color(0xFF0B171B)
 
 private enum class KeyboardSize(val width: Dp, val key: Dp) {
-    SMALL(352.dp, 27.dp),
+    SMALL(376.dp, 27.dp),
     MEDIUM(432.dp, 32.dp),
     LARGE(540.dp, 39.dp),
 }
@@ -112,6 +120,9 @@ internal fun OeziKeyboardWindow(sink: OeziKeySink) {
     var functionKeys by remember { mutableStateOf(false) }
     var height by remember { mutableIntStateOf(0) }
     val opacity = Opacities[glass]
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pasting by remember { mutableStateOf<Job?>(null) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = size.width.coerceAtMost(maxWidth - 8.dp)
@@ -157,6 +168,16 @@ internal fun OeziKeyboardWindow(sink: OeziKeySink) {
                         OeziPrefs.keyboardY = y
                     },
                 )
+                BarIcon(Icons.Rounded.ContentPaste, R.string.oezi_key_paste, tint = OeziTurquoise) {
+                    if (pasting?.isActive != true) {
+                        val copied = OeziKeyLogic.forConsole(copiedText(context))
+                        if (copied.isEmpty()) {
+                            Toast.makeText(context, R.string.oezi_paste_empty, Toast.LENGTH_SHORT).show()
+                        } else {
+                            pasting = scope.launch { logic.paste(copied) }
+                        }
+                    }
+                }
                 BarIcon(Icons.Rounded.PhotoSizeSelectSmall, R.string.oezi_key_size) {
                     size = KeyboardSize.entries[(size.ordinal + 1) % KeyboardSize.entries.size]
                     OeziPrefs.keyboardSize = size.ordinal
@@ -347,15 +368,21 @@ private fun Face(
 }
 
 @Composable
-private fun BarIcon(icon: ImageVector, descriptionRes: Int, onClick: () -> Unit) {
+private fun BarIcon(icon: ImageVector, descriptionRes: Int, tint: Color = Color.White.copy(alpha = 0.86f), onClick: () -> Unit) {
     val description = stringResource(descriptionRes)
     Box(
         Modifier.size(28.dp).keyTouch(icon, onDown = {}, onUp = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = Color.White.copy(alpha = 0.86f), modifier = Modifier.size(19.dp))
+        Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
     }
 }
+
+/** What was copied last in any app, or nothing. */
+private fun copiedText(context: Context): String = runCatching {
+    context.getSystemService(ClipboardManager::class.java)?.primaryClip
+        ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+}.getOrNull().orEmpty()
 
 /** The free part of the bar: drag it to move the keyboard. */
 @Composable

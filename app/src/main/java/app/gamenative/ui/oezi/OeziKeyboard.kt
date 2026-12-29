@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import app.gamenative.PluviaApp
 import com.winlator.xserver.XKeycode
 import com.winlator.xserver.XServer
+import kotlinx.coroutines.delay
 
 /** Whether the small keyboard is over the game. [toggle] keeps the way to Android's own keyboard. */
 internal object OeziKeyboard {
@@ -71,6 +72,25 @@ internal class GameKeySink(private val server: XServer) : OeziKeySink {
 internal class OeziKeyLogic(private val sink: OeziKeySink) {
     enum class Hold { ONCE, LOCKED }
 
+    companion object {
+        private const val PASTE_GAP_MS = 10L
+        private const val PASTE_LIMIT = 2_000
+
+        /**
+         * Copied text as a game console takes it: web pages use curly quotes, long dashes and hidden spaces
+         * that no command knows. A line break in the middle stays (it sends the line), one at the end goes.
+         */
+        fun forConsole(copied: String): String = copied
+            .replace("\r\n", "\n").replace('\r', '\n')
+            .replace(Regex("[\u201C\u201D\u201E\u00AB\u00BB]"), "\"")
+            .replace(Regex("[\u2018\u2019\u201A]"), "'")
+            .replace(Regex("[\u2010-\u2015\u2212]"), "-")
+            .replace(Regex("[\u00A0\u2000-\u200A\u202F]"), " ")
+            .replace(Regex("[\u200B-\u200F\u2060\uFEFF\u00AD]"), "")
+            .trim()
+            .take(PASTE_LIMIT)
+    }
+
     private val holds = mutableStateMapOf<XKeycode, Hold>()
     private val underFinger = mutableSetOf<XKeycode>()
     private val usedUnderFinger = mutableSetOf<XKeycode>()
@@ -116,6 +136,16 @@ internal class OeziKeyLogic(private val sink: OeziKeySink) {
         sink.type(codePoint)
         spend()
         if (shifted) sink.press(XKeycode.KEY_SHIFT_L)
+    }
+
+    /** Types [text] letter by letter, which works in every console and chat, also where Ctrl+V does not. */
+    suspend fun paste(text: String) {
+        // A Ctrl or Shift that is still down would turn the letters into shortcuts
+        releaseAll()
+        text.codePoints().toArray().forEach {
+            sink.type(it)
+            delay(PASTE_GAP_MS)
+        }
     }
 
     /** Nothing may stay pressed in the game once the keyboard is gone. */
