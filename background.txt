@@ -1,0 +1,44 @@
++ echo '== game in front'
+== game in front
++ adb shell dumpsys activity services app.gamenative
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys activity services app.gamenative
++ grep -E 'ServiceRecord|isForeground|foregroundId'
++ adb shell 'ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A'
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell 'ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A'
++ grep -iE 'app.gamenative|wine|box64|pulse|\.exe|fex'
+u0_a192       6509   363   32476764 166136 do_freezer_trap     0 S app.gamenative
++ adb shell dumpsys activity activities
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys activity activities
++ grep -m2 -E 'topResumedActivity|ResumedActivity'
+      topResumedActivity=ActivityRecord{458685f u0 com.android.settings/.FallbackHome t16}
+  ResumedActivity: ActivityRecord{458685f u0 com.android.settings/.FallbackHome t16}
++ echo '== one minute behind another app'
+== one minute behind another app
++ adb shell dumpsys activity services app.gamenative
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys activity services app.gamenative
++ grep -E 'ServiceRecord|isForeground|foregroundId'
++ adb shell 'ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A'
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell 'ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A'
++ grep -iE 'app.gamenative|wine|box64|pulse|\.exe|fex'
+u0_a192       6509   363   32476764 166136 do_freezer_trap     0 S app.gamenative
++ adb shell dumpsys activity activities
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys activity activities
++ grep -m2 -E 'topResumedActivity|ResumedActivity'
+    topResumedActivity=ActivityRecord{e649f98 u0 com.android.settings/.homepage.SettingsHomepageActivity t17}
+  ResumedActivity: ActivityRecord{e649f98 u0 com.android.settings/.homepage.SettingsHomepageActivity t17}
++ echo '== back'
+== back
++ adb shell dumpsys activity services app.gamenative
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys activity services app.gamenative
++ grep -E 'ServiceRecord|isForeground|foregroundId'
+  * ServiceRecord{592e2e4 u0 app.gamenative/.service.SteamService}
+    isForeground=true foregroundId=1 types=00000001 foregroundNoti=Notification(channel=pluvia_foreground_service shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=app.gamenative.services actions=1 vis=PRIVATE)
++ adb shell 'ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A'
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell 'ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A'
++ grep -iE 'app.gamenative|wine|box64|pulse|\.exe|fex'
+u0_a192       6509   363   32434840 221076 do_epoll_wait       0 S app.gamenative
++ adb shell dumpsys activity activities
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb shell dumpsys activity activities
++ grep -m2 -E 'topResumedActivity|ResumedActivity'
+    topResumedActivity=ActivityRecord{4b9e1bc u0 app.gamenative/.MainActivityAliasDefault t18}
+  ResumedActivity: ActivityRecord{4b9e1bc u0 app.gamenative/.MainActivityAliasDefault t18}

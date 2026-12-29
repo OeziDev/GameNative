@@ -1,0 +1,7 @@
+update over the old version:
++ timeout 120 /usr/local/lib/android/sdk/platform-tools/adb install -r -g app.apk
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 2662 ms
