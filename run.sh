@@ -14,6 +14,7 @@ adb shell settings put global hidden_api_policy 1
 adb install -r -g app.apk 2>&1 | tee $O/install.txt
 adb shell svc power stayon true; adb shell wm size 1080x2340; adb shell wm density 420
 adb logcat -G 16M
+adb shell pm grant $P android.permission.READ_LOGS; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell am start -W -n $P/.MainActivity
 sleep 30; adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml $O/ui-start.xml
 adb exec-out screencap -p > $O/00-start.png
