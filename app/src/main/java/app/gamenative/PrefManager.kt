@@ -2185,7 +2185,7 @@ object PrefManager {
     // earlier single FEX code cache switch, so a player who turned that off stays off.
     private val FEX_CODE_MAP_UPLOAD_ENABLED = booleanPreferencesKey("fex_code_cache_enabled")
     var fexCodeMapUploadEnabled: Boolean
-        get() = getPref(FEX_CODE_MAP_UPLOAD_ENABLED, true)
+        get() = BuildConfig.OFFICIAL_BUILD && getPref(FEX_CODE_MAP_UPLOAD_ENABLED, true)
         set(value) {
             setPref(FEX_CODE_MAP_UPLOAD_ENABLED, value)
             if (!value) setPref(FEX_CODE_CACHE_USE_ENABLED, false)

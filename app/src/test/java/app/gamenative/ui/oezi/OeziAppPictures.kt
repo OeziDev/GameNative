@@ -8,6 +8,7 @@
 package app.gamenative.ui.oezi
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
@@ -46,6 +47,7 @@ import app.gamenative.ui.screen.settings.SettingsScreenContent
 import app.gamenative.ui.theme.PluviaTheme
 import com.materialkolor.PaletteStyle
 import com.winlator.container.ContainerData
+import com.winlator.core.GPUInformation
 import `in`.dragonbra.javasteam.enums.EPersonaState
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -55,18 +57,51 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
+/** The graphics chip is read by native code, which a test on a computer has not got. */
+@Implements(value = GPUInformation::class, isInAndroidSdk = false)
+class NoGraphicsChip {
+    companion object {
+        @JvmStatic
+        @Implementation
+        @Suppress("ktlint:standard:function-naming", "FunctionName")
+        fun __staticInitializer__() = Unit
+
+        @JvmStatic @Implementation
+        fun getRenderer(driverName: String?, context: Context?): String = "Adreno (TM) 830"
+
+        @JvmStatic @Implementation
+        fun getVulkanVersion(driverName: String?, context: Context?): String = "1.3.284"
+
+        @JvmStatic @Implementation
+        fun enumerateExtensions(driverName: String?, context: Context?): Array<String> = emptyArray()
+
+        @JvmStatic @Implementation
+        fun getVendorID(driverName: String?, context: Context?): Int = 0x5143
+    }
+}
+
 /** Draws the pages around the game the way a Galaxy S25 Ultra lays them out. No network, so games show without their pictures. */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class, sdk = [34], qualifiers = "tr-w384dp-h832dp-port-xhdpi")
+@Config(
+    application = Application::class, sdk = [34], qualifiers = "tr-w384dp-h832dp-port-xhdpi",
+    shadows = [NoGraphicsChip::class], instrumentedPackages = ["com.winlator.core"],
+)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OeziAppPictures {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Before
-    fun setUp() = PrefManager.init(ApplicationProvider.getApplicationContext())
+    fun setUp() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        PrefManager.init(app)
+        com.winlator.PrefManager.init(app)
+        com.winlator.PrefManager.putString("gpu_renderer2", "Adreno (TM) 830")
+    }
 
     private fun shot(name: String, dialog: Boolean = false, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
