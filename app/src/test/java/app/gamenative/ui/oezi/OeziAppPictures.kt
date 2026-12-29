@@ -96,6 +96,9 @@ class NoGraphicsHelper {
 
         @JvmStatic @Implementation
         fun vkGetDeviceExtensions(): Array<String> = emptyArray()
+
+        @JvmStatic @Implementation
+        fun vkGetApiVersionSafe(): Int = (1 shl 22) or (3 shl 12) or 284
     }
 }
 
