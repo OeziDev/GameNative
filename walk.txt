@@ -1,0 +1,23 @@
+tapped Skip login at 541 2256
+6497
+tapped Library at 330 2296
+6497
+tapped View and filter at 980 196
+6497
+tapped Search your games at 339 353
+6497
+tapped Home at 120 2296
+6497
+tapped OeziTest at 235 936
+6497
+tapped More at 913 1319
+6497
+tapped You at 959 2296
+6497
+tapped Settings at 541 806
+6497
+tapped Look and language at 386 713
+6497
+tapped Downloads at 749 2296
+6497
+6497
