@@ -16,7 +16,7 @@ jobs:
       matrix:
         api: [34]
         gpu: [swiftshader_indirect]
-        lib: [v18]
+        lib: [v21]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

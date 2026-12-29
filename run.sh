@@ -40,18 +40,16 @@ date > $O/launch.txt
 adb shell am start -a $P.LAUNCH_GAME --ei app_id 4242 --es game_source CUSTOM_GAME -n $P/.MainActivity | tee -a $O/launch.txt
 sleep 3; first=$(adb shell pidof $P | awk '{print $1}'); echo "pid $first" >> $O/launch.txt
 [ -z "$first" ] && { echo "NEVER STARTED" >> $O/launch.txt; N=0; }
-state() { echo "== $1"; adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|foregroundId" ; adb shell "ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A" | grep -iE "$P|wine|box64|pulse|\.exe|fex" ; adb shell dumpsys activity activities | grep -m2 -E "topResumedActivity|ResumedActivity"; } >> $O/background.txt 2>&1
-for i in $(seq 1 ${N:-36}); do
+state() { set +x; echo "== $1"; date; adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|foregroundId" ; adb shell "ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A" | grep -iE "$P|wine|box64|pulse|\.exe|fex" ; adb shell dumpsys activity activities | grep -m2 -E "topResumedActivity|ResumedActivity"; set -x; } >> $O/background.txt 2>/dev/null
+# While the game screen is up (the Windows program itself cannot run here and ends after a while)
+for w in $(seq 1 60); do adb logcat -d -s app.gamenative | grep -q "Starting up XServerScreen" && break; sleep 3; done; sleep 8
+state "game in front"; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > $O/w-20-notification.png; adb shell cmd statusbar collapse; sleep 1
+adb shell am start -a android.settings.SETTINGS; sleep 30; state "behind another app"; adb exec-out screencap -p > $O/w-23-behind.png
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/.MainActivityAliasDefault; sleep 5; state "back"; adb exec-out screencap -p > $O/w-24-back.png
+for i in $(seq 1 ${N:-24}); do
   sleep 10; now=$(adb shell pidof $P)
   [ $((i%3)) = 1 ] && adb exec-out screencap -p > $O/$(printf %02d $i).png
   echo "$((i*10))s pid=$now" >> $O/launch.txt
-  if [ $i = 24 ]; then
-    state "game in front"; adb shell cmd statusbar expand-notifications; sleep 4; pic 20-notification; adb shell cmd statusbar collapse; sleep 2
-    adb shell input swipe 1170 60 1170 60 1200; sleep 3; pic 21-keyboard
-    tap Close\ keyboard 2; pic 22-closed
-    adb shell am start -a android.settings.SETTINGS; sleep 60; state "one minute behind another app"; pic 23-behind
-    adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/.MainActivityAliasDefault; sleep 8; state "back"; pic 24-back
-  fi
   case " $now " in *" $first "*) ;; *) echo "THE APP DIED after $((i*10))s" >> $O/launch.txt; adb exec-out screencap -p > $O/dead.png; break;; esac
 done
 adb logcat -d -v threadtime > $O/logcat.txt
