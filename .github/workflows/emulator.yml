@@ -16,7 +16,7 @@ jobs:
       matrix:
         api: [34]
         gpu: [swiftshader_indirect]
-        lib: [v11]
+        lib: [v15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -39,7 +39,7 @@ jobs:
             python3 patch.py raw.apk p.apk; $BT/zipalign -p -f 4 p.apk $2; $BT/apksigner sign --ks t.p12 --ks-pass pass:android $2; rm -f raw.apk p.apk
           }
           make ${{ matrix.lib }} app.apk
-          make v10 before.apk
+          make v11 before.apk
           ls -la *.apk game.exe
       - name: Allow KVM
         run: |
