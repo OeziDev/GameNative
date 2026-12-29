@@ -34,26 +34,24 @@ G=/data/data/$P/CustomGames/OeziTest
 adb shell mkdir -p $G; adb push game.exe $G/game.exe; echo '{"appId":4242}' > meta; adb push meta $G/.gamenative
 adb shell chown -R $U:$U $(dirname $G); adb shell chmod -R 700 $(dirname $G); adb shell restorecon -R $(dirname $G); adb shell ls -laR $(dirname $G)
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; sleep 15
-tap "Skip login" 8; pic 01-home
-tap Library 5; pic 02-library
-tap "View and filter" 4; pic 03-filter; adb shell input keyevent BACK; sleep 2
-tap "Search your games" 4; adb shell input text oezi; sleep 3; pic 04-search; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 2
-tap Home 4; pic 05-home; tap OeziTest 6; pic 06-game
-tap More 4; pic 07-options; adb shell input keyevent BACK; sleep 2
-adb shell input keyevent BACK; sleep 3
-tap You 4; pic 09-you; tap Settings 6; pic 10-settings; tap "Look and language" 5; pic 11-look; adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; sleep 3
-tap Downloads 6; pic 12-downloads; adb shell input keyevent BACK; sleep 3
-adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; pic 13-wide
-adb shell settings put system user_rotation 0; sleep 3
+tap "Skip login" 8; tap You 4; tap Settings 6; tap "Look and language" 5; pic 01-language; adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; sleep 3
 adb logcat -d > $O/logcat-start.txt; gzip -9 $O/logcat-start.txt; adb logcat -c
 date > $O/launch.txt
 adb shell am start -a $P.LAUNCH_GAME --ei app_id 4242 --es game_source CUSTOM_GAME -n $P/.MainActivity | tee -a $O/launch.txt
 sleep 3; first=$(adb shell pidof $P | awk '{print $1}'); echo "pid $first" >> $O/launch.txt
 [ -z "$first" ] && { echo "NEVER STARTED" >> $O/launch.txt; N=0; }
+state() { echo "== $1"; adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|foregroundId" ; adb shell "ps -A -o PID,PPID,S,OOM_SCORE_ADJ,NAME 2>/dev/null || ps -A" | grep -iE "$P|wine|box64|pulse|\.exe|fex" ; adb shell dumpsys activity activities | grep -m2 -E "topResumedActivity|ResumedActivity"; } >> $O/background.txt 2>&1
 for i in $(seq 1 ${N:-36}); do
   sleep 10; now=$(adb shell pidof $P)
   [ $((i%3)) = 1 ] && adb exec-out screencap -p > $O/$(printf %02d $i).png
   echo "$((i*10))s pid=$now" >> $O/launch.txt
+  if [ $i = 24 ]; then
+    state "game in front"; adb shell cmd statusbar expand-notifications; sleep 4; pic 20-notification; adb shell cmd statusbar collapse; sleep 2
+    adb shell input swipe 1170 60 1170 60 1200; sleep 3; pic 21-keyboard
+    tap Close\ keyboard 2; pic 22-closed
+    adb shell am start -a android.settings.SETTINGS; sleep 60; state "one minute behind another app"; pic 23-behind
+    adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $P/.MainActivityAliasDefault; sleep 8; state "back"; pic 24-back
+  fi
   case " $now " in *" $first "*) ;; *) echo "THE APP DIED after $((i*10))s" >> $O/launch.txt; adb exec-out screencap -p > $O/dead.png; break;; esac
 done
 adb logcat -d -v threadtime > $O/logcat.txt
