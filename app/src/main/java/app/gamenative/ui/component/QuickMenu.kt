@@ -718,6 +718,8 @@ fun QuickMenu(
     LaunchedEffect(visibleState.currentState, visibleState.isIdle) {
         if (visibleState.isIdle) {
             onAnimationComplete(visibleState.currentState)
+            // Always open on the home page: the same place every time beats the last place left.
+            if (!visibleState.currentState && !isHtml5 && immersiveHooks == null) selectedTab = QuickMenuTab.OEZI
         }
     }
 
