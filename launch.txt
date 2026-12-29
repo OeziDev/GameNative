@@ -1,0 +1,6 @@
+Tue Dec 29 16:36:31 UTC 2026
+Starting: Intent { act=app.gamenative.LAUNCH_GAME cmp=app.gamenative/.MainActivity (has extras) }
+pid 5250
+10s pid=5250 5320
+20s pid=
+THE APP DIED after 20s
