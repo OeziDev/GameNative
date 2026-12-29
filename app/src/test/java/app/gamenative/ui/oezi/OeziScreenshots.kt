@@ -212,7 +212,9 @@ class OeziScreenshots {
             up()
         }
         compose.waitForIdle()
-        assertTrue("${OeziPrefs.menuButtonX} ${OeziPrefs.menuButtonY}", OeziPrefs.menuButtonX > 0.6f && OeziPrefs.menuButtonY > 0.6f)
+        // 1000 of 1576 free pixels to the side and 400 of 680 down, less the first few that only start the drag
+        assertEquals(0.2f + 1000f / 1576f, OeziPrefs.menuButtonX, 0.04f)
+        assertEquals(0.2f + 400f / 680f, OeziPrefs.menuButtonY, 0.04f)
         assertEquals("1 1", "$keyboard $menu")
         assertTrue(OeziPrefs.menuOpen)
         button().performTouchInput { down(center); up() }
@@ -231,16 +233,20 @@ class OeziScreenshots {
         }
     }
 
-    @Test fun trainerInstant() = shot("15-hileler-aninda") {
+    @Test fun trainerInstant() {
         OeziPrefs.menuOpen = true
-        OeziPrefs.menuButtonX = 0.05f
-        OeziPrefs.menuButtonY = 0.3f
+        OeziPrefs.menuButtonX = 0.95f
+        OeziPrefs.menuButtonY = 0.1f
         OeziPrefs.trainerPage = 1
         OeziTrainer.on["instantconstruction"] = true
-        Game(profile = null) {
-            OeziTrainerWindow(HEARTS_OF_IRON_4) {}
-            OeziFloatingMenu(true, {}, {})
+        Thread.sleep(500)
+        shot("15-hileler-aninda") {
+            Game(profile = null) {
+                OeziTrainerWindow(HEARTS_OF_IRON_4) {}
+                OeziFloatingMenu(true, {}, {})
+            }
         }
+        OeziTrainer.reset()
     }
 
     @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")

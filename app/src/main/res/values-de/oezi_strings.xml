@@ -178,11 +178,11 @@
     <string name="oezi_cheat_intel">Spionagenetz</string>
     <string name="oezi_cheat_fog">Nebel d. Krieges</string>
     <string name="oezi_cheat_yes">KI sagt Ja</string>
-    <string name="oezi_cheat_no_wargoal">Krieg ohne Grund</string>
+    <string name="oezi_cheat_no_wargoal">Freier Krieg</string>
     <string name="oezi_cheat_teleport">Teleport</string>
     <string name="oezi_cheat_traits">Generalszüge</string>
-    <string name="oezi_cheat_invasion">Leichte Landung</string>
+    <string name="oezi_cheat_invasion">Seelandung</string>
     <string name="oezi_cheat_ai">KI</string>
-    <string name="oezi_cheat_operations">Spionage-Einsätze</string>
+    <string name="oezi_cheat_operations">Agenteneinsatz</string>
     <string name="oezi_cheat_debug">Debug-Infos</string>
 </resources>

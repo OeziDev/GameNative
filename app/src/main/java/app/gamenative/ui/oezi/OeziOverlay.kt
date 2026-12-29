@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
@@ -112,6 +113,7 @@ internal fun OeziFloatingMenu(
     var y by remember { mutableFloatStateOf(OeziPrefs.menuButtonY) }
     var touches by remember { mutableIntStateOf(0) }
     var awake by remember { mutableStateOf(true) }
+    var dragging by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf(false) }
     var mouseSwitch by remember { mutableStateOf<RectF?>(null) }
 
@@ -140,8 +142,7 @@ internal fun OeziFloatingMenu(
 
     if (!visible || !OeziPrefs.menuButton) return
 
-    val unfolded = OeziPrefs.menuOpen
-    val alpha by animateFloatAsState(if (awake || hint) 0.95f else if (unfolded) 0.7f else 0.42f, label = "menuButtonAlpha")
+    val alpha by animateFloatAsState(if (awake || hint) 0.95f else if (OeziPrefs.menuOpen) 0.7f else 0.42f, label = "menuButtonAlpha")
     val label = stringResource(R.string.oezi_menu_button)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -178,77 +179,82 @@ internal fun OeziFloatingMenu(
             )
         }
 
-        // The menu unfolds towards the middle of the screen; the button itself stays where it is
-        val toRight = shownX + buttonPx / 2 < constraints.maxWidth / 2f
-        val barWidth = if (unfolded) ButtonSize + ItemWidth * 3 + 6.dp else ButtonSize
-        val barLeft = if (toRight) shownX else shownX + buttonPx - with(density) { barWidth.toPx() }
-        val shape = RoundedCornerShape(ButtonSize / 2)
-
-        val button = @Composable {
-            Box(
-                contentAlignment = Alignment.Center,
+        // Beside the button, on the side with more room. Out of the way while the button is on the move.
+        if (OeziPrefs.menuOpen && !dragging) {
+            val menuWidth = ItemWidth * 3 + 8.dp
+            val menuPx = with(density) { menuWidth.toPx() }
+            val space = with(density) { 2.dp.toPx() }
+            val menuLeft = if (shownX + buttonPx / 2 < constraints.maxWidth / 2f) shownX + buttonPx + space else shownX - space - menuPx
+            val shape = RoundedCornerShape(ButtonSize / 2)
+            Row(
+                horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    // Two less on each side for the frame around it, so the sign does not move when the menu unfolds
-                    .size(ButtonSize - 4.dp)
-                    .semantics {
-                        contentDescription = label
-                        onClick {
-                            OeziPrefs.menuOpen = !OeziPrefs.menuOpen
-                            true
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        var held = false
-                        detectTapGestures(
-                            onPress = {
-                                touches++
-                                held = false
-                                // The keyboard waits for the finger to leave, so a hold can still turn into a drag
-                                if (withTimeoutOrNull(HOLD_MS) { tryAwaitRelease() } == null) {
-                                    held = true
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                }
-                            },
-                            onTap = {
-                                hint = false
-                                if (held) openKeyboard() else OeziPrefs.menuOpen = !OeziPrefs.menuOpen
-                            },
-                        )
-                    },
+                    .offset { IntOffset(menuLeft.roundToInt(), (y * freeY).roundToInt()) }
+                    .size(menuWidth, ButtonSize)
+                    .alpha(alpha)
+                    .padding(vertical = 2.dp)
+                    .clip(shape)
+                    .background(Glass.copy(alpha = 0.82f))
+                    .border(1.dp, Color.White.copy(alpha = 0.35f), shape),
             ) {
-                OeziMark(size = 24.dp)
+                ShortMenuItem(Icons.Rounded.Keyboard, R.string.oezi_short_keyboard, lit = OeziKeyboard.open) {
+                    touches++
+                    openKeyboard()
+                }
+                ShortMenuItem(Icons.Rounded.Bolt, R.string.oezi_short_trainer, lit = OeziTrainer.open) {
+                    touches++
+                    OeziTrainer.toggle()
+                }
+                ShortMenuItem(Icons.Rounded.Menu, R.string.oezi_short_menu, lit = false) { openMenu() }
             }
-        }
-        val items = @Composable {
-            ShortMenuItem(Icons.Rounded.Keyboard, R.string.oezi_short_keyboard, lit = OeziKeyboard.open) {
-                touches++
-                openKeyboard()
-            }
-            ShortMenuItem(Icons.Rounded.Bolt, R.string.oezi_short_trainer, lit = OeziTrainer.open) {
-                touches++
-                OeziTrainer.toggle()
-            }
-            ShortMenuItem(Icons.Rounded.Menu, R.string.oezi_short_menu, lit = false) { openMenu() }
         }
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (toRight) Arrangement.Start else Arrangement.End,
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .offset { IntOffset(barLeft.roundToInt(), (y * freeY).roundToInt()) }
-                .size(barWidth, ButtonSize)
+                .offset { IntOffset(shownX.roundToInt(), (y * freeY).roundToInt()) }
+                .size(ButtonSize)
                 .alpha(alpha)
+                .semantics {
+                    contentDescription = label
+                    onClick {
+                        OeziPrefs.menuOpen = !OeziPrefs.menuOpen
+                        true
+                    }
+                }
+                .pointerInput(Unit) {
+                    var held = false
+                    detectTapGestures(
+                        onPress = {
+                            touches++
+                            held = false
+                            // The keyboard waits for the finger to leave, so a hold can still turn into a drag
+                            if (withTimeoutOrNull(HOLD_MS) { tryAwaitRelease() } == null) {
+                                held = true
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        },
+                        onTap = {
+                            hint = false
+                            if (held) openKeyboard() else OeziPrefs.menuOpen = !OeziPrefs.menuOpen
+                        },
+                    )
+                }
                 .pointerInput(freeX, freeY) {
+                    val drop = {
+                        dragging = false
+                        touches++
+                        OeziPrefs.menuButtonX = x
+                        OeziPrefs.menuButtonY = y
+                    }
                     detectDragGestures(
                         onDragStart = {
+                            dragging = true
                             touches++
                             x = currentShownX / freeX
                         },
-                        onDragEnd = {
-                            touches++
-                            OeziPrefs.menuButtonX = x
-                            OeziPrefs.menuButtonY = y
-                        },
+                        onDragEnd = drop,
+                        onDragCancel = drop,
                     ) { change, drag ->
                         change.consume()
                         x = (x + drag.x / freeX).coerceIn(0f, 1f)
@@ -256,13 +262,11 @@ internal fun OeziFloatingMenu(
                     }
                 }
                 .padding(2.dp)
-                .clip(shape)
+                .clip(CircleShape)
                 .background(Glass.copy(alpha = 0.82f))
-                .border(1.dp, Color.White.copy(alpha = 0.35f), shape),
+                .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
         ) {
-            if (toRight) button()
-            if (unfolded) items()
-            if (!toRight) button()
+            OeziMark(size = 24.dp)
         }
     }
 }
