@@ -1,0 +1,21 @@
+--------- beginning of crash
+12-29 16:47:37.542  5915  5915 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-29 16:47:37.542  5915  5915 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-29 16:47:37.542  5915  5915 F DEBUG   : Revision: '0'
+12-29 16:47:37.542  5915  5915 F DEBUG   : ABI: 'x86_64'
+12-29 16:47:37.542  5915  5915 F DEBUG   : Timestamp: 2026-12-29 16:47:11.810582762+0000
+12-29 16:47:37.542  5915  5915 F DEBUG   : Process uptime: 4s
+12-29 16:47:37.542  5915  5915 F DEBUG   : Cmdline: app.gamenative
+12-29 16:47:37.542  5915  5915 F DEBUG   : pid: 5748, tid: 5879, name: pool-2-thread-1  >>> app.gamenative <<<
+12-29 16:47:37.542  5915  5915 F DEBUG   : uid: 10192
+12-29 16:47:37.542  5915  5915 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+12-29 16:47:37.542  5915  5915 F DEBUG   : Cause: null pointer dereference
+12-29 16:47:37.542  5915  5915 F DEBUG   :     rax 0000736e509e02c0  rbx 0000736e42c5b050  rcx 0000736b3ce64dd0  rdx 0000000000000002
+12-29 16:47:37.543  5915  5915 F DEBUG   :     r8  0000736b92d0bf01  r9  0000000000000001  r10 0000000000000022  r11 0000000000000246
+12-29 16:47:37.543  5915  5915 F DEBUG   :     r12 0000736b92d46010  r13 0000736b2b93fc30  r14 0000736b2bb4ab28  r15 0000736b2b950624
+12-29 16:47:37.543  5915  5915 F DEBUG   :     rdi 0000000000000000  rsi 0000736b2b93fc30
+12-29 16:47:37.543  5915  5915 F DEBUG   :     rbp 0000736e42c5b050  rsp 0000736b2bac05e8  rip 0000736e509e02c0
+12-29 16:47:37.543  5915  5915 F DEBUG   : 2 total frames
+12-29 16:47:37.543  5915  5915 F DEBUG   : backtrace:
+12-29 16:47:37.543  5915  5915 F DEBUG   :       #00 pc 000000000001c2c0  /system/lib64/libvulkan.so (vkGetPhysicalDeviceProperties+0) (BuildId: 6d79d17c5bb9fcb09d831bfb2d555602)
+12-29 16:47:37.543  5915  5915 F DEBUG   :       #01 pc 0000000000389dfe  <anonymous:736b3cadb000>
