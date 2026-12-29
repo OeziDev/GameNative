@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.DeviceThermostat
 import androidx.compose.material.icons.filled.Edit
@@ -172,6 +173,12 @@ internal fun OeziHomeTab(
             GroupTitle(R.string.oezi_section_quick)
             val tiles = buildList {
                 add(Tile(Icons.Filled.Keyboard, R.string.keyboard) { if (onItemSelected(QuickMenuAction.KEYBOARD)) onDismiss() })
+                add(
+                    Tile(Icons.Filled.Bolt, R.string.oezi_short_trainer) {
+                        OeziTrainer.toggle()
+                        onDismiss()
+                    },
+                )
                 add(
                     Tile(Icons.Filled.Speed, R.string.oezi_tile_fps, on = performance.hudEnabled) {
                         onItemSelected(QuickMenuAction.PERFORMANCE_HUD)

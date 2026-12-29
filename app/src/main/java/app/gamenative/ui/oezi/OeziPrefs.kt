@@ -18,7 +18,8 @@ internal object OeziPrefs {
     private const val MENU_BUTTON = "oezi_menu_button"
     private const val MENU_BUTTON_X = "oezi_menu_button_x"
     private const val MENU_BUTTON_Y = "oezi_menu_button_y"
-    private const val HINTS_SHOWN = "oezi_hints_shown"
+    private const val MENU_OPEN = "oezi_short_menu"
+    private const val HINTS_SHOWN = "oezi_hints_shown_2"
     private const val CONTROL_SCALE = "oezi_control_scale"
     private const val GLASS_CONTROLS = "oezi_glass_controls"
     private const val KEEP_RUNNING = "oezi_keep_running"
@@ -31,6 +32,15 @@ internal object OeziPrefs {
         set(value) {
             menuButtonState.value = value
             PrefManager.setBoolean(MENU_BUTTON, value)
+        }
+
+    /** Whether the short menu is unfolded beside the button. It stays that way until the button is tapped again. */
+    private val menuOpenState by lazy { mutableStateOf(PrefManager.getBoolean(MENU_OPEN, false)) }
+    var menuOpen: Boolean
+        get() = menuOpenState.value
+        set(value) {
+            menuOpenState.value = value
+            PrefManager.setBoolean(MENU_OPEN, value)
         }
 
     /** Position of the floating menu button, as a share of the free width and height. */
@@ -49,6 +59,25 @@ internal object OeziPrefs {
         PrefManager.setFloat(HINTS_SHOWN, shown + 1f)
         return true
     }
+
+    // The panel with console commands
+    var trainerX: Float
+        get() = PrefManager.getFloat("oezi_trainer_x", 1f).coerceIn(0f, 1f)
+        set(value) = PrefManager.setFloat("oezi_trainer_x", value)
+
+    var trainerY: Float
+        get() = PrefManager.getFloat("oezi_trainer_y", 1f).coerceIn(0f, 1f)
+        set(value) = PrefManager.setFloat("oezi_trainer_y", value)
+
+    var trainerPage: Int
+        get() = PrefManager.getFloat("oezi_trainer_page", 0f).toInt()
+        set(value) = PrefManager.setFloat("oezi_trainer_page", value.toFloat())
+
+    /** The player's own commands, kept for each game. */
+    fun ownCommands(game: String): List<OeziOwnCommand> = OeziOwnCommand.read(PrefManager.getString("oezi_commands_$game", "[]"))
+
+    fun saveOwnCommands(game: String, commands: List<OeziOwnCommand>) =
+        PrefManager.setString("oezi_commands_$game", OeziOwnCommand.write(commands))
 
     // The small keyboard over the game
     var keyboardX: Float

@@ -2,9 +2,6 @@
 package app.gamenative.ui.component
 
 import android.view.KeyEvent
-import app.gamenative.ui.oezi.OeziGameSession
-import app.gamenative.ui.oezi.OeziKeyboardHost
-import app.gamenative.ui.oezi.OeziKeyboard
 import app.gamenative.ui.theme.contentColor
 import app.gamenative.ui.theme.themedFocusRow
 import app.gamenative.ui.theme.themedRowFocus
@@ -95,8 +92,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -116,7 +111,6 @@ import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.data.GyroSettings
-import app.gamenative.display.GameNativeDrm
 import app.gamenative.neuralscale.NeuralscaleSettings
 import app.gamenative.neuralscale.NeuralScalePayload
 import app.gamenative.powercontrol.PowerManager
@@ -129,7 +123,7 @@ import app.gamenative.ui.component.quickMenus.PowerControlQuickMenuTab
 import app.gamenative.ui.data.PerformanceHudConfig
 import app.gamenative.ui.oezi.OeziBrandRow
 import app.gamenative.ui.oezi.OeziExitGuard
-import app.gamenative.ui.oezi.OeziFloatingButton
+import app.gamenative.ui.oezi.OeziGameOverlay
 import app.gamenative.ui.oezi.OeziGyro
 import app.gamenative.ui.oezi.OeziHomeTab
 import app.gamenative.ui.oezi.OeziMark
@@ -150,7 +144,6 @@ import com.winlator.renderer.VulkanRenderer
 import com.winlator.winhandler.ProcessInfo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
 import kotlin.math.roundToInt
 
 object QuickMenuAction {
@@ -1385,17 +1378,11 @@ fun QuickMenu(
         if (!isHtml5 && immersiveHooks == null) {
             // The same way in as the back button, so pausing and pointer capture behave alike.
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-            OeziFloatingButton(
+            OeziGameOverlay(
                 visible = !isVisible && QuickMenuAction.EDIT_CONTROLS !in activeToggleIds,
-                onOpenMenu = {
-                    // An open keyboard would take the back press for itself
-                    OeziKeyboard.close()
-                    backDispatcher?.onBackPressed() ?: onRequestOpen()
-                },
+                onOpenMenu = { backDispatcher?.onBackPressed() ?: onRequestOpen() },
                 onKeyboard = { onItemSelected(QuickMenuAction.KEYBOARD) },
             )
-            OeziKeyboardHost(visible = !isVisible && QuickMenuAction.EDIT_CONTROLS !in activeToggleIds)
-            OeziGameSession()
         }
     }
     }

@@ -85,6 +85,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import app.gamenative.R
 import app.gamenative.ui.oezi.OeziKeyboard
 import app.gamenative.ui.oezi.OeziPrefs
+import app.gamenative.ui.oezi.OeziTrainer
 import app.gamenative.runtime.requireWineRuntime
 import app.gamenative.optimize.OptimizeCards
 import app.gamenative.optimize.OptimizeController
@@ -1674,7 +1675,7 @@ fun XServerScreen(
             dismissOverlayMenu()
             return@gameBack
         }
-        if (OeziKeyboard.close()) return@gameBack
+        if (OeziKeyboard.close() || OeziTrainer.close()) return@gameBack
 
         Timber.i("BackHandler")
 

@@ -83,7 +83,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private val WindowGlass = Color(0xFF0B171B)
+internal val WindowGlass = Color(0xFF0B171B)
 
 private enum class KeyboardSize(val width: Dp, val key: Dp) {
     SMALL(376.dp, 27.dp),
@@ -344,7 +344,7 @@ private fun Face(
             .then(if (locked) Modifier.border(2.dp, Color.White, RoundedCornerShape(7.dp)) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        val color = if (pressed) Color(0xFF06231F) else Color.White
+        val color = if (pressed) OnTurquoise else Color.White
         if (icon != null) {
             Icon(icon, label, tint = color, modifier = Modifier.size(20.dp))
             return@Box
@@ -368,7 +368,7 @@ private fun Face(
 }
 
 @Composable
-private fun BarIcon(icon: ImageVector, descriptionRes: Int, tint: Color = Color.White.copy(alpha = 0.86f), onClick: () -> Unit) {
+internal fun BarIcon(icon: ImageVector, descriptionRes: Int, tint: Color = Color.White.copy(alpha = 0.86f), onClick: () -> Unit) {
     val description = stringResource(descriptionRes)
     Box(
         Modifier.size(28.dp).keyTouch(icon, onDown = {}, onUp = onClick).semantics { contentDescription = description },
@@ -379,14 +379,14 @@ private fun BarIcon(icon: ImageVector, descriptionRes: Int, tint: Color = Color.
 }
 
 /** What was copied last in any app, or nothing. */
-private fun copiedText(context: Context): String = runCatching {
+internal fun copiedText(context: Context): String = runCatching {
     context.getSystemService(ClipboardManager::class.java)?.primaryClip
         ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
 }.getOrNull().orEmpty()
 
 /** The free part of the bar: drag it to move the keyboard. */
 @Composable
-private fun Grip(modifier: Modifier, onMove: (Float, Float) -> Unit, onDone: () -> Unit) {
+internal fun Grip(modifier: Modifier, onMove: (Float, Float) -> Unit, onDone: () -> Unit) {
     val move by rememberUpdatedState(onMove)
     val done by rememberUpdatedState(onDone)
     val description = stringResource(R.string.oezi_key_move)

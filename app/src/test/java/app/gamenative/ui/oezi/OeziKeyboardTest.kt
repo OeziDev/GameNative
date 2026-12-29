@@ -8,21 +8,25 @@
 package app.gamenative.ui.oezi
 
 import com.winlator.xserver.XKeycode
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class OeziKeyboardTest {
     private val sent = mutableListOf<String>()
-    private val logic = OeziKeyLogic(
-        object : OeziKeySink {
-            override fun press(key: XKeycode) { sent += "+${key.name.removePrefix("KEY_")}" }
-            override fun release(key: XKeycode) { sent += "-${key.name.removePrefix("KEY_")}" }
-            override fun type(codePoint: Int) { sent += String(Character.toChars(codePoint)) }
-        },
-    )
+    private val sink = object : OeziKeySink {
+        override fun press(key: XKeycode) { sent += "+${key.name.removePrefix("KEY_")}" }
+        override fun release(key: XKeycode) { sent += "-${key.name.removePrefix("KEY_")}" }
+        override fun type(codePoint: Int) { sent += String(Character.toChars(codePoint)) }
+    }
+    private val logic = OeziKeyLogic(sink)
 
     private fun tap(key: XKeycode) {
         logic.keyDown(key)
@@ -90,6 +94,23 @@ class OeziKeyboardTest {
         assertEquals("", taken())
     }
 
+    @Test fun `a command opens the console, types, sends and closes`() = runTest {
+        OeziTrainer.consoleOpen = false
+        val console = OeziConsole(sink)
+        console.run("pp 10")
+        assertEquals("$LET_GO +GRAVE -GRAVE p p   1 0 +ENTER -ENTER +GRAVE -GRAVE", taken())
+        // Two quick taps: the console stays open in between
+        launch { console.run("a") }
+        launch { console.run("b") }
+        advanceUntilIdle()
+        assertEquals("$LET_GO +GRAVE -GRAVE a +ENTER -ENTER b +ENTER -ENTER +GRAVE -GRAVE", taken())
+        // The player had it open: it stays open
+        OeziTrainer.consoleOpen = true
+        console.run("a")
+        assertEquals("$LET_GO a +ENTER -ENTER", taken())
+        OeziTrainer.reset()
+    }
+
     @Test fun `every layout has what a console needs`() {
         OeziKeyLayout.entries.forEach { layout ->
             val letters = layout.rows(symbols = false, functionKeys = false).flatten()
@@ -105,5 +126,9 @@ class OeziKeyboardTest {
         assertEquals("İ", turkish.first { it.label == "i" }.shiftedLabel)
         assertEquals(OeziKeyLayout.TURKISH, OeziKeyLayout.of("tr-TR"))
         assertEquals(OeziKeyLayout.ENGLISH, OeziKeyLayout.of("fr"))
+    }
+
+    private companion object {
+        const val LET_GO = "-SHIFT_L -CTRL_L -ALT_L"
     }
 }

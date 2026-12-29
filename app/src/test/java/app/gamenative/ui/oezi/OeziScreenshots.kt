@@ -185,6 +185,87 @@ class OeziScreenshots {
         Keyboard()
     }
 
+    /** The round button: a tap unfolds the short menu, a hold is the keyboard, and it goes wherever it is dragged. */
+    @Test fun shortMenu() {
+        OeziPrefs.menuOpen = false
+        OeziPrefs.menuButtonX = 0.2f
+        OeziPrefs.menuButtonY = 0.2f
+        var keyboard = 0
+        var menu = 0
+        compose.setContent { PluviaTheme { Game(profile = null) { OeziFloatingMenu(true, { menu++ }, { keyboard++ }) } } }
+        fun button() = compose.onNodeWithContentDescription("OeziPlay menüsü")
+        button().performTouchInput { down(center); up() }
+        compose.waitForIdle()
+        assertTrue(OeziPrefs.menuOpen)
+        compose.onNodeWithText("Klavye", useUnmergedTree = true).performTouchInput { down(center); up() }
+        assertEquals("1 0", "$keyboard $menu")
+        compose.onNodeWithText("Menü", useUnmergedTree = true).performTouchInput { down(center); up() }
+        assertEquals("1 1", "$keyboard $menu")
+        compose.onNodeWithText("Hileler", useUnmergedTree = true).performTouchInput { down(center); up() }
+        assertTrue(OeziTrainer.open)
+        OeziTrainer.close()
+        // Held first and then dragged: it moves and opens nothing
+        button().performTouchInput {
+            down(center)
+            advanceEventTime(900)
+            repeat(10) { moveBy(Offset(100f, 40f)) }
+            up()
+        }
+        compose.waitForIdle()
+        assertTrue("${OeziPrefs.menuButtonX} ${OeziPrefs.menuButtonY}", OeziPrefs.menuButtonX > 0.6f && OeziPrefs.menuButtonY > 0.6f)
+        assertEquals("1 1", "$keyboard $menu")
+        assertTrue(OeziPrefs.menuOpen)
+        button().performTouchInput { down(center); up() }
+        compose.waitForIdle()
+        assertEquals(false, OeziPrefs.menuOpen)
+    }
+
+    @Test fun trainer() = shot("14-hileler") {
+        OeziPrefs.menuOpen = true
+        OeziPrefs.menuButtonX = 0.05f
+        OeziPrefs.menuButtonY = 0.3f
+        OeziPrefs.trainerPage = 0
+        Game(profile = null) {
+            OeziTrainerWindow(HEARTS_OF_IRON_4) {}
+            OeziFloatingMenu(true, {}, {})
+        }
+    }
+
+    @Test fun trainerInstant() = shot("15-hileler-aninda") {
+        OeziPrefs.menuOpen = true
+        OeziPrefs.menuButtonX = 0.05f
+        OeziPrefs.menuButtonY = 0.3f
+        OeziPrefs.trainerPage = 1
+        OeziTrainer.on["instantconstruction"] = true
+        Game(profile = null) {
+            OeziTrainerWindow(HEARTS_OF_IRON_4) {}
+            OeziFloatingMenu(true, {}, {})
+        }
+    }
+
+    @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
+    fun trainerWarGerman() = shot("16-hileler-de") {
+        OeziPrefs.trainerPage = 2
+        Game(profile = null) { OeziTrainerWindow(HEARTS_OF_IRON_4) {} }
+    }
+
+    /** A command that cannot be taken back asks once; the player's own ones are kept for the game. */
+    @Test fun trainerButtons() {
+        OeziPrefs.trainerPage = 1
+        OeziPrefs.saveOwnCommands(HEARTS_OF_IRON_4, listOf(OeziOwnCommand("Almanya", "tag GER")))
+        val ran = mutableListOf<String>()
+        compose.setContent { PluviaTheme { Game(profile = null) { OeziTrainerWindow(HEARTS_OF_IRON_4) { ran += it } } } }
+        fun tap(label: String) = compose.onNodeWithText(label, useUnmergedTree = true).performTouchInput { down(center); up() }
+        tap("Hepsini araştır")
+        assertEquals(emptyList<String>(), ran)
+        tap("Hepsini araştır")
+        tap("Kaynak")
+        tap("Siyasi güç")
+        tap("Benim")
+        tap("Almanya")
+        assertEquals(listOf("research all", "pp 1000", "tag GER"), ran)
+    }
+
     @Test fun keyboardSmall() = shot("13-klavye-kucuk-tr") {
         OeziPrefs.keyboardLayout = "tr"
         OeziPrefs.keyboardSize = 0

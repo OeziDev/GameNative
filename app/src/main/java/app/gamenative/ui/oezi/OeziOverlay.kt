@@ -16,16 +16,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,29 +50,57 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.gamenative.PluviaApp
 import app.gamenative.R
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val Glass = Color(0xFF0B1B22)
 
+private val ButtonSize = 44.dp
+private val ItemWidth = 50.dp
+private const val HOLD_MS = 420L
+
+/** Everything OeziPlay puts over the running game. The button comes last, so a window never buries it. */
+@Composable
+internal fun OeziGameOverlay(visible: Boolean, onOpenMenu: () -> Unit, onKeyboard: () -> Unit) {
+    OeziKeyboardHost(visible)
+    OeziTrainerHost(visible)
+    OeziFloatingMenu(
+        visible = visible,
+        onOpenMenu = {
+            // An open window would take the back press for itself
+            OeziKeyboard.close()
+            OeziTrainer.close()
+            onOpenMenu()
+        },
+        onKeyboard = onKeyboard,
+    )
+    OeziGameSession()
+}
+
 /**
- * Small button that floats over the running game. Tap opens the menu, holding it opens the
- * keyboard, dragging moves it. It fades out when left alone so it never hides the game.
+ * Small button that floats over the running game. A tap unfolds a short menu beside it (keyboard,
+ * commands, full menu), which stays until the next tap. Holding it opens the keyboard. Dragging moves
+ * it to any place, also after a hold. It fades when left alone so it never hides the game.
  */
 @Composable
-internal fun OeziFloatingButton(
+internal fun OeziFloatingMenu(
     visible: Boolean,
     onOpenMenu: () -> Unit,
     onKeyboard: () -> Unit,
@@ -105,12 +140,13 @@ internal fun OeziFloatingButton(
 
     if (!visible || !OeziPrefs.menuButton) return
 
-    val alpha by animateFloatAsState(if (awake || hint) 0.95f else 0.42f, label = "menuButtonAlpha")
+    val unfolded = OeziPrefs.menuOpen
+    val alpha by animateFloatAsState(if (awake || hint) 0.95f else if (unfolded) 0.7f else 0.42f, label = "menuButtonAlpha")
     val label = stringResource(R.string.oezi_menu_button)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val buttonPx = with(density) { 44.dp.toPx() }
+        val buttonPx = with(density) { ButtonSize.toPx() }
         val freeX = (constraints.maxWidth - buttonPx).coerceAtLeast(1f)
         val freeY = (constraints.maxHeight - buttonPx).coerceAtLeast(1f)
         val gap = with(density) { 10.dp.toPx() }
@@ -142,33 +178,66 @@ internal fun OeziFloatingButton(
             )
         }
 
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .offset { IntOffset(shownX.roundToInt(), (y * freeY).roundToInt()) }
-                .size(44.dp)
-                .alpha(alpha)
-                .semantics {
-                    contentDescription = label
-                    onClick {
-                        openMenu()
-                        true
+        // The menu unfolds towards the middle of the screen; the button itself stays where it is
+        val toRight = shownX + buttonPx / 2 < constraints.maxWidth / 2f
+        val barWidth = if (unfolded) ButtonSize + ItemWidth * 3 + 6.dp else ButtonSize
+        val barLeft = if (toRight) shownX else shownX + buttonPx - with(density) { barWidth.toPx() }
+        val shape = RoundedCornerShape(ButtonSize / 2)
+
+        val button = @Composable {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    // Two less on each side for the frame around it, so the sign does not move when the menu unfolds
+                    .size(ButtonSize - 4.dp)
+                    .semantics {
+                        contentDescription = label
+                        onClick {
+                            OeziPrefs.menuOpen = !OeziPrefs.menuOpen
+                            true
+                        }
                     }
-                }
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onPress = { touches++ },
-                        onLongPress = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            hint = false
-                            openKeyboard()
-                        },
-                        onTap = {
-                            hint = false
-                            openMenu()
-                        },
-                    )
-                }
+                    .pointerInput(Unit) {
+                        var held = false
+                        detectTapGestures(
+                            onPress = {
+                                touches++
+                                held = false
+                                // The keyboard waits for the finger to leave, so a hold can still turn into a drag
+                                if (withTimeoutOrNull(HOLD_MS) { tryAwaitRelease() } == null) {
+                                    held = true
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                }
+                            },
+                            onTap = {
+                                hint = false
+                                if (held) openKeyboard() else OeziPrefs.menuOpen = !OeziPrefs.menuOpen
+                            },
+                        )
+                    },
+            ) {
+                OeziMark(size = 24.dp)
+            }
+        }
+        val items = @Composable {
+            ShortMenuItem(Icons.Rounded.Keyboard, R.string.oezi_short_keyboard, lit = OeziKeyboard.open) {
+                touches++
+                openKeyboard()
+            }
+            ShortMenuItem(Icons.Rounded.Bolt, R.string.oezi_short_trainer, lit = OeziTrainer.open) {
+                touches++
+                OeziTrainer.toggle()
+            }
+            ShortMenuItem(Icons.Rounded.Menu, R.string.oezi_short_menu, lit = false) { openMenu() }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (toRight) Arrangement.Start else Arrangement.End,
+            modifier = Modifier
+                .offset { IntOffset(barLeft.roundToInt(), (y * freeY).roundToInt()) }
+                .size(barWidth, ButtonSize)
+                .alpha(alpha)
                 .pointerInput(freeX, freeY) {
                     detectDragGestures(
                         onDragStart = {
@@ -187,12 +256,49 @@ internal fun OeziFloatingButton(
                     }
                 }
                 .padding(2.dp)
-                .clip(CircleShape)
+                .clip(shape)
                 .background(Glass.copy(alpha = 0.82f))
-                .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                .border(1.dp, Color.White.copy(alpha = 0.35f), shape),
         ) {
-            OeziMark(size = 24.dp)
+            if (toRight) button()
+            if (unfolded) items()
+            if (!toRight) button()
         }
+    }
+}
+
+@Composable
+private fun ShortMenuItem(icon: ImageVector, labelRes: Int, lit: Boolean, onClick: () -> Unit) {
+    val click by rememberUpdatedState(onClick)
+    val haptics = LocalHapticFeedback.current
+    val color = if (lit) OeziTurquoise else Color.White
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .size(ItemWidth, ButtonSize)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                onClick {
+                    click()
+                    true
+                }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    click()
+                }
+            },
+    ) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(19.dp))
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, lineHeight = 11.sp, letterSpacing = 0.sp),
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 

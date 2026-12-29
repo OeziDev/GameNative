@@ -26,6 +26,7 @@ internal object OeziKeyboard {
     fun toggle(androidKeyboard: () -> Unit) {
         system = androidKeyboard
         open = !open
+        if (open) OeziTrainer.close()
     }
 
     /** True when it was open, so a back press ends here. */
@@ -52,7 +53,9 @@ internal interface OeziKeySink {
 internal class GameKeySink(private val server: XServer) : OeziKeySink {
     // A stopped game does not take its keys, and waiting for it would freeze the app
     override fun press(key: XKeycode) {
-        if (!PluviaApp.isOverlayPaused) server.injectKeyPress(key)
+        if (PluviaApp.isOverlayPaused) return
+        server.injectKeyPress(key)
+        OeziTrainer.onKey(key)
     }
 
     override fun release(key: XKeycode) {

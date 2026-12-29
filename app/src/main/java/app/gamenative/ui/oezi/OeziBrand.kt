@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.sp
 
 internal val OeziTurquoise = Color(0xFF2DD4BF)
 
+/** Text and signs on [OeziTurquoise]. */
+internal val OnTurquoise = Color(0xFF06231F)
+
 /**
  * The OeziPlay mark: an Ö with a play triangle. [sweep] below 1 draws only that share of the
  * ring, so the same mark doubles as a progress ring.
