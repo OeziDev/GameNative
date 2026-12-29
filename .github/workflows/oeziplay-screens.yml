@@ -30,6 +30,10 @@ jobs:
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
       - run: printf 'POSTHOG_API_KEY=%s\nPOSTHOG_HOST=%s\n' "$POSTHOG_API_KEY" "$POSTHOG_HOST" > local.properties
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-34
       - name: Render
         run: ./gradlew :app:testModernDebugUnitTest --tests 'app.gamenative.ui.oezi.*' --continue
       - name: Publish pictures
