@@ -1,0 +1,37 @@
+--------- beginning of crash
+12-29 16:35:56.493  6254  6322 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xdd0 in tid 6322 (Thread-22), pid 6254 (app.gamenative)
+12-29 16:35:56.793  6327  6327 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-29 16:35:56.793  6327  6327 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-29 16:35:56.793  6327  6327 F DEBUG   : Revision: '0'
+12-29 16:35:56.793  6327  6327 F DEBUG   : ABI: 'x86_64'
+12-29 16:35:56.793  6327  6327 F DEBUG   : Timestamp: 2026-12-29 16:35:56.557960672+0000
+12-29 16:35:56.793  6327  6327 F DEBUG   : Process uptime: 1s
+12-29 16:35:56.793  6327  6327 F DEBUG   : Cmdline: app.gamenative
+12-29 16:35:56.793  6327  6327 F DEBUG   : pid: 6254, tid: 6322, name: Thread-22  >>> app.gamenative <<<
+12-29 16:35:56.793  6327  6327 F DEBUG   : uid: 10192
+12-29 16:35:56.793  6327  6327 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000dd0
+12-29 16:35:56.793  6327  6327 F DEBUG   : Cause: null pointer dereference
+12-29 16:35:56.793  6327  6327 F DEBUG   :     rax 0000000000000000  rbx 00007f04e9ae0a90  rcx 0000000000000000  rdx 0000000000001f01
+12-29 16:35:56.793  6327  6327 F DEBUG   :     r8  fffffffffffffffa  r9  0000000000000020  r10 0000000070179400  r11 000000005c000000
+12-29 16:35:56.793  6327  6327 F DEBUG   :     r12 0000000070d33848  r13 00007f02d7a4985c  r14 00007f0356366a80  r15 00007f02d7a49850
+12-29 16:35:56.793  6327  6327 F DEBUG   :     rdi 0000000000001f01  rsi 00007f02d7a49838
+12-29 16:35:56.793  6327  6327 F DEBUG   :     rbp 0000000000000000  rsp 00007f02d7a497b8  rip 00007f05f6217bef
+12-29 16:35:56.793  6327  6327 F DEBUG   : 17 total frames
+12-29 16:35:56.793  6327  6327 F DEBUG   : backtrace:
+12-29 16:35:56.793  6327  6327 F DEBUG   :       #00 pc 0000000000008bef  /system/lib64/libGLESv1_CM.so (glGetString+31) (BuildId: 73afd27811f24975afa129c51882e420)
+12-29 16:35:56.793  6327  6327 F DEBUG   :       #01 pc 00000000000f19fa  /system/lib64/libandroid_runtime.so (android_glGetString(_JNIEnv*, _jobject*, int)+10) (BuildId: 58f47cb2665b829aa74415f458f1922a)
+12-29 16:35:56.793  6327  6327 F DEBUG   :       #02 pc 00000000001f8614  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+132) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-29 16:35:56.793  6327  6327 F DEBUG   :       #03 pc 000000000036faed  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.793  6327  6327 F DEBUG   :       #04 pc 00000000000a4898  /system/framework/framework.jar (com.google.android.gles_jni.GLImpl.glGetString+0)
+12-29 16:35:56.793  6327  6327 F DEBUG   :       #05 pc 00000000003708a1  /apex/com.android.art/lib64/libart.so (nterp_helper+7345) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #06 pc 0000000001ee2b0e  /data/app/~~38fNFKzdpJbPgr-Vzscdjg==/app.gamenative-F8A2tY9IImoK9cpcwCNrbw==/oat/x86_64/base.vdex (com.winlator.core.GPUInformation.lambda$loadGPUInformation$0+134)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #07 pc 000000000036ec28  /apex/com.android.art/lib64/libart.so (nterp_helper+56) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #08 pc 0000000001ee2a54  /data/app/~~38fNFKzdpJbPgr-Vzscdjg==/app.gamenative-F8A2tY9IImoK9cpcwCNrbw==/oat/x86_64/base.vdex (com.winlator.core.GPUInformation.$r8$lambda$sC_MCYEBBVTTKK0eTvAO-jf-Xsg+0)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #09 pc 000000000036ec28  /apex/com.android.art/lib64/libart.so (nterp_helper+56) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #10 pc 0000000001ee24d4  /data/app/~~38fNFKzdpJbPgr-Vzscdjg==/app.gamenative-F8A2tY9IImoK9cpcwCNrbw==/oat/x86_64/base.vdex (com.winlator.core.GPUInformation$$ExternalSyntheticLambda0.run+12)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #11 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #12 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #13 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #14 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #15 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-29 16:35:56.794  6327  6327 F DEBUG   :       #16 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
