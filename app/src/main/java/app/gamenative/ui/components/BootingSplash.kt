@@ -162,7 +162,8 @@ fun BootingSplash(
         )
     }
 
-    var tipIndex by remember { mutableStateOf(Random.nextInt(6)) // start with one of the in-game control tips }
+    // Start with one of the six in-game control tips.
+    var tipIndex by remember { mutableStateOf(Random.nextInt(6)) }
 
     LaunchedEffect(visible, tips) {
         while (visible && tips.isNotEmpty()) {
