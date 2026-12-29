@@ -1,6 +1,7 @@
 #!/bin/bash
 # Starts a small Windows program in the app on an emulator and records what happens.
 set -x
+ADB=$(command -v adb); adb() { timeout 120 "$ADB" "$@"; }
 O=$PWD/out; mkdir -p $O; P=app.gamenative
 adb wait-for-device; adb root; sleep 4; adb wait-for-device
 adb shell getprop ro.product.cpu.abilist | tee $O/abi.txt
@@ -39,7 +40,7 @@ tap "View and filter" 4; pic 03-filter; adb shell input keyevent BACK; sleep 2
 tap "Search your games" 4; adb shell input text oezi; sleep 3; pic 04-search; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 2
 tap Home 4; pic 05-home; tap OeziTest 6; pic 06-game
 tap More 4; pic 07-options; adb shell input keyevent BACK; sleep 2
-tap Settings 8; pic 08-game-settings; adb shell input keyevent BACK; sleep 3; adb shell input keyevent BACK; sleep 3
+adb shell input keyevent BACK; sleep 3
 tap You 4; pic 09-you; tap Settings 6; pic 10-settings; tap "Look and language" 5; pic 11-look; adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; sleep 3
 tap Downloads 6; pic 12-downloads; adb shell input keyevent BACK; sleep 3
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; pic 13-wide
