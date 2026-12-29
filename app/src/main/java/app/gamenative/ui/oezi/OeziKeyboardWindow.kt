@@ -10,7 +10,6 @@ package app.gamenative.ui.oezi
 import android.content.ClipboardManager
 import android.content.Context
 import android.view.HapticFeedbackConstants
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -78,6 +77,7 @@ import androidx.compose.ui.unit.sp
 import app.gamenative.PluviaApp
 import app.gamenative.R
 import app.gamenative.ui.theme.PluviaTheme
+import app.gamenative.ui.util.SnackbarManager
 import com.winlator.xserver.XKeycode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -172,7 +172,7 @@ internal fun OeziKeyboardWindow(sink: OeziKeySink) {
                     if (pasting?.isActive != true) {
                         val copied = OeziKeyLogic.forConsole(copiedText(context))
                         if (copied.isEmpty()) {
-                            Toast.makeText(context, R.string.oezi_paste_empty, Toast.LENGTH_SHORT).show()
+                            SnackbarManager.show(context.getString(R.string.oezi_paste_empty))
                         } else {
                             pasting = scope.launch { logic.paste(copied) }
                         }
