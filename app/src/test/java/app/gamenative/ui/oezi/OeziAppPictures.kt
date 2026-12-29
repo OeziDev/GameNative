@@ -47,6 +47,7 @@ import app.gamenative.ui.screen.settings.SettingsScreenContent
 import app.gamenative.ui.theme.PluviaTheme
 import com.materialkolor.PaletteStyle
 import com.winlator.container.ContainerData
+import com.winlator.core.GPUHelper
 import com.winlator.core.GPUInformation
 import `in`.dragonbra.javasteam.enums.EPersonaState
 import org.junit.Assert.assertEquals
@@ -85,11 +86,24 @@ class NoGraphicsChip {
     }
 }
 
+@Implements(value = GPUHelper::class, isInAndroidSdk = false)
+class NoGraphicsHelper {
+    companion object {
+        @JvmStatic
+        @Implementation
+        @Suppress("ktlint:standard:function-naming", "FunctionName")
+        fun __staticInitializer__() = Unit
+
+        @JvmStatic @Implementation
+        fun vkGetDeviceExtensions(): Array<String> = emptyArray()
+    }
+}
+
 /** Draws the pages around the game the way a Galaxy S25 Ultra lays them out. No network, so games show without their pictures. */
 @RunWith(RobolectricTestRunner::class)
 @Config(
     application = Application::class, sdk = [34], qualifiers = "tr-w384dp-h832dp-port-xhdpi",
-    shadows = [NoGraphicsChip::class], instrumentedPackages = ["com.winlator.core"],
+    shadows = [NoGraphicsChip::class, NoGraphicsHelper::class], instrumentedPackages = ["com.winlator.core"],
 )
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OeziAppPictures {
