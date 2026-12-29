@@ -15,17 +15,19 @@ adb install -r -g app.apk 2>&1 | tee $O/install.txt
 adb shell svc power stayon true; adb shell wm size 1080x2340; adb shell wm density 420
 adb logcat -G 16M
 adb shell am start -W -n $P/.MainActivity
-sleep 25; adb exec-out screencap -p > $O/00-start.png
+sleep 30; adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml $O/ui-start.xml
+adb exec-out screencap -p > $O/00-start.png
 adb shell dumpsys activity top | grep -m5 ACTIVITY
 U=$(adb shell dumpsys package $P | grep -m1 -oE "(userId|appId)=[0-9]+" | cut -d= -f2); echo uid $U
 G=/data/media/0/Android/data/$P/files/CustomGames/OeziTest
 adb shell mkdir -p $G; adb push game.exe $G/game.exe; echo '{"appId":4242}' > meta; adb push meta $G/.gamenative
 adb shell chown -R $U:ext_data_rw $(dirname $G); adb shell chmod -R 2770 $(dirname $G); adb shell ls -laR $(dirname $G)
-adb logcat -c
+adb logcat -d > $O/logcat-start.txt; gzip -9 $O/logcat-start.txt; adb logcat -c
 date > $O/launch.txt
 adb shell am start -a $P.LAUNCH_GAME --ei app_id 4242 --es game_source CUSTOM_GAME -n $P/.MainActivity | tee -a $O/launch.txt
-first=$(adb shell pidof $P | awk '{print $1}'); echo "pid $first" >> $O/launch.txt
-for i in $(seq 1 60); do
+sleep 3; first=$(adb shell pidof $P | awk '{print $1}'); echo "pid $first" >> $O/launch.txt
+[ -z "$first" ] && { echo "NEVER STARTED" >> $O/launch.txt; N=0; }
+for i in $(seq 1 ${N:-60}); do
   sleep 10; now=$(adb shell pidof $P)
   [ $((i%3)) = 1 ] && adb exec-out screencap -p > $O/$(printf %02d $i).png
   echo "$((i*10))s pid=$now" >> $O/launch.txt
