@@ -26,9 +26,9 @@ import androidx.test.core.app.ApplicationProvider
 import app.gamenative.PrefManager
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreGameDetails
-import app.gamenative.data.UserLoginState
+import app.gamenative.ui.data.UserLoginState
 import app.gamenative.enums.AppTheme
-import app.gamenative.enums.ConnectionState
+import app.gamenative.ui.enums.ConnectionState
 import app.gamenative.ui.component.dialog.ContainerConfigDialog
 import app.gamenative.ui.data.AppMenuOption
 import app.gamenative.ui.data.DownloadDisplayDetails
