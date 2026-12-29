@@ -102,6 +102,8 @@ import app.gamenative.data.localizedBody
 import app.gamenative.data.localizedLabel
 import app.gamenative.data.localizedTitle
 import app.gamenative.ui.screen.library.FeaturedCtaButton
+import app.gamenative.ui.oezi.OeziMark
+import app.gamenative.ui.oezi.OeziWordmark
 import app.gamenative.ui.theme.BrandGradient
 import app.gamenative.ui.theme.PluviaTheme
 import com.skydoves.landscapist.ImageOptions
@@ -126,6 +128,12 @@ fun BootingSplash(
     val context = LocalContext.current
     val tips = remember(context) {
         listOf(
+            context.getString(R.string.oezi_tip_1),
+            context.getString(R.string.oezi_tip_2),
+            context.getString(R.string.oezi_tip_3),
+            context.getString(R.string.oezi_tip_4),
+            context.getString(R.string.oezi_tip_5),
+            context.getString(R.string.oezi_tip_6),
             context.getString(R.string.game_launch_tip_1),
             context.getString(R.string.game_launch_tip_2, context.getString(R.string.option_open_container)),
             context.getString(R.string.game_launch_tip_3),
@@ -154,7 +162,7 @@ fun BootingSplash(
         )
     }
 
-    var tipIndex by remember { mutableStateOf(if (tips.isNotEmpty()) Random.nextInt(tips.size) else 0) }
+    var tipIndex by remember { mutableStateOf(Random.nextInt(6)) // start with one of the in-game control tips }
 
     LaunchedEffect(visible, tips) {
         while (visible && tips.isNotEmpty()) {
@@ -385,37 +393,18 @@ fun BootingSplash(
                     modifier = Modifier.scale(logoScale),
                 ) {
                     // Glow layer (blurred behind)
-                    Text(
-                        text = "GameNative",
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 36.sp,
-                            letterSpacing = 2.sp,
-                        ),
-                        color = PluviaTheme.colors.accentCyan.copy(alpha = glowAlpha * 0.6f),
+                    Box(
                         modifier = Modifier
-                            .blur(20.dp)
-                            .padding(20.dp)
-                            .alpha(glowAlpha),
+                            .size(150.dp)
+                            .blur(36.dp)
+                            .background(PluviaTheme.colors.accentCyan.copy(alpha = glowAlpha * 0.22f), CircleShape),
                     )
 
-                    // Main logo text
-                    Text(
-                        text = "GameNative",
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 36.sp,
-                            letterSpacing = 2.sp,
-                            shadow = Shadow(
-                                color = PluviaTheme.colors.accentCyan.copy(alpha = 0.5f),
-                                offset = Offset(0f, 0f),
-                                blurRadius = 20f,
-                            ),
-                            brush = Brush.horizontalGradient(
-                                colors = BrandGradient,
-                            ),
-                        ),
-                    )
+                    // The mark's ring fills up with the download or unpack progress
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        OeziMark(size = 76.dp, sweep = if (progress in 0f..0.999f) progress else 1f)
+                        OeziWordmark(fontSize = 30.sp, modifier = Modifier.padding(top = 10.dp))
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(28.dp))

@@ -1,0 +1,146 @@
+package app.gamenative.ui.oezi
+
+import android.app.Application
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.BatteryManager
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.test.core.app.ApplicationProvider
+import app.gamenative.PrefManager
+import app.gamenative.powercontrol.PowerManager
+import app.gamenative.ui.component.PerformanceQuickMenuState
+import app.gamenative.ui.component.QuickMenu
+import app.gamenative.ui.component.QuickMenuAction
+import app.gamenative.ui.component.dialog.createControlLayoutPreviewView
+import app.gamenative.ui.components.BootingSplash
+import app.gamenative.ui.theme.PluviaTheme
+import com.winlator.inputcontrols.ControlElement
+import com.winlator.widget.InputControlsView
+import org.json.JSONObject
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** Draws the in-game screens the way a Galaxy S25 Ultra lays them out and saves them as pictures. */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class, sdk = [34], qualifiers = "tr-w832dp-h384dp-land-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class OeziScreenshots {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val app: Application get() = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun setUp() {
+        PrefManager.init(app)
+        PowerManager.currentFps = 58f
+        InputControlsView.setOeziStyle(true)
+        battery(tempTenths = 368)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun battery(tempTenths: Int) = app.sendStickyBroadcast(
+        Intent(Intent.ACTION_BATTERY_CHANGED)
+            .putExtra(BatteryManager.EXTRA_LEVEL, 82)
+            .putExtra(BatteryManager.EXTRA_SCALE, 100)
+            .putExtra(BatteryManager.EXTRA_TEMPERATURE, tempTenths),
+    )
+
+    private fun shot(name: String, millis: Long = 2_500, content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { PluviaTheme { content() } }
+        repeat(5) {
+            compose.mainClock.advanceTimeBy(millis / 5)
+            Thread.sleep(60)
+        }
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
+        val file = File("build/oezi-screens/$name.png")
+        file.parentFile?.mkdirs()
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Composable
+    private fun Game(profile: Int? = 3, tune: (InputControlsView) -> Unit = {}, overlay: @Composable () -> Unit = {}) {
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.linearGradient(listOf(Color(0xFF7FA7B8), Color(0xFFC8B48A), Color(0xFF4F6B3E))),
+            ),
+        ) {
+            if (profile != null) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context ->
+                        val text = context.assets.open("inputcontrols/profiles/controls-$profile.icp").bufferedReader().readText()
+                        createControlLayoutPreviewView(context, JSONObject(text)).also(tune)
+                    },
+                )
+            }
+            overlay()
+        }
+    }
+
+    private fun performance() = PerformanceQuickMenuState(
+        hudEnabled = true, fpsLimiterEnabled = true, fpsLimiterTarget = 45, fpsLimiterMax = 120,
+    )
+
+    @Composable
+    private fun Menu(visible: Boolean) = QuickMenu(
+        isVisible = visible,
+        onDismiss = {},
+        onItemSelected = { false },
+        performance = performance(),
+        activeToggleIds = setOf(QuickMenuAction.INPUT_CONTROLS),
+    )
+
+    @Test fun game() = shot("1-oyun", millis = 4_000) { Game { Menu(visible = false) } }
+
+    @Test fun pressed() = shot("2-tuslar-basili") {
+        Game(tune = { view ->
+            view.setOverlayOpacity(0.55f)
+            view.post {
+                view.profile.elements.filter { it.type == ControlElement.Type.BUTTON }.take(3).forEach { it.isSelected = true }
+                view.invalidate()
+            }
+        })
+    }
+
+    @Test fun menuHome() = shot("3-menu") { Game { Menu(visible = true) } }
+
+    @Test fun menuHot() {
+        battery(tempTenths = 441)
+        shot("4-menu-sicak") { Game { Menu(visible = true) } }
+    }
+
+    @Test fun menuHud() {
+        PrefManager.quickMenuLastTab = 0
+        Thread.sleep(300)
+        shot("5-menu-fps") { Game { Menu(visible = true) } }
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w384dp-h832dp-port-xhdpi")
+    fun menuPortrait() = shot("6-menu-dik") { Game(profile = null) { Menu(visible = true) } }
+
+    @Test fun splash() = shot("7-acilis") { BootingSplash(visible = true, text = "Oyun hazırlanıyor", progress = 0.42f) }
+
+    @Test fun strategy() = shot("8-strateji-tuslari") { Game(profile = 1) }
+
+    @Test fun shooter() = shot("9-nisanci-tuslari") { Game(profile = 4) }
+}

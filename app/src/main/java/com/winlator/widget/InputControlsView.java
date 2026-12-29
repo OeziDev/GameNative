@@ -83,6 +83,11 @@ public class InputControlsView extends View {
     // Retained while the overlay controls are hidden so gyro can keep targeting the active gamepad.
     private ControlsProfile gyroProfile;
     private float overlayOpacity = DEFAULT_OVERLAY_OPACITY;
+    public static final float MIN_CONTROL_SCALE = 0.7f;
+    public static final float MAX_CONTROL_SCALE = 1.5f;
+    // One look for every overlay in the app, set from the in-game menu.
+    private static volatile boolean oeziStyle = true;
+    private float controlScale = 1.0f;
     private TouchpadView touchpadView;
     private XServer xServer;
     // receives binding presses in html5 mode, where xServer is null.
@@ -242,6 +247,52 @@ public class InputControlsView extends View {
 
     public float getOverlayOpacity() {
         return overlayOpacity;
+    }
+
+    public static boolean isOeziStyle() {
+        return oeziStyle;
+    }
+
+    /** True for OeziPlay's glass buttons, false for the original outlines. Callers redraw their view. */
+    public static void setOeziStyle(boolean enabled) {
+        oeziStyle = enabled;
+    }
+
+    public float getControlScale() {
+        return controlScale;
+    }
+
+    /** Draws and hit-tests every control this much larger or smaller. Never written to the profile. */
+    public synchronized void setControlScale(float value) {
+        controlScale = Math.max(MIN_CONTROL_SCALE, Math.min(MAX_CONTROL_SCALE, value));
+        if (profile != null && profile.isElementsLoaded()) {
+            for (ControlElement element : profile.getElements()) element.invalidateBounds();
+        }
+        invalidate();
+    }
+
+    /** A stick: glass base, ring and thumb. Shared by profile sticks and the floating ones of shooter mode. */
+    public static void drawOeziStick(Canvas canvas, Paint paint, float cx, float cy, float tx, float ty, float radius,
+                                     float thumbRadius, float line, float opacity, boolean held, int rest, int press) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(oeziColor(0x0B1B22, opacity * 0.9f));
+        canvas.drawCircle(cx, cy, radius, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(line);
+        paint.setColor(held ? oeziColor(press, opacity * 1.4f) : oeziColor(rest, opacity * 0.9f));
+        canvas.drawCircle(cx, cy, radius - line * 0.5f, paint);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(held ? oeziColor(press, opacity * 1.3f) : oeziColor(rest, opacity * 0.55f));
+        canvas.drawCircle(tx, ty, thumbRadius, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setColor(held ? oeziColor(0xFFFFFF, opacity * 2.0f) : oeziColor(rest, opacity * 1.5f));
+        canvas.drawCircle(tx, ty, thumbRadius - line * 0.5f, paint);
+    }
+
+    private static int oeziColor(int rgb, float alpha) {
+        int a = Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255);
+        return ColorUtils.setAlphaComponent(0xff000000 | (rgb & 0x00ffffff), a);
     }
 
     public int getSnappingSize() {
@@ -546,7 +597,7 @@ public class InputControlsView extends View {
     }
 
     public int getSecondaryColor() {
-        return Color.argb((int)(overlayOpacity * 255), 2, 119, 189);
+        return Color.argb((int)(overlayOpacity * 255), 45, 212, 191);
     }
 
     private synchronized ControlElement intersectElement(float x, float y) {
@@ -1123,6 +1174,12 @@ public class InputControlsView extends View {
         int primaryColor = getPrimaryColor();
         float opacity = getJoystickOpacity();
 
+        if (oeziStyle) {
+            drawOeziStick(canvas, paint, centerX, centerY, currentX, currentY, radius,
+                    snappingSize * 3.2f * sizeMultiplier, Math.max(2.0f, snappingSize * 0.13f), opacity, true, 0xEAFFFB, 0x2DD4BF);
+            return;
+        }
+
         paint.setColor(ColorUtils.setAlphaComponent(primaryColor, alphaForOpacity(opacity, 255)));
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(strokeWidth);
@@ -1153,7 +1210,7 @@ public class InputControlsView extends View {
 
         // Background
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(ColorUtils.setAlphaComponent(containerShooterModeRuntime ? 0xFF0277BD : 0xFF616161,
+        paint.setColor(ColorUtils.setAlphaComponent(containerShooterModeRuntime ? 0xFF0E7C86 : 0xFF33424A,
                         (int)(overlayOpacity * 200)));
         canvas.drawRoundRect(rect, radius, radius, paint);
 

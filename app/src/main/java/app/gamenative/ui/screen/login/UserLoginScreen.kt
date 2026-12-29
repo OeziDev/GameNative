@@ -92,6 +92,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -364,15 +365,7 @@ private fun UserLoginScreenContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Logo
-                Text(
-                    text = stringResource(R.string.login_app_name),
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(primaryColor, tertiaryColor),
-                        ),
-                    ),
-                )
+                app.gamenative.ui.oezi.OeziBrandRow(markSize = 32.dp, fontSize = 24.sp)
 
                 // Privacy Policy Button
                 val uriHandler = LocalUriHandler.current

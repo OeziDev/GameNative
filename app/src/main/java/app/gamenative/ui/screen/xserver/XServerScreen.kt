@@ -3038,6 +3038,7 @@ fun XServerScreen(
                 // Set overlay opacity from preferences if needed
                 val opacity = PrefManager.getFloat("controls_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY)
                 setOverlayOpacity(opacity)
+                app.gamenative.ui.oezi.OeziPrefs.applyTo(this)
 
                 // Set container-level shooter mode
                 setContainerShooterMode(container.isShooterMode)
@@ -3412,6 +3413,8 @@ fun XServerScreen(
                 if (ui.isTouchscreenModeActive) add(QuickMenuAction.TOUCHSCREEN_MODE)
                 if (ui.isShooterModeActive) add(QuickMenuAction.SHOOTER_MODE)
                 if (ui.isDisableMouseInput) add(QuickMenuAction.DISABLE_MOUSE)
+                // An editor is open: the floating menu button stays out of its way
+                if (ui.isEditMode || ui.keepPausedForEditor || ui.showElementEditor) add(QuickMenuAction.EDIT_CONTROLS)
             },
             // LSFG hot-reload (tab only visible when enabled in container settings)
             lsfg = LsfgQuickMenuState(

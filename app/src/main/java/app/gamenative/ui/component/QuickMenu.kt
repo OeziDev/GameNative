@@ -6,6 +6,7 @@ import app.gamenative.ui.theme.themedFocusRow
 import app.gamenative.ui.theme.themedRowFocus
 import timber.log.Timber
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -105,6 +106,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
@@ -117,10 +119,17 @@ import app.gamenative.ui.component.dialog.GyroSettingsDialog
 import app.gamenative.ui.component.dialog.OnScreenControllerSettingsDialog
 import app.gamenative.ui.component.dialog.ControlProfileLibraryDialog
 import app.gamenative.ui.component.quickMenus.GamescopeQuickMenuTab
-import app.gamenative.ui.component.quickMenus.OeziQuickMenuTab
 import app.gamenative.neuralscale.NeuralscaleQuickMenuTab
 import app.gamenative.ui.component.quickMenus.PowerControlQuickMenuTab
 import app.gamenative.ui.data.PerformanceHudConfig
+import app.gamenative.ui.oezi.OeziBrandRow
+import app.gamenative.ui.oezi.OeziExitGuard
+import app.gamenative.ui.oezi.OeziFloatingButton
+import app.gamenative.ui.oezi.OeziGyro
+import app.gamenative.ui.oezi.OeziHomeTab
+import app.gamenative.ui.oezi.OeziStatusStrip
+import app.gamenative.ui.oezi.oeziRailLabel
+import app.gamenative.ui.oezi.rememberOeziStatus
 import app.gamenative.ui.data.PerformanceHudSize
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.slidingFill
@@ -869,7 +878,8 @@ fun QuickMenu(
                 // Gamescope is narrower than PowerControl but wide enough for the
                 // Scaling Filter's six tick labels to sit unclipped under their stops.
                 QuickMenuTab.GAMESCOPE -> adaptivePanelWidth(500.dp, 0.9f)
-                else -> adaptivePanelWidth(400.dp)
+                QuickMenuTab.OEZI -> adaptivePanelWidth(540.dp, 0.92f)
+                else -> adaptivePanelWidth(440.dp, 0.9f)
             }
 
             Surface(
@@ -890,17 +900,10 @@ fun QuickMenu(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 8.dp),
+                            .padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(
-                            text = stringResource(R.string.quick_menu_title),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        QuickMenuHeader(modifier = Modifier.weight(1f))
                         QuickMenuCloseButton(onClick = onDismiss)
                     }
 
@@ -912,11 +915,11 @@ fun QuickMenu(
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     ) {
                         Column(
                             modifier = Modifier
-                                .width(64.dp)
+                                .width(68.dp)
                                 .fillMaxHeight()
                                 .focusGroup(),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -926,7 +929,7 @@ fun QuickMenu(
                                 modifier = Modifier
                                     .weight(1f)
                                     .verticalScroll(tabScrollState),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 if (!isHtml5) {
@@ -939,7 +942,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.OEZI
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                     )
                                 }
                                 QuickMenuTabButton(
@@ -951,7 +954,7 @@ fun QuickMenu(
                                         selectedTab = QuickMenuTab.HUD
                                         PrefManager.quickMenuLastTab = selectedTab
                                     },
-                                    modifier = Modifier.width(56.dp),
+                                    modifier = Modifier.width(64.dp),
                                     focusRequester = hudTabFocusRequester,
                                 )
                                 // html5 never calls PowerManager.autoStart: no profile, nothing to save to.
@@ -965,7 +968,7 @@ fun QuickMenu(
                                         selectedTab = QuickMenuTab.POWER
                                         PrefManager.quickMenuLastTab = selectedTab
                                     },
-                                    modifier = Modifier.width(56.dp),
+                                    modifier = Modifier.width(64.dp),
                                     focusRequester = powerTabFocusRequester,
                                 )
                                 }
@@ -979,7 +982,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.GAMESCOPE
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                         focusRequester = gamescopeTabFocusRequester,
                                     )
                                 }
@@ -993,7 +996,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.NEURALSCALE
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                         focusRequester = neuralscaleTabFocusRequester,
                                     )
                                 }
@@ -1007,7 +1010,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.LSFG
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                         focusRequester = lsfgTabFocusRequester,
                                     )
                                 }
@@ -1021,7 +1024,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.INVITE
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                         focusRequester = inviteTabFocusRequester,
                                     )
                                 }
@@ -1035,7 +1038,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.EFFECTS
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                         focusRequester = effectsTabFocusRequester,
                                     )
                                 }
@@ -1048,7 +1051,7 @@ fun QuickMenu(
                                         selectedTab = QuickMenuTab.CONTROLLER
                                         PrefManager.quickMenuLastTab = selectedTab
                                     },
-                                    modifier = Modifier.width(56.dp),
+                                    modifier = Modifier.width(64.dp),
                                     focusRequester = controllerTabFocusRequester,
                                 )
                                 if (!isHtml5) {
@@ -1058,7 +1061,7 @@ fun QuickMenu(
                                     selected = selectedTab == QuickMenuTab.TOOLS,
                                     accentColor = PluviaTheme.colors.accentPurple,
                                     onSelected = { selectedTab = QuickMenuTab.TOOLS },
-                                    modifier = Modifier.width(56.dp),
+                                    modifier = Modifier.width(64.dp),
                                     focusRequester = toolsTabFocusRequester,
                                 )
                                 }
@@ -1072,7 +1075,7 @@ fun QuickMenu(
                                             selectedTab = QuickMenuTab.IMMERSIVE
                                             PrefManager.quickMenuLastTab = selectedTab
                                         },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.width(64.dp),
                                         focusRequester = immersiveTabFocusRequester,
                                     )
                                 }
@@ -1080,27 +1083,32 @@ fun QuickMenu(
 
                             Box(
                                 modifier = Modifier
-                                    .padding(horizontal = 4.dp, vertical = 12.dp)
+                                    .padding(horizontal = 4.dp, vertical = 6.dp)
                                     .fillMaxWidth()
                                     .height(1.dp)
                                     .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)),
                             )
 
-                            QuickMenuRailActionButton(
-                                item = exitGameItem,
-                                onClick = {
+                            OeziExitGuard(
+                                ask = !isHtml5 && immersiveHooks == null,
+                                onExit = {
                                     if (onItemSelected(QuickMenuAction.EXIT_GAME)) {
                                         onDismiss()
                                     }
                                 },
-                                modifier = Modifier.width(56.dp),
-                                focusRequester = exitFocusRequester,
-                            )
+                            ) { onExitClick ->
+                                QuickMenuRailActionButton(
+                                    item = exitGameItem,
+                                    onClick = onExitClick,
+                                    modifier = Modifier.width(64.dp),
+                                    focusRequester = exitFocusRequester,
+                                )
+                            }
                         }
 
                         Box(
                             modifier = Modifier
-                                .padding(horizontal = 12.dp)
+                                .padding(horizontal = 6.dp)
                                 .width(1.dp)
                                 .fillMaxHeight()
                                 .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)),
@@ -1110,17 +1118,14 @@ fun QuickMenu(
                             modifier = Modifier
                                 .fillMaxSize(),
                         ) {
-                            Text(
-                                text = stringResource(selectedTabLabelResId),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            )
-
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
-                            )
+                            if (selectedTab != QuickMenuTab.OEZI) {
+                                Text(
+                                    text = stringResource(selectedTabLabelResId),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
 
                             Box(
                                 modifier = Modifier.weight(1f),
@@ -1128,9 +1133,15 @@ fun QuickMenu(
                                 when (selectedTab) {
                                     QuickMenuTab.OEZI -> {
                                         // Shares the HUD tab's focus requester: only one of the two is ever composed.
-                                        OeziQuickMenuTab(
+                                        OeziHomeTab(
                                             performance = performance,
                                             activeToggleIds = activeToggleIds,
+                                            gyro = gyroMenu?.let { gyro ->
+                                                OeziGyro(gyro.isAvailable, gyro.settings.mode != GyroSettings.MODE_DISABLED) {
+                                                    gyro.setEnabled(gyro.settings.mode == GyroSettings.MODE_DISABLED)
+                                                }
+                                            },
+                                            onOpenProfiles = { showControlProfiles = true },
                                             onItemSelected = onItemSelected,
                                             onDismiss = onDismiss,
                                             focusRequester = hudItemFocusRequester,
@@ -1361,6 +1372,16 @@ fun QuickMenu(
                     }
                 }
             }
+        }
+
+        if (!isHtml5 && immersiveHooks == null) {
+            // The same way in as the back button, so pausing and pointer capture behave alike.
+            val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            OeziFloatingButton(
+                visible = !isVisible && QuickMenuAction.EDIT_CONTROLS !in activeToggleIds,
+                onOpenMenu = { backDispatcher?.onBackPressed() ?: onRequestOpen() },
+                onKeyboard = { onItemSelected(QuickMenuAction.KEYBOARD) },
+            )
         }
     }
     }
@@ -1683,7 +1704,7 @@ private fun PerformanceHudQuickMenuTab(
                             onTogglePerformanceHud()
                         }
                     },
-                    modifier = Modifier.width(56.dp),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -1722,7 +1743,7 @@ private fun PerformanceHudQuickMenuTab(
                     onClick = {
                         onPerformanceHudConfigChanged(performanceHudConfig.copy(size = size))
                     },
-                    modifier = Modifier.width(56.dp),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -2019,7 +2040,7 @@ private fun LsfgQuickMenuTab(
                     selected = multiplier == value || (value == 0 && multiplier < 2),
                     accentColor = accentColor,
                     onClick = { onMultiplierChanged(value) },
-                    modifier = Modifier.width(56.dp),
+                    modifier = Modifier.weight(1f),
                     focusRequester = if (value == 0) focusRequester else null,
                 )
             }
@@ -2271,6 +2292,19 @@ internal fun QuickMenuSectionHeader(
 }
 
 @Composable
+private fun QuickMenuHeader(modifier: Modifier = Modifier) {
+    val status by rememberOeziStatus(active = true)
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        OeziBrandRow(markSize = 24.dp, fontSize = 19.sp)
+        OeziStatusStrip(status = status, modifier = Modifier.padding(end = 4.dp))
+    }
+}
+
+@Composable
 private fun QuickMenuCloseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -2338,7 +2372,7 @@ private fun QuickMenuTabButton(
 
     Box(
         modifier = modifier
-            .size(56.dp)
+            .height(48.dp)
             .clip(shape)
             .background(
                 when {
@@ -2372,15 +2406,30 @@ private fun QuickMenuTabButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = stringResource(contentDescriptionResId),
-            tint = when {
-                selected || isFocused -> accentColor
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            modifier = Modifier.size(24.dp),
-        )
+        val tint = when {
+            selected || isFocused -> accentColor
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = icon,
+                contentDescription = stringResource(contentDescriptionResId),
+                tint = tint,
+                modifier = Modifier.size(21.dp),
+            )
+            oeziRailLabel(contentDescriptionResId)?.let { label ->
+                Text(
+                    text = stringResource(label),
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = tint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
     }
 }
 
@@ -2408,7 +2457,7 @@ private fun QuickMenuRailActionButton(
 
     Box(
         modifier = modifier
-            .size(56.dp)
+            .height(42.dp)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
@@ -2501,14 +2550,16 @@ internal fun QuickMenuChoiceChip(
                 // Flat mode keeps master's second focus target; immersive drops it.
                 if (inputBypass.active) Modifier else Modifier.focusable(interactionSource = interactionSource),
             )
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             color = if (selected || isFocused) accentColor else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (selected || isFocused) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

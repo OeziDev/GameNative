@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.gamenative.BuildConfig
 import app.gamenative.R
 import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.CommunityCompatibilitySummary
@@ -252,7 +253,7 @@ internal fun ListViewCard(
 
             val hideBadges = PluviaTheme.hideBadges
             if (!hideBadges && !appInfo.isRecommended && communityCompatibility != null) {
-                CommunityCompatibilityBadge(
+                if (BuildConfig.OFFICIAL_BUILD || communityCompatibility.verdictLoaded) CommunityCompatibilityBadge(
                     verdict = communityCompatibility.verdict,
                     verdictLoaded = communityCompatibility.verdictLoaded,
                     loadFailed = communityCompatibility.loadFailed,

@@ -11,6 +11,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.gamenative.BuildConfig
 import app.gamenative.Constants
 import app.gamenative.PrefManager
 import app.gamenative.R
@@ -36,6 +38,14 @@ fun SettingsGroupInfo() {
             onDismissRequest = { showLibrariesDialog = false },
         )
         SupportersDialog(visible = showSupporters, onDismiss = { showSupporters = false })
+
+        SettingsMenuLink(
+            colors = settingsTileColors(),
+            title = { Text(text = stringResource(R.string.oezi_about_title, BuildConfig.VERSION_NAME)) },
+            subtitle = { Text(text = stringResource(R.string.oezi_about_text)) },
+            icon = { app.gamenative.ui.oezi.OeziMark(size = 26.dp) },
+            onClick = { uriHandler.openUri("https://github.com/OeziDev/GameNative/tree/oeziplay") },
+        )
 
         if (!Membership.isMember()) {
             SettingsMenuLink(

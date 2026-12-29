@@ -121,7 +121,7 @@ data class PluviaColors(
     val styles: ThemedStyles? = null,
 )
 
-val BrandGradient = listOf(PluviaCyan, PluviaPurple, PluviaPink)
+val BrandGradient = listOf(PluviaCyan, PluviaPurple, Color(0xFF34D399))
 
 /** A top bar or button-hint bar as the theme draws it. */
 @Immutable

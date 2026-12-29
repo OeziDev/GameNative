@@ -142,6 +142,9 @@ object PrefManager {
     fun setFloat(key: String, value: Float): Unit =
         setPref(floatPreferencesKey(key), value)
 
+    fun setBoolean(key: String, value: Boolean): Unit =
+        setPref(booleanPreferencesKey(key), value)
+
     @Suppress("SameParameterValue")
     private fun <T> getPref(key: Preferences.Key<T>, defaultValue: T): T = runBlocking {
         try {

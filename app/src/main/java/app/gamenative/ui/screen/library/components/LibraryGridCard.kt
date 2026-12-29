@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.Dp
+import app.gamenative.BuildConfig
 import app.gamenative.theme.ThemeTileFrame
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -571,7 +572,7 @@ internal fun GridViewCard(
                     }
                 } else if (!hideBadges) {
                     if (!appInfo.isRecommended && communityCompatibility != null) {
-                        CommunityCompatibilityBadge(
+                        if (BuildConfig.OFFICIAL_BUILD || communityCompatibility.verdictLoaded) CommunityCompatibilityBadge(
                             verdict = communityCompatibility.verdict,
                             verdictLoaded = communityCompatibility.verdictLoaded,
                             loadFailed = communityCompatibility.loadFailed,

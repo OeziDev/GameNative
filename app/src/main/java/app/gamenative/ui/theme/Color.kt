@@ -5,17 +5,17 @@ import com.alorma.compose.settings.ui.base.internal.SettingsTileColors
 import com.alorma.compose.settings.ui.base.internal.SettingsTileDefaults
 
 // Your custom color scheme
-val customBackground = Color(0xFF09090B)
+val customBackground = Color(0xFF070C0F)
 val customForeground = Color(0xFFFAFAFA)
-val customCard = Color(0xFF09090B)
+val customCard = Color(0xFF070C0F)
 val customCardForeground = Color(0xFFFAFAFA)
 val customPrimary = Color(0xFF0E7C86)
 val customPrimaryForeground = Color(0xFFFAFAFA)
-val customSecondary = Color(0xFF27272A)
+val customSecondary = Color(0xFF1E2A30)
 val customSecondaryForeground = Color(0xFFFAFAFA)
-val customMuted = Color(0xFF27272A)
-val customMutedForeground = Color(0xFF94969C)
-val customAccent = Color(0xFF06B6D4)
+val customMuted = Color(0xFF1E2A30)
+val customMutedForeground = Color(0xFF93A4AB)
+val customAccent = Color(0xFF22D3EE)
 val customAccentForeground = Color(0xFFFAFAFA)
 val customDestructive = Color(0xFF7F1D1D)
 
@@ -31,20 +31,20 @@ val PluviaPrimary = Color(0xFF0E7C86)
 val PluviaSeed = Color(0x284561FF)
 
 // Backgrounds
-val PluviaBackground = Color(0xFF09090B)
-val PluviaSurface = Color(0xFF12121A)
-val PluviaSurfaceElevated = Color(0xFF1A1A24)
-val PluviaCard = Color(0xFF09090B)
+val PluviaBackground = Color(0xFF070C0F)
+val PluviaSurface = Color(0xFF0D161A)
+val PluviaSurfaceElevated = Color(0xFF142026)
+val PluviaCard = Color(0xFF070C0F)
 
 // Foregrounds
 val PluviaForeground = Color(0xFFFAFAFA)
-val PluviaForegroundMuted = Color(0xFF94969C)
+val PluviaForegroundMuted = Color(0xFF93A4AB)
 
 // Secondary
-val PluviaSecondary = Color(0xFF27272A)
+val PluviaSecondary = Color(0xFF1E2A30)
 
 // Accents
-val PluviaCyan = Color(0xFF00D4FF)
+val PluviaCyan = Color(0xFF22D3EE)
 val PluviaPurple = Color(0xFF2DD4BF)
 val PluviaPink = Color(0xFFEC4899)
 
@@ -55,7 +55,7 @@ val PluviaDanger = Color(0xFFEF4444)
 val PluviaDestructive = Color(0xFF7F1D1D)
 
 // Border
-val PluviaBorder = Color(0xFF3A3A4A)
+val PluviaBorder = Color(0xFF2B3C44)
 
 // Status - Installed/Download states
 val StatusInstalled = Color(0xFF4CAF50)

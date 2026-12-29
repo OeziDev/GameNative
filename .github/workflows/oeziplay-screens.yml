@@ -1,0 +1,47 @@
+name: OeziPlay screens
+
+# Renders the in-game screens to pictures and puts them on the oeziplay-screens branch.
+on:
+  push:
+    branches: [oeziplay]
+    paths-ignore: ['.github/workflows/oeziplay.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oeziplay-screens
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      POSTHOG_API_KEY: dummy
+      POSTHOG_HOST: https://analytics.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - run: printf 'POSTHOG_API_KEY=%s\nPOSTHOG_HOST=%s\n' "$POSTHOG_API_KEY" "$POSTHOG_HOST" > local.properties
+      - name: Render
+        run: ./gradlew :app:testModernDebugUnitTest --tests 'app.gamenative.ui.oezi.*' --continue
+      - name: Publish pictures
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/s"
+          cp app/build/oezi-screens/*.png "$RUNNER_TEMP/s/" 2>/dev/null || true
+          cp app/build/test-results/testModernDebugUnitTest/*.xml "$RUNNER_TEMP/s/" 2>/dev/null || true
+          ls -l "$RUNNER_TEMP/s"
+          cd "$RUNNER_TEMP/s"
+          echo "$GITHUB_SHA" > commit.txt
+          git init -q -b oeziplay-screens
+          git add -A
+          git -c user.name=oeziplay -c user.email=oeziplay@users.noreply.github.com commit -qm "Screens for $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" oeziplay-screens

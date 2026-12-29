@@ -2,6 +2,7 @@
 
 package app.gamenative.ui.screen.library
 
+import app.gamenative.BuildConfig
 import app.gamenative.ui.screen.library.appscreen.StoreAppScreen
 import android.content.Intent
 import android.content.res.Configuration
@@ -1854,7 +1855,7 @@ private fun AppDetailsColumn(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        CommunityCompatibilitySection(
+        if (BuildConfig.OFFICIAL_BUILD) CommunityCompatibilitySection(
             gameKey = displayInfo.appId.toString(),
             summary = communityCompatibility.summary,
             loading = communityCompatibility.loading,

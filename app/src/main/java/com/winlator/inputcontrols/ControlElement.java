@@ -642,8 +642,8 @@ public class ControlElement {
             }
         }
 
-        halfWidth *= scale;
-        halfHeight *= scale;
+        halfWidth *= drawScale();
+        halfHeight *= drawScale();
         boundingBox.set(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
         boundingBoxNeedsUpdate = false;
         return boundingBox;
@@ -901,6 +901,20 @@ public class ControlElement {
         paint.setStrokeWidth(strokeWidth);
         Rect boundingBox = getBoundingBox();
 
+        if (InputControlsView.isOeziStyle()) {
+            if (type != Type.RANGE_BUTTON) {
+                drawOezi(canvas, paint, active, editSelected);
+                return;
+            }
+            // Range strips keep their own segments, on the same dark glass as the other controls.
+            float backing = snappingSize * 0.75f * drawScale();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(oeziColor(OEZI_GLASS, oeziOpacity() * 1.1f));
+            canvas.drawRoundRect(boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, backing, backing, paint);
+            paint.setColor(primaryColor);
+            paint.setStyle(Paint.Style.STROKE);
+        }
+
         switch (type) {
             case BUTTON: {
                 float cx = boundingBox.centerX();
@@ -919,7 +933,7 @@ public class ControlElement {
                         break;
                     }
                     case SQUARE: {
-                        float radius = snappingSize * 0.75f * scale;
+                        float radius = snappingSize * 0.75f * drawScale();
                         canvas.drawRoundRect(boundingBox.left, boundingBox.top, boundingBox.right, boundingBox.bottom, radius, radius, paint);
                         break;
                     }
@@ -930,7 +944,7 @@ public class ControlElement {
                 }
                 else {
                     String text = getDisplayText();
-                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, text, boundingBox.width() - strokeWidth * 2), snappingSize * 2 * scale));
+                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, text, boundingBox.width() - strokeWidth * 2), snappingSize * 2 * drawScale()));
                     paint.setTextAlign(Paint.Align.CENTER);
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(contentColor);
@@ -941,9 +955,9 @@ public class ControlElement {
             case D_PAD: {
                 float cx = boundingBox.centerX();
                 float cy = boundingBox.centerY();
-                float offsetX = snappingSize * 2 * scale;
-                float offsetY = snappingSize * 3 * scale;
-                float start = snappingSize * scale;
+                float offsetX = snappingSize * 2 * drawScale();
+                float offsetY = snappingSize * 3 * drawScale();
+                float start = snappingSize * drawScale();
                 Path path = inputControlsView.getPath();
 
                 for (byte i = 0; i < 4; i++) {
@@ -961,11 +975,11 @@ public class ControlElement {
                 Range range = getRange();
                 int oldColor = editSelected ? activeColor : normalColor;
                 int activeRangeIndex = editSelected ? -1 : scroller.getActiveIndex();
-                float radius = snappingSize * 0.75f * scale;
+                float radius = snappingSize * 0.75f * drawScale();
                 float activeStrokeWidth = strokeWidth * 1.5f;
                 float activeRadius = radius + (activeStrokeWidth - strokeWidth) * 0.5f;
                 float elementSize = scroller.getElementSize();
-                float minTextSize = snappingSize * 2 * scale;
+                float minTextSize = snappingSize * 2 * drawScale();
                 float scrollOffset = scroller.getScrollOffset();
                 byte[] rangeIndex = scroller.getRangeIndex();
                 Path path = inputControlsView.getPath();
@@ -1130,7 +1144,7 @@ public class ControlElement {
                 float thumbstickX = currentPosition != null ? currentPosition.x : cx;
                 float thumbstickY = currentPosition != null ? currentPosition.y : cy;
 
-                short thumbRadius = (short) (snappingSize * 3.5f * scale);
+                short thumbRadius = (short) (snappingSize * 3.5f * drawScale());
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(ColorUtils.setAlphaComponent(contentColor, Math.min(50, contentColor >>> 24)));
                 canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius, paint);
@@ -1173,7 +1187,7 @@ public class ControlElement {
                     drawIcon(canvas, cx, cy, boundingBox.width(), boundingBox.height(), iconId, contentColor);
                 } else {
                     String displayText = (text != null && !text.isEmpty()) ? text : "DJ";
-                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, displayText, boundingBox.width() - strokeWidth * 2), snappingSize * 2 * scale));
+                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, displayText, boundingBox.width() - strokeWidth * 2), snappingSize * 2 * drawScale()));
                     paint.setTextAlign(Paint.Align.CENTER);
                     paint.setStyle(Paint.Style.FILL);
                     paint.setColor(contentColor);
@@ -1184,12 +1198,177 @@ public class ControlElement {
         }
     }
 
+    // ---- OeziPlay look: dark glass bodies, thin light rings, turquoise when pressed ----
+
+    private static final int OEZI_GLASS = 0x0B1B22;
+    private static final int OEZI_LINE = 0xEAFFFB;
+    private static final int OEZI_ACCENT = 0x2DD4BF;
+
+    /** The element's own size times the player's on-screen size setting. */
+    private float drawScale() {
+        return scale * inputControlsView.getControlScale();
+    }
+
+    /** Recomputes the bounds on next use, after the on-screen size setting changed. */
+    public void invalidateBounds() {
+        boundingBoxNeedsUpdate = true;
+    }
+
+    private float oeziOpacity() {
+        return getEffectiveButtonOpacity(inputControlsView.getOverlayOpacity());
+    }
+
+    private static int oeziColor(int rgb, float alpha) {
+        int a = Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255);
+        return ColorUtils.setAlphaComponent(0xff000000 | (rgb & 0x00ffffff), a);
+    }
+
+    /** Colour at rest: the player's own colour, else a tint for the four face buttons, else near white. */
+    private int oeziRestColor() {
+        if (buttonColor != DEFAULT_BUTTON_COLOR) return buttonColor;
+        if (type == Type.BUTTON) {
+            switch (getBindingComboAt(0).getPrimaryBinding()) {
+                case GAMEPAD_BUTTON_A: return 0x86EFAC;
+                case GAMEPAD_BUTTON_B: return 0xFCA5A5;
+                case GAMEPAD_BUTTON_X: return 0x93C5FD;
+                case GAMEPAD_BUTTON_Y: return 0xFDE68A;
+                default: break;
+            }
+        }
+        return OEZI_LINE;
+    }
+
+    private void drawOeziShape(Canvas canvas, Paint paint, Rect box, float grow, float corner) {
+        if (type == Type.SHOOTER_MODE || shape == Shape.CIRCLE) {
+            canvas.drawCircle(box.exactCenterX(), box.exactCenterY(), box.width() * 0.5f + grow, paint);
+            return;
+        }
+        float radius = shape == Shape.ROUND_RECT ? box.height() * 0.5f + grow : corner + grow;
+        canvas.drawRoundRect(box.left - grow, box.top - grow, box.right + grow, box.bottom + grow, radius, radius, paint);
+    }
+
+    private void drawOezi(Canvas canvas, Paint paint, boolean active, boolean editSelected) {
+        float opacity = oeziOpacity();
+        if (opacity <= 0.0f) return;
+
+        float unit = inputControlsView.getSnappingSize() * drawScale();
+        Rect box = getBoundingBox();
+        float cx = box.exactCenterX();
+        float cy = box.exactCenterY();
+        int rest = oeziRestColor();
+        int press = buttonActiveColorCustom ? buttonActiveColor : OEZI_ACCENT;
+        float line = Math.max(2.0f, inputControlsView.getSnappingSize() * 0.13f * buttonStrokeScale);
+        int glass = oeziColor(OEZI_GLASS, opacity * 1.15f);
+        int restLine = oeziColor(rest, opacity * 1.2f);
+        int restContent = oeziColor(rest, opacity * 2.2f);
+        int pressLine = oeziColor(press, opacity * 2.4f);
+        int pressContent = oeziColor(0xFFFFFF, opacity * 2.6f);
+
+        switch (type) {
+            case BUTTON:
+            case SHOOTER_MODE: {
+                float corner = unit * (shape == Shape.RECT ? 0.5f : 1.0f);
+                paint.setStyle(Paint.Style.FILL);
+                if (active) {
+                    paint.setColor(oeziColor(press, opacity * 0.4f));
+                    drawOeziShape(canvas, paint, box, unit * 0.45f, corner);
+                }
+                paint.setColor(glass);
+                drawOeziShape(canvas, paint, box, 0.0f, corner);
+                if (active) {
+                    paint.setColor(oeziColor(press, opacity * 1.1f));
+                    drawOeziShape(canvas, paint, box, 0.0f, corner);
+                }
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(line);
+                paint.setColor(active ? pressLine : restLine);
+                drawOeziShape(canvas, paint, box, -line * 0.5f, corner);
+
+                int content = active ? pressContent : restContent;
+                if (iconId > 0) {
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(0xffffffff);
+                    drawIcon(canvas, cx, cy, box.width(), box.height(), iconId, content);
+                }
+                else {
+                    String label = type == Type.SHOOTER_MODE && (text == null || text.isEmpty()) ? "DJ" : getDisplayText();
+                    paint.setFakeBoldText(true);
+                    paint.setTextAlign(Paint.Align.CENTER);
+                    paint.setTextSize(Math.min(getTextSizeForWidth(paint, label, box.width() - unit * 1.2f), unit * 2.1f));
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(content);
+                    canvas.drawText(label, cx, cy - (paint.descent() + paint.ascent()) * 0.5f, paint);
+                    paint.setFakeBoldText(false);
+                }
+                break;
+            }
+            case D_PAD: {
+                float radius = box.width() * 0.5f;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(glass);
+                canvas.drawCircle(cx, cy, radius, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(line);
+                paint.setColor(editSelected ? pressLine : restLine);
+                canvas.drawCircle(cx, cy, radius - line * 0.5f, paint);
+
+                // Same order as the states array: up, right, down, left.
+                Path path = inputControlsView.getPath();
+                paint.setStyle(Paint.Style.FILL);
+                for (byte i = 0; i < 4; i++) {
+                    boolean on = editSelected || states[i];
+                    float dx = i == 1 ? 1.0f : i == 3 ? -1.0f : 0.0f;
+                    float dy = i == 0 ? -1.0f : i == 2 ? 1.0f : 0.0f;
+                    float ax = cx + dx * radius * 0.62f;
+                    float ay = cy + dy * radius * 0.62f;
+                    if (on) {
+                        paint.setColor(oeziColor(press, opacity * 1.3f));
+                        canvas.drawCircle(ax, ay, radius * 0.33f, paint);
+                    }
+                    float tip = radius * 0.17f;
+                    path.reset();
+                    path.moveTo(ax + dx * tip, ay + dy * tip);
+                    path.lineTo(ax - dx * tip * 0.7f + dy * tip * 1.15f, ay - dy * tip * 0.7f + dx * tip * 1.15f);
+                    path.lineTo(ax - dx * tip * 0.7f - dy * tip * 1.15f, ay - dy * tip * 0.7f - dx * tip * 1.15f);
+                    path.close();
+                    paint.setColor(on ? pressContent : restContent);
+                    canvas.drawPath(path, paint);
+                }
+                break;
+            }
+            case STICK: {
+                float radius = box.height() * 0.5f;
+                boolean held = active || currentPosition != null && currentPointerId != -1;
+                float tx = currentPosition != null ? currentPosition.x : cx;
+                float ty = currentPosition != null ? currentPosition.y : cy;
+                InputControlsView.drawOeziStick(canvas, paint, cx, cy, tx, ty, radius, unit * 3.2f, line, opacity, held, rest, press);
+                break;
+            }
+            case TRACKPAD: {
+                float corner = box.height() * 0.12f;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(glass);
+                canvas.drawRoundRect(box.left, box.top, box.right, box.bottom, corner, corner, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(line);
+                paint.setColor(active ? pressLine : restLine);
+                canvas.drawRoundRect(box.left + line * 0.5f, box.top + line * 0.5f, box.right - line * 0.5f, box.bottom - line * 0.5f, corner, corner, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(oeziColor(rest, opacity * 0.9f));
+                for (int i = -1; i <= 1; i++) canvas.drawCircle(cx + i * unit * 1.1f, cy, unit * 0.22f, paint);
+                break;
+            }
+            default:
+                break;
+        }
+    }
+
     private void drawIcon(Canvas canvas, float cx, float cy, float width, float height, int iconId, int tintColor) {
         Paint paint = inputControlsView.getPaint();
         Bitmap icon = inputControlsView.getIcon((byte)iconId);
         if (icon == null) return;
         paint.setColorFilter(new PorterDuffColorFilter(tintColor, PorterDuff.Mode.SRC_IN));
-        int margin = (int)(inputControlsView.getSnappingSize() * (shape == Shape.CIRCLE || shape == Shape.SQUARE ? 2.0f : 1.0f) * scale);
+        int margin = (int)(inputControlsView.getSnappingSize() * (shape == Shape.CIRCLE || shape == Shape.SQUARE ? 2.0f : 1.0f) * drawScale());
         int halfSize = (int)((Math.min(width, height) - margin) * 0.5f);
 
         Rect srcRect = new Rect(0, 0, icon.getWidth(), icon.getHeight());
