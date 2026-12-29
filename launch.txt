@@ -1,0 +1,27 @@
+Tue Dec 29 22:37:09 UTC 2026
+Starting: Intent { act=app.gamenative.LAUNCH_GAME cmp=app.gamenative/.MainActivity (has extras) }
+pid 6433
+10s pid=6433
+20s pid=6433
+30s pid=6433
+40s pid=6433
+50s pid=6433
+60s pid=6433
+70s pid=6433
+80s pid=6433
+90s pid=6433
+100s pid=6433
+110s pid=6433
+120s pid=6433
+130s pid=6433
+140s pid=6433
+150s pid=6433
+160s pid=6433
+170s pid=6433
+180s pid=6433
+190s pid=6433
+200s pid=6433
+210s pid=6433
+220s pid=6433
+230s pid=6433
+240s pid=6433

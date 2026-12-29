@@ -1,0 +1,25 @@
+== game in front
+Tue Dec 29 22:38:50 UTC 2026
+  * ServiceRecord{ab9e540 u0 app.gamenative/.service.SteamService}
+    isForeground=true foregroundId=1 types=00000001 foregroundNoti=Notification(channel=pluvia_foreground_service shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=app.gamenative.services actions=1 vis=PRIVATE)
+  * ServiceRecord{24168e u0 app.gamenative/.ui.oezi.OeziGameService}
+    isForeground=true foregroundId=70 types=00000001 foregroundNoti=Notification(channel=oezi_game shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xff2dd4bf actions=1 vis=PRIVATE)
+u0_a192       6433   359   31812292 302032 futex_wait          0 S app.gamenative
+    topResumedActivity=ActivityRecord{bad1389 u0 app.gamenative/.MainActivity t14}
+  ResumedActivity: ActivityRecord{bad1389 u0 app.gamenative/.MainActivity t14}
+== behind another app
+Tue Dec 29 22:39:06 UTC 2026
+  * ServiceRecord{24168e u0 app.gamenative/.ui.oezi.OeziGameService}
+    isForeground=true foregroundId=70 types=00000001 foregroundNoti=Notification(channel=oezi_game shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xff2dd4bf actions=1 vis=PRIVATE)
+u0_a192       6433   359   31808488 300152 do_epoll_wait       0 S app.gamenative
+    topResumedActivity=ActivityRecord{200a411 u0 com.android.settings/.homepage.SettingsHomepageActivity t15}
+  ResumedActivity: ActivityRecord{200a411 u0 com.android.settings/.homepage.SettingsHomepageActivity t15}
+== back
+Tue Dec 29 22:39:11 UTC 2026
+  * ServiceRecord{b3f5e15 u0 app.gamenative/.service.SteamService}
+    isForeground=true foregroundId=1 types=00000001 foregroundNoti=Notification(channel=pluvia_foreground_service shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 groupKey=app.gamenative.services actions=1 vis=PRIVATE)
+  * ServiceRecord{24168e u0 app.gamenative/.ui.oezi.OeziGameService}
+    isForeground=true foregroundId=70 types=00000001 foregroundNoti=Notification(channel=oezi_game shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xff2dd4bf actions=1 vis=PRIVATE)
+u0_a192       6433   359   31807012 309704 futex_wait          0 S app.gamenative
+    topResumedActivity=ActivityRecord{bad1389 u0 app.gamenative/.MainActivity t14}
+  ResumedActivity: ActivityRecord{bad1389 u0 app.gamenative/.MainActivity t14}
