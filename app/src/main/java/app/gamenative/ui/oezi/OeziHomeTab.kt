@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.DeviceThermostat
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.ScreenRotation
@@ -181,6 +182,11 @@ internal fun OeziHomeTab(
                 if (gyro != null && gyro.available) {
                     add(Tile(Icons.Filled.ScreenRotation, R.string.gyro_aiming, on = gyro.enabled) { gyro.onToggle() })
                 }
+                add(
+                    Tile(Icons.Filled.Layers, R.string.oezi_tile_background, on = OeziPrefs.keepRunning) {
+                        OeziPrefs.keepRunning = !OeziPrefs.keepRunning
+                    },
+                )
                 add(
                     Tile(Icons.Filled.RadioButtonChecked, R.string.oezi_tile_menu_button, on = OeziPrefs.menuButton) {
                         OeziPrefs.menuButton = !OeziPrefs.menuButton

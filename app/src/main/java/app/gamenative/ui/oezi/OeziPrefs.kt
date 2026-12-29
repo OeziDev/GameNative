@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import com.winlator.widget.InputControlsView
+import java.util.Locale
 
 /** OeziPlay's own in-game settings. Global, not per game. */
 internal object OeziPrefs {
@@ -20,6 +21,7 @@ internal object OeziPrefs {
     private const val HINTS_SHOWN = "oezi_hints_shown"
     private const val CONTROL_SCALE = "oezi_control_scale"
     private const val GLASS_CONTROLS = "oezi_glass_controls"
+    private const val KEEP_RUNNING = "oezi_keep_running"
     private const val MAX_HINTS = 3f
 
     // Compose state, so the button over the game follows the switch in the menu at once.
@@ -47,6 +49,40 @@ internal object OeziPrefs {
         PrefManager.setFloat(HINTS_SHOWN, shown + 1f)
         return true
     }
+
+    // The small keyboard over the game
+    var keyboardX: Float
+        get() = PrefManager.getFloat("oezi_keyboard_x", 0.5f).coerceIn(0f, 1f)
+        set(value) = PrefManager.setFloat("oezi_keyboard_x", value)
+
+    var keyboardY: Float
+        get() = PrefManager.getFloat("oezi_keyboard_y", 1f).coerceIn(0f, 1f)
+        set(value) = PrefManager.setFloat("oezi_keyboard_y", value)
+
+    /** Position in the list of sizes; the middle one to begin with. */
+    var keyboardSize: Int
+        get() = PrefManager.getFloat("oezi_keyboard_size", 1f).toInt()
+        set(value) = PrefManager.setFloat("oezi_keyboard_size", value.toFloat())
+
+    var keyboardGlass: Int
+        get() = PrefManager.getFloat("oezi_keyboard_glass", 0f).toInt()
+        set(value) = PrefManager.setFloat("oezi_keyboard_glass", value.toFloat())
+
+    /** Language of the keys: the one of the app until the player picks another. */
+    var keyboardLayout: String
+        get() = PrefManager.getString("oezi_keyboard_layout", "")
+            .ifEmpty { PrefManager.appLanguage }
+            .ifEmpty { Locale.getDefault().language }
+        set(value) = PrefManager.setString("oezi_keyboard_layout", value)
+
+    /** Whether a game goes on while another app is in front. Off, it stops until the player is back. */
+    private val keepRunningState by lazy { mutableStateOf(PrefManager.getBoolean(KEEP_RUNNING, true)) }
+    var keepRunning: Boolean
+        get() = keepRunningState.value
+        set(value) {
+            keepRunningState.value = value
+            PrefManager.setBoolean(KEEP_RUNNING, value)
+        }
 
     var controlScale: Float
         get() = PrefManager.getFloat(CONTROL_SCALE, 1f)

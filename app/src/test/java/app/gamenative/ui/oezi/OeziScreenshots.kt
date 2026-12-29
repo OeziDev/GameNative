@@ -33,6 +33,7 @@ import app.gamenative.ui.component.dialog.createControlLayoutPreviewView
 import app.gamenative.ui.components.BootingSplash
 import app.gamenative.ui.theme.PluviaTheme
 import com.winlator.widget.InputControlsView
+import com.winlator.xserver.XKeycode
 import org.json.JSONObject
 import org.junit.Before
 import org.junit.Rule
@@ -122,6 +123,30 @@ class OeziScreenshots {
     )
 
     @Test fun game() = shot("1-oyun", millis = 4_000) { Game { Menu(visible = false) } }
+
+    @Composable
+    private fun Keyboard() {
+        val nowhere = object : OeziKeySink {
+            override fun press(key: XKeycode) = Unit
+            override fun release(key: XKeycode) = Unit
+            override fun type(codePoint: Int) = Unit
+        }
+        Game(profile = null) { OeziKeyboardWindow(nowhere) }
+    }
+
+    @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
+    fun keyboard() = shot("12-klavye") {
+        OeziPrefs.keyboardLayout = "de"
+        OeziPrefs.keyboardSize = 1
+        Keyboard()
+    }
+
+    @Test fun keyboardSmall() = shot("13-klavye-kucuk-tr") {
+        OeziPrefs.keyboardLayout = "tr"
+        OeziPrefs.keyboardSize = 0
+        OeziPrefs.keyboardGlass = 1
+        Keyboard()
+    }
 
     @Test fun pressed() {
         lateinit var overlay: InputControlsView

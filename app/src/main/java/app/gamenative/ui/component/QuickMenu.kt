@@ -2,6 +2,9 @@
 package app.gamenative.ui.component
 
 import android.view.KeyEvent
+import app.gamenative.ui.oezi.OeziGameSession
+import app.gamenative.ui.oezi.OeziKeyboardHost
+import app.gamenative.ui.oezi.OeziKeyboard
 import app.gamenative.ui.theme.contentColor
 import app.gamenative.ui.theme.themedFocusRow
 import app.gamenative.ui.theme.themedRowFocus
@@ -1384,9 +1387,15 @@ fun QuickMenu(
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
             OeziFloatingButton(
                 visible = !isVisible && QuickMenuAction.EDIT_CONTROLS !in activeToggleIds,
-                onOpenMenu = { backDispatcher?.onBackPressed() ?: onRequestOpen() },
+                onOpenMenu = {
+                    // An open keyboard would take the back press for itself
+                    OeziKeyboard.close()
+                    backDispatcher?.onBackPressed() ?: onRequestOpen()
+                },
                 onKeyboard = { onItemSelected(QuickMenuAction.KEYBOARD) },
             )
+            OeziKeyboardHost(visible = !isVisible && QuickMenuAction.EDIT_CONTROLS !in activeToggleIds)
+            OeziGameSession()
         }
     }
     }

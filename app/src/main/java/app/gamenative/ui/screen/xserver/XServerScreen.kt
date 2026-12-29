@@ -83,6 +83,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.gamenative.R
+import app.gamenative.ui.oezi.OeziKeyboard
+import app.gamenative.ui.oezi.OeziPrefs
 import app.gamenative.runtime.requireWineRuntime
 import app.gamenative.optimize.OptimizeCards
 import app.gamenative.optimize.OptimizeController
@@ -1354,7 +1356,8 @@ fun XServerScreen(
 
     // Shows the soft keyboard, anchored to [anchor]. Handles the Android 12+
     // post-delay quirk and routes input to the external display IME when needed.
-    val showSoftKeyboard: (View, String) -> Unit = { anchor, analyticsEvent ->
+    // The small keyboard comes first; it leads on to Android's own.
+    val showSoftKeyboard: (View, String) -> Unit = { anchor, analyticsEvent -> OeziKeyboard.toggle {
         anchor.post {
             if (anchor.windowToken != null) {
                 val show = {
@@ -1370,7 +1373,7 @@ fun XServerScreen(
                 }
             }
         }
-    }
+    } }
 
     val onQuickMenuItemSelected: (Int) -> Boolean = { itemId ->
         when (itemId) {
@@ -1671,6 +1674,7 @@ fun XServerScreen(
             dismissOverlayMenu()
             return@gameBack
         }
+        if (OeziKeyboard.close()) return@gameBack
 
         Timber.i("BackHandler")
 
@@ -2311,10 +2315,12 @@ fun XServerScreen(
                 // a direct touch interaction and should respond immediately.
                 PluviaApp.touchpadView?.setShowKeyboardCallback {
                     val anchor = PluviaApp.touchpadView ?: return@setShowKeyboardCallback
-                    anchor.post {
-                        if (anchor.windowToken == null) return@post
-                        ui.imeInputReceiver?.showKeyboard()
-                            ?: imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+                    OeziKeyboard.toggle {
+                        anchor.post {
+                            if (anchor.windowToken == null) return@post
+                            ui.imeInputReceiver?.showKeyboard()
+                                ?: imm.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+                        }
                     }
                 }
 
@@ -2755,7 +2761,7 @@ fun XServerScreen(
                             // Pin Background processes for better performance
                             PowerManager.pinBackgroundProcesses()
 
-                            if (!PluviaApp.isActivityInForeground && !neverSuspend) {
+                            if (!PluviaApp.isActivityInForeground && !neverSuspend && !OeziPrefs.keepRunning) {
                                 PluviaApp.xEnvironment?.onPause()
                                 if (manualResumeMode) {
                                     view.post {

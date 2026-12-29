@@ -11,7 +11,6 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
-import androidx.core.net.toUri
 import app.gamenative.MainActivity
 import app.gamenative.data.DownloadInfo
 import app.gamenative.PrefManager
@@ -208,14 +207,9 @@ class NotificationHelper @Inject constructor(@ApplicationContext appContext: Con
     )
 
     private fun buildNotification(title: String, content: String, isSummary: Boolean, progress: Int = NO_PROGRESS): Notification {
-        val intent = Intent(
-            Intent.ACTION_VIEW,
-            "pluvia://home".toUri(),
-            context,
-            MainActivity::class.java,
-        ).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+        // Brings the app back as it is, also with a game running in it
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(context, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_SINGLE_TOP }
 
         val pendingIntent = PendingIntent.getActivity(
             context,

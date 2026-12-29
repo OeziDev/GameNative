@@ -1,5 +1,7 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.ui.model
 
+import app.gamenative.ui.oezi.OeziPrefs
 import app.gamenative.service.store.StoreGames
 import android.content.Context
 import android.os.Process
@@ -623,6 +625,7 @@ class MainViewModel @Inject constructor(
     fun setLaunchedAppId(value: String) {
         // A dismissed card stays gone for the rest of that boot only.
         bootAdDismissedAtMs = 0L
+        app.gamenative.ui.oezi.OeziGameService.appId = value
         _state.update { it.copy(launchedAppId = value) }
     }
 
@@ -1069,7 +1072,8 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             announceWindowlessGameToSteam { pid -> listOf(AppProcessInfo(pid, pid, true)) }
             // A pause before the first paint found no active game, so its countdown never started
-            if (!PluviaApp.isNeverSuspendMode() && (PluviaApp.isOverlayPaused || !PluviaApp.isActivityInForeground)) {
+            val stoppedBehind = !PluviaApp.isActivityInForeground && !OeziPrefs.keepRunning
+            if (!PluviaApp.isNeverSuspendMode() && (PluviaApp.isOverlayPaused || stoppedBehind)) {
                 SteamService.onGameProcessesSuspended()
             }
         }

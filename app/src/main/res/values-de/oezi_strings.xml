@@ -111,7 +111,7 @@
     <string name="oezi_settings_speed">Leistung</string>
     <string name="oezi_settings_speed_about">Leistung, Wärme und Bildrate</string>
     <string name="oezi_settings_look">Aussehen und Sprache</string>
-    <string name="oezi_settings_look_about">Design, Sprache, App-Symbol und Downloads</string>
+    <string name="oezi_settings_look_about">Sprache, App-Symbol, Benachrichtigungen und Downloads</string>
     <string name="oezi_settings_accounts">Konten</string>
     <string name="oezi_settings_accounts_about">Steam und die anderen Shops</string>
     <string name="oezi_settings_help">Fehlersuche</string>
@@ -127,4 +127,14 @@
         <item quantity="other">%1$d Spiele</item>
     </plurals>
     <string name="oezi_released">Erschienen</string>
+    <string name="oezi_key_console">Konsole</string>
+    <string name="oezi_key_size">Tastaturgröße</string>
+    <string name="oezi_key_glass">Durchsichtigkeit</string>
+    <string name="oezi_key_android">Android-Tastatur</string>
+    <string name="oezi_key_close">Tastatur schließen</string>
+    <string name="oezi_key_move">Tastatur verschieben</string>
+    <string name="oezi_tile_background">Im Hintergrund</string>
+    <string name="oezi_game_channel">Laufendes Spiel</string>
+    <string name="oezi_game_running">Das Spiel läuft. Tippen, um zurückzukehren.</string>
+    <string name="oezi_game_close">Spiel beenden</string>
 </resources>

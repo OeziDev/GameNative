@@ -68,7 +68,7 @@
             android:launchMode="singleTop"
             android:screenOrientation="${screenOrientation}"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|colorMode|touchscreen|mcc|mnc|keyboard|keyboardHidden|navigation"
             android:theme="@style/Theme.Pluvia">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -216,6 +216,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <service
+            android:name=".ui.oezi.OeziGameService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <service
             android:name=".service.SteamService"
             android:enabled="true"

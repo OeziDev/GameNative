@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
+import app.gamenative.ui.oezi.OeziPrefs
 import app.gamenative.ui.component.LastInput
 import app.gamenative.html5.host.PAUSE_MEDIA_JS
 import app.gamenative.html5.host.RESUME_MEDIA_JS
@@ -609,6 +610,7 @@ class MainActivity : ComponentActivity() {
                         Timber.d("Game remains suspended until user presses Resume")
                     }
                 }
+                OeziPrefs.keepRunning -> Timber.d("Game was never stopped")
                 else -> {
                     PluviaApp.xEnvironment?.onResume()
                     // RESUME_MEDIA_JS needs live JS, so it MUST follow webView.onResume().
@@ -650,8 +652,8 @@ class MainActivity : ComponentActivity() {
         PluviaApp.isActivityInForeground = false
         if (hasReadyGameLifecycleState("pause")) {
             when {
-                PluviaApp.isNeverSuspendMode() -> {
-                    Timber.d("Game pause skipped due to suspend policy=never")
+                PluviaApp.isNeverSuspendMode() || OeziPrefs.keepRunning -> {
+                    Timber.d("Game goes on behind other apps")
                 }
                 else -> {
                     PluviaApp.xEnvironment?.onPause()

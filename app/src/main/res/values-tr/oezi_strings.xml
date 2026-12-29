@@ -111,7 +111,7 @@
     <string name="oezi_settings_speed">Performans</string>
     <string name="oezi_settings_speed_about">Güç, ısınma ve kare hızı</string>
     <string name="oezi_settings_look">Görünüm ve dil</string>
-    <string name="oezi_settings_look_about">Tema, dil, uygulama simgesi ve indirmeler</string>
+    <string name="oezi_settings_look_about">Dil, uygulama simgesi, bildirimler ve indirmeler</string>
     <string name="oezi_settings_accounts">Hesaplar</string>
     <string name="oezi_settings_accounts_about">Steam ve diğer mağazalar</string>
     <string name="oezi_settings_help">Sorun giderme</string>
@@ -127,4 +127,14 @@
         <item quantity="other">%1$d oyun</item>
     </plurals>
     <string name="oezi_released">Çıkış</string>
+    <string name="oezi_key_console">Konsol</string>
+    <string name="oezi_key_size">Klavye boyutu</string>
+    <string name="oezi_key_glass">Saydamlık</string>
+    <string name="oezi_key_android">Android klavyesi</string>
+    <string name="oezi_key_close">Klavyeyi kapat</string>
+    <string name="oezi_key_move">Klavyeyi taşı</string>
+    <string name="oezi_tile_background">Arka planda</string>
+    <string name="oezi_game_channel">Çalışan oyun</string>
+    <string name="oezi_game_running">Oyun çalışıyor. Dönmek için dokun.</string>
+    <string name="oezi_game_close">Oyunu kapat</string>
 </resources>
