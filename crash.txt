@@ -1,0 +1,10 @@
+--------- beginning of crash
+12-29 16:58:05.768  6985  6985 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/bin/wineserver" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:05.777  6989  6989 F linker  : error: "/data/app/~~67ZnsXZrN2jGZm0tfv03Gg==/app.gamenative-Kyj-Gqq0rauKWEPmxZmqoA==/lib/arm64/libpulseaudio.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:06.171  6992  6992 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/lib/wine/aarch64-unix/wine" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:06.177  6995  6995 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/bin/wineserver" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:06.415  6998  6998 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/lib/wine/aarch64-unix/wine" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:06.429  7002  7002 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/bin/wineserver" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:06.548  7006  7006 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/lib/wine/aarch64-unix/wine" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:06.750  7010  7010 F linker  : error: "/data/data/app.gamenative/files/gamescope/bin/gamescope" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+12-29 16:58:07.734  7017  7017 F linker  : error: "/data/data/app.gamenative/files/imagefs_shared/proton/proton-11.0-3-arm64ec-11/bin/wineserver" is for EM_AARCH64 (183) instead of EM_X86_64 (62)

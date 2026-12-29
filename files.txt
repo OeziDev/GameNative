@@ -1,0 +1,44 @@
+/data/data/app.gamenative/files:
+total 194544
+drwxrwxrwx 18 u0_a192 u0_a192      4096 2026-12-29 16:58 .
+drwx------ 11 u0_a192 u0_a192      4096 2026-12-29 16:57 ..
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:52 amazon
+drwx------  6 u0_a192 u0_a192      4096 2026-12-29 16:57 assets
+drwx------  6 u0_a192 u0_a192      4096 2026-12-29 16:53 contents
+drwxrwxrwx  2 u0_a192 u0_a192      4096 2026-12-29 16:58 datastore
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:52 epic
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:58 exit_info
+-rw-------  1 u0_a192 u0_a192  15527222 2026-12-29 16:55 experimental-drm-20261029.tzst
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:58 filedetect
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:56 gamepad_shm
+drwx------  6 u0_a192 u0_a192      4096 2026-12-29 16:57 gamescope
+drwxrwx--x  7 u0_a192 u0_a192      4096 2026-12-29 16:56 imagefs
+-rw-------  1 u0_a192 u0_a192 183506500 2026-12-29 16:55 imagefs_bionic.txz
+drwx------  5 u0_a192 u0_a192      4096 2026-12-29 16:56 imagefs_shared
+-rw-------  1 u0_a192 u0_a192        24 2026-12-29 16:52 profileInstalled
+-rw-------  1 u0_a192 u0_a192         8 2026-12-29 16:52 profileinstaller_profileWrittenFor_lastUpdateTime.dat
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:56 profiles
+drwxrwx--x  3 u0_a192 u0_a192      4096 2026-12-29 16:58 pulseaudio
+drwx------  3 u0_a192 u0_a192      4096 2026-12-29 16:58 reshade
+drwx------  3 u0_a192 u0_a192      4096 2026-12-29 16:52 splitcompat
+drwx------  2 u0_a192 u0_a192      4096 2026-12-29 16:54 tmp
+
+/data/data/app.gamenative/files/imagefs:
+total 352
+drwxrwx--x  7 u0_a192 u0_a192   4096 2026-12-29 16:56 .
+drwxrwxrwx 18 u0_a192 u0_a192   4096 2026-12-29 16:58 ..
+-rwxrwx--x  1 u0_a192 u0_a192  10244 2026-12-29 16:55 .DS_Store
+drwx------  2 u0_a192 u0_a192   4096 2026-12-29 16:57 .winlator
+-rw-------  1 u0_a192 u0_a192      1 2026-12-29 16:55 .wx_shim_restored
+drwxrwx--x  3 u0_a192 u0_a192   4096 2026-12-29 16:55 Steamless
+lrwxrwxrwx  1 u0_a192 u0_a192      7 2026-12-29 16:55 bin -> usr/bin
+lrwxrwxrwx  1 u0_a192 u0_a192      7 2026-12-29 16:55 etc -> usr/etc
+-rwxr-xr-x  1 u0_a192 u0_a192 241152 2026-12-29 16:55 generate_interfaces_file.exe
+lrwxrwxrwx  1 u0_a192 u0_a192     53 2026-12-29 16:53 home -> /data/user/0/app.gamenative/files/imagefs_shared/home
+lrwxrwxrwx  1 u0_a192 u0_a192      7 2026-12-29 16:55 lib -> usr/lib
+drwxrwx--x  6 u0_a192 u0_a192   4096 2026-12-29 16:55 opt
+lrwxrwxrwx  1 u0_a192 u0_a192      9 2026-12-29 16:55 share -> usr/share
+drwxrwx--x  2 u0_a192 u0_a192   4096 2026-12-29 16:55 storage
+lrwxrwxrwx  1 u0_a192 u0_a192      7 2026-12-29 16:55 tmp -> usr/tmp
+drwxrwx--x 10 u0_a192 u0_a192   4096 2026-12-29 16:55 usr
+lrwxrwxrwx  1 u0_a192 u0_a192      7 2026-12-29 16:55 var -> usr/var
