@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.utils
 
 import android.content.Context
@@ -157,6 +158,7 @@ object ComponentUpdates {
     }
 
     private suspend fun fetchJson(context: Context): String? = withContext(Dispatchers.IO) {
+        if (!BuildConfig.OFFICIAL_BUILD) return@withContext null
         try {
             val url = URL.toHttpUrl().newBuilder()
                 .addQueryParameter("versionCode", BuildConfig.VERSION_CODE.toString())

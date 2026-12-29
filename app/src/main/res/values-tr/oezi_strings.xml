@@ -61,4 +61,8 @@
     <string name="oezi_crash_memory">Telefonun belleği yetmedi, Android uygulamayı kapattı. Arka plandaki uygulamaları kapatıp tekrar dene.</string>
     <string name="oezi_crash_frozen">OeziPlay dondu ve kapatıldı.</string>
     <string name="oezi_crash_share">Kaydı paylaş</string>
+    <string name="oezi_repair_title">Oyun dosyaları onarılıyor</string>
+    <string name="oezi_repair_text">Bu oyunun dosya listesi yarım kaydedilmiş. OeziPlay listeyi yeniden alıp dosyaları kontrol ediyor. İlerleme bitince tekrar Oyna\'ya bas.</string>
+    <string name="oezi_launch_failed_title">Oyun başlatılamadı</string>
+    <string name="oezi_launch_failed_text">OeziPlay açık kaldı. Hata:\n%1$s</string>
 </resources>

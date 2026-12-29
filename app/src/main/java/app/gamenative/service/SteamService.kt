@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.service
 
 import android.app.Service
@@ -2090,6 +2091,7 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
 
             val installedBranch = getInstalledApp(appId)?.branch ?: "public"
+            var unreadable = false
             for (depot in depots) {
                 val mi = depot.manifests[installedBranch]
                     ?: depot.encryptedManifests[installedBranch]
@@ -2098,9 +2100,12 @@ class SteamService : Service(), IChallengeUrlChanged {
                 if (mi.size > largestDepotSize) largestDepotSize = mi.size
 
                 // Check cache first
-                val man = DepotManifest.loadFromFile(
-                    DepotManifestFiles.manifestFile(getAppDirPath(appId), depot.depotId, mi.gid).absolutePath,
-                )
+                val manifestFile = DepotManifestFiles.manifestFile(getAppDirPath(appId), depot.depotId, mi.gid)
+                val man = DepotManifestFiles.load(manifestFile)?.takeUnless { it.filenamesEncrypted }
+                // A depot that was never installed has no manifest either, and is nothing to worry about.
+                if (man == null && (manifestFile.isFile || DepotManifestFiles.hasSetAside(getAppDirPath(appId), depot.depotId))) {
+                    unreadable = true
+                }
 
                 Timber.d("Using manifest for depot ${depot.depotId}  size=${mi.size}")
 
@@ -2118,6 +2123,14 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
 
             Timber.i("Flagged executable candidates: ${flagged.map { it.first.fileName }}")
+
+            // A depot without a usable manifest may hold the game's exe, so look at the files themselves.
+            if (unreadable) {
+                exeOnDisk(File(getAppDirPath(appId)), launchTargets, installDir.lowercase())?.let {
+                    Timber.i("Picked from the files on disk: $it")
+                    return it
+                }
+            }
 
             /* 2️⃣ scorer (unchanged) */
             choosePrimaryExe(
@@ -2149,6 +2162,30 @@ class SteamService : Service(), IChallengeUrlChanged {
                     getWindowsLaunchInfos(appId).firstOrNull()
                 }
                 )?.executable ?: ""
+        }
+
+        /** The game's exe by the rules of [getInstalledExe], found in [root] instead of in a manifest. */
+        internal fun exeOnDisk(root: File, launchTargets: Set<String>, gameName: String): String? {
+            if (!root.isDirectory) return null
+            val targets = launchTargets.map { it.replace('\\', '/') }.toSet()
+            val exes = root.walkTopDown()
+                .onEnter { !it.name.startsWith(".") }
+                .maxDepth(6)
+                .filter { it.isFile && it.name.endsWith(".exe", ignoreCase = true) }
+                .map { file ->
+                    FileData(
+                        file.relativeTo(root).path.replace(File.separatorChar, '/'),
+                        ByteArray(0),
+                        mutableListOf(),
+                        EDepotFileFlag.from(0),
+                        file.length(),
+                        ByteArray(0),
+                        "",
+                    )
+                }
+                .toList()
+            exes.firstOrNull { it.fileName.lowercase() in targets && !it.isStub() }?.let { return it.fileName }
+            return choosePrimaryExe(exes.filterNot { it.isStub() }.ifEmpty { exes }, gameName)?.fileName
         }
 
         /**
@@ -2378,6 +2415,10 @@ class SteamService : Service(), IChallengeUrlChanged {
                 // the record for gids) still needs it — its delta and pruned-content sweep diff
                 // against it.
                 DepotManifestFiles.migrateLegacyLayout(getAppDirPath(appId))
+                // A damaged manifest must not count as installed: the engine would trust it and skip the
+                // depot. A VERIFY still needs to know which build it was, so that is read before.
+                val recordedGids = if (mode == SteamDownloadMode.VERIFY) installedManifestIds(appId) else null
+                DepotManifestFiles.discardDamaged(getAppDirPath(appId))
                 downloadApp(
                     appId = appId,
                     downloadableDepots = depots,
@@ -2390,7 +2431,7 @@ class SteamService : Service(), IChallengeUrlChanged {
                     installedGids = if (mode == SteamDownloadMode.INSTALL) {
                         emptyMap()
                     } else {
-                        installedManifestIds(appId)
+                        recordedGids ?: installedManifestIds(appId)
                     })
             }
         }

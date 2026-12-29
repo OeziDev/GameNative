@@ -61,4 +61,8 @@
     <string name="oezi_crash_memory">The phone ran out of memory and Android closed the app. Close other apps and try again.</string>
     <string name="oezi_crash_frozen">OeziPlay stopped responding and was closed.</string>
     <string name="oezi_crash_share">Share the log</string>
+    <string name="oezi_repair_title">Repairing the game files</string>
+    <string name="oezi_repair_text">This game\'s file list was saved incompletely. OeziPlay is fetching it again and checking the files. When the progress bar is done, press Play again.</string>
+    <string name="oezi_launch_failed_title">The game could not be started</string>
+    <string name="oezi_launch_failed_text">OeziPlay stayed open. What went wrong:\n%1$s</string>
 </resources>

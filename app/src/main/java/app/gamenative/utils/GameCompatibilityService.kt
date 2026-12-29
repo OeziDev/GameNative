@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.utils
 
 import android.os.Build
@@ -72,6 +73,7 @@ object GameCompatibilityService {
         gpuName: String,
     ): Map<String, GameCompatibilityResponse>? = withContext(Dispatchers.IO) {
         if (gameNames.isEmpty()) return@withContext emptyMap()
+        if (!BuildConfig.OFFICIAL_BUILD) return@withContext null
 
         try {
             val requestBody = JSONObject().apply {

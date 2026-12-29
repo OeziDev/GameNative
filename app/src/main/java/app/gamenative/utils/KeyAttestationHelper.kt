@@ -93,6 +93,7 @@ object KeyAttestationHelper {
      * for any reason, allowing the app to continue without attestation.
      */
     suspend fun getAttestationFields(baseUrl: String): Pair<String, List<String>>? {
+        if (!app.gamenative.BuildConfig.OFFICIAL_BUILD) return null
         return try {
             val nonce = fetchNonce(baseUrl)
             val chain = generateAttestedKey(nonce)

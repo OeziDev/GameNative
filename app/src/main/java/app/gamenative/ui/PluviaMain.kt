@@ -2819,7 +2819,9 @@ fun preLaunchApp(
 
     val gameId = ContainerUtils.extractGameIdFromContainerId(appId)
 
-    CoroutineScope(Dispatchers.IO).launch {
+    CoroutineScope(
+        Dispatchers.IO + app.gamenative.ui.oezi.OeziRepair.launchGuard(context, setLoadingDialogVisible, setMessageDialogState),
+    ).launch {
         // Open Container forces wine prep so the user can browse the wine save dirs.
         if (!bootToContainer && app.gamenative.html5.host.Html5Routing.isHtml5App(context, appId)) {
             preLaunchHtml5()
@@ -2932,6 +2934,11 @@ fun preLaunchApp(
 
         // When "Open container" is used we boot to desktop/file manager only — skip executable check
         if (!bootToContainer) {
+            if (gameSource == GameSource.STEAM && !isLaunchOffline(isOffline) && app.gamenative.ui.oezi.OeziRepair.start(gameId)) {
+                setLoadingDialogVisible(false)
+                setMessageDialogState(app.gamenative.ui.oezi.OeziRepair.repairDialog(context))
+                return@launch
+            }
             // Verify we have a launch executable for all platforms before proceeding (fail fast, avoid black screen)
             val effectiveExe = when (gameSource) {
                 GameSource.STEAM -> SteamService.getLaunchExecutable(appId, container)
