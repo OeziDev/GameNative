@@ -16,21 +16,31 @@ jobs:
       matrix:
         api: [34]
         gpu: [swiftshader_indirect]
-        lib: [asis, official]
+        lib: [v9, v2, official]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Prepare app and test program
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y gcc-mingw-w64-x86-64 libvulkan1 mesa-vulkan-drivers vulkan-tools >/dev/null
+          sudo apt-get -qq update && sudo apt-get -qq install -y gcc-mingw-w64-x86-64 libvulkan1 mesa-vulkan-drivers >/dev/null
+          pip install -q pyelftools
           x86_64-w64-mingw32-gcc -mwindows -O2 -o game.exe game.c
-          curl -sSfL -o OeziPlay.aab "https://github.com/$GITHUB_REPOSITORY/releases/download/$(cat version.txt)/OeziPlay.aab"
-          if [ ${{ matrix.lib }} = patched ]; then pip install -q pyelftools; python3 patch.py OeziPlay.aab p.aab; mv p.aab OeziPlay.aab; fi
           curl -sSfL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass android -alias t -keyalg RSA -validity 999 -dname CN=test
-          java -Xmx6g -jar bt.jar build-apks --bundle=OeziPlay.aab --output=a.apks --mode=universal --ks=t.p12 --ks-key-alias=t --ks-pass=pass:android --key-pass=pass:android
-          unzip -p a.apks universal.apk > app.apk; if [ ${{ matrix.lib }} = official ]; then curl -sSfL -o app.apk https://github.com/utkarshdalal/GameNative/releases/download/v1.4.2/gamenative-v1.4.2.apk; fi; ls -la app.apk game.exe
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
+          make() {
+            if [ $1 = official ]; then curl -sSfL -o raw.apk https://github.com/utkarshdalal/GameNative/releases/download/v1.4.2/gamenative-v1.4.2.apk
+            else
+              curl -sSfL -o x.aab "https://github.com/$GITHUB_REPOSITORY/releases/download/oezi-${1#v}/OeziPlay.aab"; rm -f a.apks
+              java -Xmx6g -jar bt.jar build-apks --bundle=x.aab --output=a.apks --mode=universal --ks=t.p12 --ks-key-alias=t --ks-pass=pass:android --key-pass=pass:android
+              unzip -p a.apks universal.apk > raw.apk
+            fi
+            python3 patch.py raw.apk p.apk; $BT/zipalign -p -f 4 p.apk $2; $BT/apksigner sign --ks t.p12 --ks-pass pass:android $2; rm -f raw.apk p.apk
+          }
+          make ${{ matrix.lib }} app.apk
+          if [ ${{ matrix.lib }} = v9 ]; then make v2 before.apk; fi
+          ls -la *.apk game.exe
       - name: Allow KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
