@@ -1,0 +1,52 @@
+name: OeziPlay emulator
+on:
+  push:
+    branches: [oeziplay-emu]
+permissions:
+  contents: write
+concurrency:
+  group: oeziplay-emu
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Prepare app and test program
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y gcc-mingw-w64-x86-64 >/dev/null
+          x86_64-w64-mingw32-gcc -mwindows -O2 -o game.exe game.c
+          curl -sSfL -o OeziPlay.aab "https://github.com/$GITHUB_REPOSITORY/releases/download/$(cat version.txt)/OeziPlay.aab"
+          curl -sSfL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass android -alias t -keyalg RSA -validity 999 -dname CN=test
+          java -Xmx6g -jar bt.jar build-apks --bundle=OeziPlay.aab --output=a.apks --mode=universal --ks=t.p12 --ks-key-alias=t --ks-pass=pass:android --key-pass=pass:android
+          unzip -p a.apks universal.apk > app.apk; ls -la app.apk game.exe
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start the game on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          ram-size: 6144M
+          heap-size: 1024M
+          disk-size: 14G
+          cores: 4
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: bash run.sh
+      - name: Publish what happened
+        if: success() || failure()
+        run: |
+          cp version.txt out/ 2>/dev/null || mkdir -p out
+          cd out && git init -q && git checkout -q -b oeziplay-emu-out && git add -A
+          git -c user.name=OeziDev -c user.email=oezidev@users.noreply.github.com commit -qm "Emulator run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" oeziplay-emu-out
