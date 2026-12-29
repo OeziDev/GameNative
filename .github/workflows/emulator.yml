@@ -11,13 +11,17 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: [swiftshader, swiftshader_indirect, lavapipe, host]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Prepare app and test program
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y gcc-mingw-w64-x86-64 >/dev/null
+          sudo apt-get -qq update && sudo apt-get -qq install -y gcc-mingw-w64-x86-64 libvulkan1 mesa-vulkan-drivers vulkan-tools >/dev/null
           x86_64-w64-mingw32-gcc -mwindows -O2 -o game.exe game.c
           curl -sSfL -o OeziPlay.aab "https://github.com/$GITHUB_REPOSITORY/releases/download/$(cat version.txt)/OeziPlay.aab"
           curl -sSfL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
@@ -30,6 +34,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Start the game on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_EMU_VK_ICD: ${{ matrix.gpu == 'lavapipe' && 'lavapipe' || (matrix.gpu == 'host' && '' || 'swiftshader') }}
         with:
           api-level: 35
           target: google_apis
@@ -40,13 +46,13 @@ jobs:
           disk-size: 14G
           cores: 4
           force-avd-creation: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -feature Vulkan -no-snapshot -noaudio -no-boot-anim
           disable-animations: false
           script: bash run.sh
       - name: Publish what happened
         if: success() || failure()
         run: |
           cp version.txt out/ 2>/dev/null || mkdir -p out
-          cd out && git init -q && git checkout -q -b oeziplay-emu-out && git add -A
+          cd out && git init -q && git checkout -q -b oeziplay-emu-out-${{ matrix.gpu }} && git add -A
           git -c user.name=OeziDev -c user.email=oezidev@users.noreply.github.com commit -qm "Emulator run $GITHUB_RUN_NUMBER"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" oeziplay-emu-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" oeziplay-emu-out-${{ matrix.gpu }}

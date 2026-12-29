@@ -4,9 +4,15 @@ set -x
 O=$PWD/out; mkdir -p $O; P=app.gamenative
 adb wait-for-device; adb root; sleep 4; adb wait-for-device
 adb shell getprop ro.product.cpu.abilist | tee $O/abi.txt
+adb shell cmd gpu vkjson > $O/vulkan.json 2>&1
+adb shell getprop | grep -iE "vulkan|hwui|egl|gltransport" > $O/gpuprops.txt
+grep -m3 -E "deviceName|apiVersion" $O/vulkan.json || { echo "NO VULKAN DEVICE" > $O/launch.txt; adb logcat -d | grep -iE "vulkan|gfxstream|ranchu" | tail -60 > $O/vk.log; exit 0; }
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put global window_animation_scale 0
 adb shell settings put global hidden_api_policy 1
 adb install -r -g app.apk 2>&1 | tee $O/install.txt
+adb shell svc power stayon true; adb shell wm size 1080x2340; adb shell wm density 420
 adb logcat -G 16M
 adb shell am start -W -n $P/.MainActivity
 sleep 25; adb exec-out screencap -p > $O/00-start.png
