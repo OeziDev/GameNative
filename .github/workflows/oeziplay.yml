@@ -50,7 +50,7 @@ jobs:
           printf 'POSTHOG_API_KEY=%s\nPOSTHOG_HOST=%s\n' "$POSTHOG_API_KEY" "$POSTHOG_HOST" > local.properties
 
       - name: Build
-        run: ./gradlew --stacktrace -POEZI_BUILD=${{ github.run_number }} :app:bundleLegacyRelease
+        run: ./gradlew --stacktrace -POEZI_BUILD=${{ github.run_number }} :app:bundleModernRelease
 
       - name: Stop Gradle
         run: ./gradlew --stop
@@ -62,7 +62,7 @@ jobs:
           OEZI_SIGNING: ${{ secrets.OEZI_SIGNING }}
         run: |
           mkdir -p out
-          mv app/build/outputs/bundle/legacyRelease/app-legacy-release.aab out/OeziPlay.aab
+          mv app/build/outputs/bundle/modernRelease/app-modern-release.aab out/OeziPlay.aab
           if [ -z "$OEZI_SIGNING" ]; then
             echo "No signing key set, publishing the bundle only"
             exit 0
