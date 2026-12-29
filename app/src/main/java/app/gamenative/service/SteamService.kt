@@ -1977,8 +1977,14 @@ class SteamService : Service(), IChallengeUrlChanged {
         // Tools / crash-dumpers to push down
         private val NEGATIVE_KEYWORDS = listOf(
             "crash", "handler", "viewer", "compiler", "tool",
-            "setup", "unins", "eac", "launcher", "steam",
+            "setup", "unins", "eac", "launcher", "steam", "dowser", "launchpad", "bootstrapper",
         )
+
+        /** "steam" counts in the file's own name only: some games keep their exe in a folder like Win64Steam. */
+        private fun mentions(path: String, words: List<String>): Boolean {
+            val name = path.substringAfterLast('/').substringAfterLast('\\')
+            return words.any { if (it == "steam") it in name else it in path }
+        }
 
         /* add near-name helper */
         private fun fuzzyMatch(a: String, b: String): Boolean {
@@ -2014,7 +2020,7 @@ class SteamService : Service(), IChallengeUrlChanged {
             if (path.contains(gameName) || fuzzyMatch(path, gameName)) s += 100
 
             // 4️⃣ obvious tool / crash-dumper penalty
-            if (NEGATIVE_KEYWORDS.any { it in path }) s -= 150
+            if (mentions(path, NEGATIVE_KEYWORDS)) s -= 150
             if (GENERIC_NAME.matches(file.fileName)) s -= 200   // ← new
 
             // 5️⃣ Executable | CustomExecutable flag
@@ -2028,9 +2034,9 @@ class SteamService : Service(), IChallengeUrlChanged {
         fun FileData.isStub(): Boolean {
             /* stub detector (same short rules) */
             val generic = Regex("^[a-z]\\d{1,3}\\.exe$", RegexOption.IGNORE_CASE)
-            val bad = listOf("launcher", "steam", "crash", "handler", "setup", "unins", "eac")
+            val bad = listOf("launcher", "steam", "crash", "handler", "setup", "unins", "eac", "dowser", "launchpad", "bootstrapper")
             val n = fileName.lowercase()
-            val stub = generic.matches(n) || bad.any { it in n } || totalSize < 1_000_000
+            val stub = generic.matches(n) || mentions(n, bad) || totalSize < 1_000_000
             if (stub) Timber.d("Stub filtered: $fileName  size=$totalSize")
             return stub
         }

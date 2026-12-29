@@ -65,4 +65,5 @@
     <string name="oezi_repair_text">Die Dateiliste dieses Spiels wurde unvollständig gespeichert. OeziPlay lädt sie neu und prüft die Dateien. Wenn der Fortschritt fertig ist, drücke noch einmal auf Spielen.</string>
     <string name="oezi_launch_failed_title">Das Spiel konnte nicht gestartet werden</string>
     <string name="oezi_launch_failed_text">OeziPlay blieb geöffnet. Fehler:\n%1$s</string>
+    <string name="oezi_direct_start">Launcher übersprungen, startet direkt: %1$s</string>
 </resources>

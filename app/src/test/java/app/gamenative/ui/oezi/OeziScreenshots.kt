@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.test.core.app.ApplicationProvider
+import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.powercontrol.PowerManager
 import app.gamenative.ui.component.PerformanceQuickMenuState
@@ -155,6 +156,28 @@ class OeziScreenshots {
     fun menuPortrait() = shot("6-menu-dik") { Game(profile = null) { Menu(visible = true) } }
 
     @Test fun splash() = shot("7-acilis") { BootingSplash(visible = true, text = "Oyun hazırlanıyor", progress = 0.42f) }
+
+    /** The longest German tip on a phone screen, while the length of the step is not known. */
+    @Test
+    @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
+    fun splashLongTip() = shot("10-acilis-uzun-ipucu") {
+        BootingSplash(visible = true, text = "Spiel wird gestartet", progress = -1f, onAbort = {}, firstTip = 14)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
+    fun mouseSwitch() {
+        try {
+            shot("11-fare-dugmesi", millis = 4_000) {
+                Game(tune = {
+                    it.setContainerShooterMode(true)
+                    PluviaApp.inputControlsView = it
+                }) { Menu(visible = false) }
+            }
+        } finally {
+            PluviaApp.inputControlsView = null
+        }
+    }
 
     @Test fun strategy() = shot("8-strateji-tuslari") { Game(profile = 1) }
 

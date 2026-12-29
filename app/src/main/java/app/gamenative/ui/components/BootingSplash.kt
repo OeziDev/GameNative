@@ -122,6 +122,8 @@ fun BootingSplash(
     bootAd: BootAdItem? = null,
     onAbort: (() -> Unit)? = null,
     onDismissAd: ((optOut: Boolean) -> Unit)? = null,
+    // One of the six in-game control tips comes first.
+    firstTip: Int = remember { Random.nextInt(6) },
 ) {
     val skipAction = LaunchSkip.action.collectAsStateWithLifecycle().value
 
@@ -162,8 +164,7 @@ fun BootingSplash(
         )
     }
 
-    // Start with one of the six in-game control tips.
-    var tipIndex by remember { mutableStateOf(Random.nextInt(6)) }
+    var tipIndex by remember { mutableStateOf(firstTip) }
 
     LaunchedEffect(visible, tips) {
         while (visible && tips.isNotEmpty()) {
@@ -391,12 +392,12 @@ fun BootingSplash(
                 // Logo with glow effect
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.scale(logoScale),
+                    modifier = Modifier.scale(logoScale).height(168.dp),
                 ) {
-                    // Glow layer (blurred behind)
+                    // Glow layer (blurred behind). It may reach past the logo, but takes no room from the tips.
                     Box(
                         modifier = Modifier
-                            .size(260.dp)
+                            .requiredSize(260.dp)
                             .background(
                                 Brush.radialGradient(
                                     listOf(PluviaTheme.colors.accentPurple.copy(alpha = glowAlpha * 0.24f), Color.Transparent),
@@ -458,7 +459,7 @@ fun BootingSplash(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 48.dp),
+                            .padding(bottom = 28.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Crossfade(

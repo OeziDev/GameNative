@@ -2939,6 +2939,9 @@ fun preLaunchApp(
                 setMessageDialogState(app.gamenative.ui.oezi.OeziRepair.repairDialog(context))
                 return@launch
             }
+            if (gameSource == GameSource.STEAM) {
+                app.gamenative.ui.oezi.OeziDirectStart.prepare(context, gameId, container, save = !useTemporaryOverride)
+            }
             // Verify we have a launch executable for all platforms before proceeding (fail fast, avoid black screen)
             val effectiveExe = when (gameSource) {
                 GameSource.STEAM -> SteamService.getLaunchExecutable(appId, container)

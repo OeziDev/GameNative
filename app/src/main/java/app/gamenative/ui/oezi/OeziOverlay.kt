@@ -7,6 +7,7 @@
  */
 package app.gamenative.ui.oezi
 
+import android.graphics.RectF
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -77,7 +78,15 @@ internal fun OeziFloatingButton(
     var touches by remember { mutableIntStateOf(0) }
     var awake by remember { mutableStateOf(true) }
     var hint by remember { mutableStateOf(false) }
+    var mouseSwitch by remember { mutableStateOf<RectF?>(null) }
 
+    // The controls draw a mouse switch of their own at the top while shooter mode is on.
+    LaunchedEffect(visible) {
+        while (visible) {
+            mouseSwitch = PluviaApp.inputControlsView?.shooterToggleBounds
+            delay(500)
+        }
+    }
     LaunchedEffect(touches, visible) {
         awake = true
         delay(3_000)
@@ -104,6 +113,9 @@ internal fun OeziFloatingButton(
         val buttonPx = with(density) { 44.dp.toPx() }
         val freeX = (constraints.maxWidth - buttonPx).coerceAtLeast(1f)
         val freeY = (constraints.maxHeight - buttonPx).coerceAtLeast(1f)
+        val gap = with(density) { 10.dp.toPx() }
+        val shownX = clearOf(mouseSwitch, x * freeX, y * freeY, buttonPx, gap)
+        val currentShownX by rememberUpdatedState(shownX)
 
         AnimatedVisibility(
             visible = hint,
@@ -112,7 +124,7 @@ internal fun OeziFloatingButton(
             modifier = Modifier.offset {
                 val width = 250.dp.toPx()
                 val edge = 8.dp.toPx()
-                val left = (x * freeX + buttonPx / 2 - width / 2)
+                val left = (shownX + buttonPx / 2 - width / 2)
                     .coerceIn(edge, (constraints.maxWidth - width - edge).coerceAtLeast(edge))
                 val top = if (y < 0.5f) y * freeY + buttonPx + edge else y * freeY - 76.dp.toPx()
                 IntOffset(left.roundToInt(), top.roundToInt())
@@ -133,7 +145,7 @@ internal fun OeziFloatingButton(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .offset { IntOffset((x * freeX).roundToInt(), (y * freeY).roundToInt()) }
+                .offset { IntOffset(shownX.roundToInt(), (y * freeY).roundToInt()) }
                 .size(44.dp)
                 .alpha(alpha)
                 .semantics {
@@ -159,7 +171,10 @@ internal fun OeziFloatingButton(
                 }
                 .pointerInput(freeX, freeY) {
                     detectDragGestures(
-                        onDragStart = { touches++ },
+                        onDragStart = {
+                            touches++
+                            x = currentShownX / freeX
+                        },
                         onDragEnd = {
                             touches++
                             OeziPrefs.menuButtonX = x
@@ -179,6 +194,14 @@ internal fun OeziFloatingButton(
             OeziMark(size = 24.dp)
         }
     }
+}
+
+/** [left], moved beside [blocked] when the button would cover it. All in pixels of the full screen. */
+internal fun clearOf(blocked: RectF?, left: Float, top: Float, size: Float, gap: Float): Float {
+    if (blocked == null || top >= blocked.bottom + gap / 2 || top + size <= blocked.top - gap / 2) return left
+    if (left >= blocked.right + gap || left + size <= blocked.left - gap) return left
+    val before = blocked.left - gap - size
+    return if (before >= 0f) before else blocked.right + gap
 }
 
 /** Puts a question between the exit button and the game's end: a slip must not cost a save. */

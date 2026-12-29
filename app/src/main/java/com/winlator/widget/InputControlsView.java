@@ -1204,8 +1204,18 @@ public class InputControlsView extends View {
         return new android.graphics.RectF(cx - btnW / 2, snappingSize * 0.5f, cx + btnW / 2, snappingSize * 0.5f + btnH);
     }
 
+    /** Where the switch between mouse and sticks is drawn, or null while it is hidden. */
+    public android.graphics.RectF getShooterToggleBounds() {
+        return containerShooterMode && isRuntimeToggleVisible() && !editMode && getWidth() > 0 && isShown()
+                ? getToggleButtonRect() : null;
+    }
+
     private void drawContainerShooterToggle(Canvas canvas) {
         android.graphics.RectF rect = getToggleButtonRect();
+        if (oeziStyle) {
+            drawOeziShooterToggle(canvas, rect);
+            return;
+        }
         float radius = snappingSize * 0.5f;
         int primaryColor = getPrimaryColor();
 
@@ -1231,6 +1241,34 @@ public class InputControlsView extends View {
                 ? app.gamenative.R.string.shooter_mode_on
                 : app.gamenative.R.string.shooter_mode_off);
         canvas.drawText(label, rect.centerX(), textY, paint);
+    }
+
+    private void drawOeziShooterToggle(Canvas canvas, android.graphics.RectF rect) {
+        float line = Math.max(2.0f, snappingSize * 0.13f);
+        float inset = line * 0.5f;
+        float corner = rect.height() * 0.5f;
+        int accent = containerShooterModeRuntime ? 0x2DD4BF : 0xEAFFFB;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(oeziColor(0x0B1B22, overlayOpacity * 1.15f));
+        canvas.drawRoundRect(rect, corner, corner, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(line);
+        paint.setColor(oeziColor(accent, overlayOpacity * 1.2f));
+        canvas.drawRoundRect(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset, corner, corner, paint);
+
+        String label = getContext().getString(containerShooterModeRuntime
+                ? app.gamenative.R.string.shooter_mode_on
+                : app.gamenative.R.string.shooter_mode_off);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setFakeBoldText(true);
+        paint.setTextSize(snappingSize * 1.7f);
+        float room = rect.width() - snappingSize * 2.4f;
+        float width = paint.measureText(label);
+        if (width > room) paint.setTextSize(paint.getTextSize() * room / width);
+        paint.setColor(oeziColor(accent, overlayOpacity * 2.2f));
+        canvas.drawText(label, rect.centerX(), rect.centerY() - (paint.descent() + paint.ascent()) * 0.5f, paint);
+        paint.setFakeBoldText(false);
     }
 
     private void handleShooterJoystickMove(float x, float y) {

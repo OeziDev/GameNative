@@ -153,7 +153,7 @@ class OeziRepairTest {
         exe(".DepotDownloader/old.exe", 90_000_000)
         assertEquals("hoi4.exe", SteamService.exeOnDisk(game, setOf("dowser.exe", "dowser"), "hearts of iron iv"))
         exe("dowser.exe", 2_000_000)
-        assertEquals("dowser.exe", SteamService.exeOnDisk(game, setOf("dowser.exe", "dowser"), "hearts of iron iv"))
+        assertEquals("hoi4.exe", SteamService.exeOnDisk(game, setOf("dowser.exe", "dowser"), "hearts of iron iv"))
         exe("bin/Game.exe", 5_000_000)
         assertEquals("bin/Game.exe", SteamService.exeOnDisk(game, setOf("bin\\game.exe"), "game"))
     }

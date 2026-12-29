@@ -65,4 +65,5 @@
     <string name="oezi_repair_text">This game\'s file list was saved incompletely. OeziPlay is fetching it again and checking the files. When the progress bar is done, press Play again.</string>
     <string name="oezi_launch_failed_title">The game could not be started</string>
     <string name="oezi_launch_failed_text">OeziPlay stayed open. What went wrong:\n%1$s</string>
+    <string name="oezi_direct_start">Started without a launcher: %1$s</string>
 </resources>
