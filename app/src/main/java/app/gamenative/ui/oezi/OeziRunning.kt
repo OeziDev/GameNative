@@ -95,6 +95,8 @@ internal object OeziRunning {
         OeziKeyboard.close()
         OeziTrainer.close()
         PluviaApp.touchpadView?.releasePointerCapture()
+        // The in-game menu stops the game while it is open; behind the home page it goes on, as behind other apps
+        if (OeziPrefs.keepRunning) resume()
         away = true
     }
 
@@ -102,6 +104,10 @@ internal object OeziRunning {
     fun back() {
         away = false
         asked = false
+        resume()
+    }
+
+    private fun resume() {
         if (!PluviaApp.isOverlayPaused) return
         PluviaApp.xEnvironment?.onResume()
         PluviaApp.isOverlayPaused = false
