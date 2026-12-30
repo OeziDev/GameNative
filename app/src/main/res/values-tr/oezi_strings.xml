@@ -189,4 +189,13 @@
     <string name="oezi_running_paused">Oyun duraklatıldı. Dönmek için dokun.</string>
     <string name="oezi_running_other">Başka oyun açmadan önce onu kapat. Kaydetmediğin ilerleme kaybolur.</string>
     <string name="oezi_running_close_first">Önce oyunu kapat</string>
+    <string name="oezi_crash_background">Başka uygulama öndeyken Android oyunu kapattı.</string>
+    <string name="oezi_crash_game">Başka uygulama öndeyken oyun kendi kapandı.</string>
+    <string name="oezi_crash_row">Çökme kaydını paylaş</string>
+    <string name="oezi_battery_row">Arka planda açık kal</string>
+    <string name="oezi_battery_on">İzin verildi</string>
+    <string name="oezi_battery_allow">İzin ver</string>
+    <string name="oezi_battery_later">Şimdi değil</string>
+    <string name="oezi_battery_title">Oyunlar arka planda açık kalsın mı?</string>
+    <string name="oezi_battery_text">Telefonun pil tasarrufu, başka uygulamadayken oyunu kapatabilir. OeziPlay\'e bunun dışında çalışma izni ver. Açık oyun o zaman daha çok pil harcar.</string>
 </resources>

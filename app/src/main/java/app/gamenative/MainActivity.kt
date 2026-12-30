@@ -356,6 +356,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 PluviaMain()
                 app.gamenative.ui.oezi.OeziCrashDialog()
+                app.gamenative.ui.oezi.OeziBatteryDialog()
             }
         }
     }

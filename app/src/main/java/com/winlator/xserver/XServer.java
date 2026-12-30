@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.xserver;
 
 import android.graphics.Rect;
@@ -446,6 +447,14 @@ public class XServer {
     static boolean shouldAdvertiseGenericEvents(boolean useGlibcContainer, boolean mouseDragCompatibilityEnabled) {
         return supportsXInput2(useGlibcContainer) && mouseDragCompatibilityEnabled;
     }
+
+    /** Whether the game's picture is out of sight: another app or the home page is in front. */
+    public void setHidden(boolean hidden) {
+        PresentExtension present = getExtension(PresentExtension.MAJOR_OPCODE);
+        if (present != null) present.setHiddenFrameRate(hidden ? HIDDEN_FRAME_RATE : 0);
+    }
+
+    private static final int HIDDEN_FRAME_RATE = 30;
 
     public <T extends Extension> T getExtension(int opcode) {
         return (T)extensions.get(opcode);

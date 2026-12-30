@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.renderer;
 
 import android.content.Context;
@@ -242,6 +243,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
                         enableXrTargetLocked();
                         applyFrameGenerationSettingsLocked();
                         initComplete = true;
+                        resendCursor();
                         xServerView.queueEvent(this::updateScene);
                         return;
                     }
@@ -303,6 +305,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
                 }
             }
             initComplete = true;
+            resendCursor();
             xServerView.queueEvent(this::updateScene);
         });
     }
@@ -515,8 +518,19 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
         nativeSetRenderList(nativeHandle, ids, xs, ys, n);
     }
 
+    /** What happened to the cursor while there was no surface. */
+    private void resendCursor() {
+        synchronized (lock) {
+            if (nativeHandle == 0) return;
+            sendCursorToNative(lastCursor);
+            nativeSetPointerPos(nativeHandle, (short) xServer.pointer.getX(), (short) xServer.pointer.getY());
+        }
+    }
+
     private void sendCursorToNative(Cursor cursor) {
-        if (nativeHandle == 0) return;
+        // Without a surface the native loop cannot draw the change, and it would ask for it again and again,
+        // which keeps a processor core busy for as long as the game is behind another app
+        if (nativeHandle == 0 || !initComplete) return;
         Drawable cd; short hotX = 0, hotY = 0;
         boolean effVis = cursorVisible;
         if (cursor != null) {
@@ -634,7 +648,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
     public void onPointerMove(short x, short y) {
         if (!flatPresentationEnabled) return;
         synchronized (lock) {
-            if (nativeHandle == 0) return;
+            if (nativeHandle == 0 || !initComplete) return;
             nativeSetPointerPos(nativeHandle, x, y);
             Window pw = xServer.inputDeviceManager.getPointWindow();
             Cursor cursor = pw != null ? pw.attributes.getCursor() : null;
@@ -698,7 +712,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
     public void setCursorVisible(boolean visible) {
         cursorVisible = visible;
         synchronized (lock) {
-            if (nativeHandle != 0) { nativeSetCursorVisible(nativeHandle, visible); if (visible) sendCursorToNative(lastCursor); }
+            if (nativeHandle != 0 && initComplete) { nativeSetCursorVisible(nativeHandle, visible); if (visible) sendCursorToNative(lastCursor); }
         }
     }
 
@@ -711,7 +725,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
      */
     public void updateVisualCursorPosition(int x, int y) {
         synchronized (lock) {
-            if (nativeHandle == 0) return;
+            if (nativeHandle == 0 || !initComplete) return;
             nativeSetPointerPos(nativeHandle, (short) x, (short) y);
         }
     }

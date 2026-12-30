@@ -23,13 +23,20 @@ import androidx.core.app.NotificationCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.service.NotificationActionReceiver
 import app.gamenative.service.NotificationHelper
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.LocaleHelper
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -38,12 +45,40 @@ import timber.log.Timber
  * another app is in front. The notification leads back to the game or ends it.
  */
 class OeziGameService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var watch: Job? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION, notification(intent?.getStringExtra(GAME)))
+        if (watch == null) watch = scope.launch { watchMemory() }
         // A game does not survive the end of the app, so neither does this
         return START_NOT_STICKY
+    }
+
+    /** Notes the memory now and then, more often behind other apps, where Android takes it away. */
+    private suspend fun watchMemory() {
+        while (true) {
+            OeziSessionLog.noteUsage(this)
+            // Short steps, so that leaving the app is noted soon
+            val front = PluviaApp.isActivityInForeground
+            var left = if (front) 120 else 20
+            while (left > 0 && PluviaApp.isActivityInForeground == front) {
+                delay(2_000)
+                left -= 2
+            }
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        OeziSessionLog.note(this, "Android wants memory back, level $level")
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -121,8 +156,10 @@ internal fun OeziGameSession() {
     }
     DisposableEffect(Unit) {
         OeziRunning.opened(OeziGameService.appId)
+        OeziSessionLog.begin(context, OeziGameService.appId)
         onDispose {
             OeziRunning.ended()
+            OeziSessionLog.end(context)
             OeziGameService.stop(context)
         }
     }

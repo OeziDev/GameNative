@@ -235,6 +235,7 @@ internal fun OeziYouPage(
                 highlight = autoRotate,
                 onClick = onRotate,
             )
+            OeziBackgroundRows()
             if (online) {
                 YouRow(stringResource(R.string.oezi_go_offline), Icons.Rounded.CloudOff, onClick = onGoOffline)
             } else if (profile.signedIn) {

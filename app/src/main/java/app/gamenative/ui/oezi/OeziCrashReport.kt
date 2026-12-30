@@ -7,6 +7,7 @@
  */
 package app.gamenative.ui.oezi
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.ClipData
@@ -19,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,10 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
+import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.theme.PluviaTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
@@ -48,6 +52,34 @@ internal object OeziCrashReport {
 
     class Report(val messageRes: Int, val file: File)
 
+    /** A game that ended by itself behind another app while the app lived on. Shown on the way back. */
+    val gameEnd = MutableStateFlow<Report?>(null)
+
+    /** The game's program is gone and the player did not close it. [status] is what it left with. */
+    fun gameEnded(context: Context, status: Int) {
+        val behind = !PluviaApp.isActivityInForeground
+        OeziSessionLog.note(context, "the game's program ended with $status, ${if (behind) "behind another app" else "in front"}")
+        if (!behind) return
+        Thread({
+            // 137: ended from outside, which on a phone is Android
+            val message = if (status == 137) R.string.oezi_crash_background else R.string.oezi_crash_game
+            history(context)?.let { gameEnd.value = Report(message, it) }
+        }, "game-end-record").start()
+    }
+
+    /** Everything known about past ends, for the player to share at any time. Blocking. */
+    fun history(context: Context): File? = try {
+        val exits = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.getSystemService(ActivityManager::class.java)?.getHistoricalProcessExitReasons(context.packageName, 0, 16).orEmpty()
+        } else {
+            emptyList()
+        }
+        write(context, exits.firstOrNull(), exits)
+    } catch (e: Exception) {
+        Timber.tag("OeziPlay").w(e, "Could not write the record")
+        null
+    }
+
     /** The newest unseen crash, written to a file. Blocking. */
     fun takePending(context: Context): Report? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
@@ -55,17 +87,22 @@ internal object OeziCrashReport {
             val manager = context.getSystemService(ActivityManager::class.java) ?: return null
             val exits = manager.getHistoricalProcessExitReasons(context.packageName, 0, 10)
             val seen = PrefManager.getString(LAST_SEEN, "0").toLongOrNull() ?: 0L
-            val crash = exits.firstOrNull { it.timestamp > seen && messageFor(it) != null } ?: return null
+            val open = OeziSessionLog.unfinished(context)
+            // Only the newest end can be the one that took the open game along
+            val crash = exits.firstOrNull { it.timestamp > seen && messageFor(it, open && it === exits.first()) != null } ?: return null
             PrefManager.setString(LAST_SEEN, crash.timestamp.toString())
-            Report(messageFor(crash) ?: return null, write(context, crash, exits))
+            Report(messageFor(crash, open && crash === exits.first()) ?: return null, write(context, crash, exits))
         } catch (e: Exception) {
             Timber.tag("OeziPlay").w(e, "Could not read the last exit reason")
             null
+        } finally {
+            // Told once: the next end of the app has nothing to do with this game any more
+            if (OeziRunning.game.isEmpty() && OeziSessionLog.unfinished(context)) OeziSessionLog.end(context)
         }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun messageFor(info: ApplicationExitInfo): Int? = when (info.reason) {
+    private fun messageFor(info: ApplicationExitInfo, gameOpen: Boolean): Int? = when (info.reason) {
         ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> R.string.oezi_crash_java
         ApplicationExitInfo.REASON_CRASH_NATIVE -> R.string.oezi_crash_native
         ApplicationExitInfo.REASON_LOW_MEMORY, ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> R.string.oezi_crash_memory
@@ -73,11 +110,14 @@ internal object OeziCrashReport {
         // A plain kill counts only if the player was looking at the app
         ApplicationExitInfo.REASON_SIGNALED ->
             R.string.oezi_crash_native.takeIf { info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE }
-        else -> null
+                ?: R.string.oezi_crash_background.takeIf { gameOpen }
+        // The player closed it, or it closed itself
+        ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED, ApplicationExitInfo.REASON_EXIT_SELF -> null
+        else -> R.string.oezi_crash_background.takeIf { gameOpen }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun write(context: Context, crash: ApplicationExitInfo, all: List<ApplicationExitInfo>): File {
+    @SuppressLint("NewApi") // The list is empty below Android 11
+    private fun write(context: Context, crash: ApplicationExitInfo?, all: List<ApplicationExitInfo>): File {
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         val dir = File(context.getExternalFilesDir(null), "debug_reports").apply { mkdirs() }
         val file = File(dir, "OeziPlay-crash.txt")
@@ -94,8 +134,13 @@ internal object OeziCrashReport {
                 )
             }
             out.appendLine()
+            out.appendLine("== The last game ==")
+            OeziSessionLog.flush()
+            out.appendLine(runCatching { OeziSessionLog.file(context).readText() }.getOrDefault("none"))
+            out.appendLine("battery saving: ${if (OeziBattery.isFree(context)) "off for OeziPlay" else "on"}")
+            out.appendLine()
             out.appendLine("== Trace ==")
-            val trace = runCatching { crash.traceInputStream?.use { it.readBytes() } }.getOrNull()
+            val trace = runCatching { crash?.traceInputStream?.use { it.readBytes() } }.getOrNull()
             if (trace == null) {
                 out.appendLine("none")
             } else {
@@ -104,12 +149,19 @@ internal object OeziCrashReport {
             // The app's own report has the Kotlin stack, when there is one from the same moment
             File(context.getExternalFilesDir(null), "crash_logs").listFiles()
                 ?.maxByOrNull { it.lastModified() }
-                ?.takeIf { kotlin.math.abs(it.lastModified() - crash.timestamp) < 120_000 }
+                ?.takeIf { crash != null && kotlin.math.abs(it.lastModified() - crash.timestamp) < 120_000 }
                 ?.let {
                     out.appendLine()
                     out.appendLine("== App log ==")
                     out.appendLine(it.readText())
                 }
+            // Android keeps the last warnings of the app and its Windows programs for a while
+            out.appendLine()
+            out.appendLine("== Warnings ==")
+            runCatching {
+                ProcessBuilder("logcat", "-d", "-v", "time", "-t", "700", "*:W").redirectErrorStream(true).start()
+                    .inputStream.bufferedReader().useLines { lines -> lines.forEach(out::appendLine) }
+            }
         }
         return file
     }
@@ -133,8 +185,8 @@ internal object OeziCrashReport {
         return lines
     }
 
-    fun share(context: Context, report: Report) {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", report.file)
+    fun share(context: Context, file: File) {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
             .putExtra(Intent.EXTRA_STREAM, uri)
@@ -151,22 +203,27 @@ internal fun OeziCrashDialog() {
     LaunchedEffect(Unit) {
         report = withContext(Dispatchers.IO) { OeziCrashReport.takePending(context.applicationContext) }
     }
-    val shown = report ?: return
+    val gameEnd by OeziCrashReport.gameEnd.collectAsState()
+    val shown = gameEnd ?: report ?: return
+    val done = {
+        report = null
+        OeziCrashReport.gameEnd.value = null
+    }
     PluviaTheme {
         AlertDialog(
-            onDismissRequest = { report = null },
+            onDismissRequest = done,
             title = { Text(stringResource(R.string.oezi_crash_title)) },
             text = { Text(stringResource(shown.messageRes)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        runCatching { OeziCrashReport.share(context, shown) }
+                        runCatching { OeziCrashReport.share(context, shown.file) }
                             .onFailure { Timber.tag("OeziPlay").w(it, "Could not share the crash log") }
-                        report = null
+                        done()
                     },
                 ) { Text(stringResource(R.string.oezi_crash_share)) }
             },
-            dismissButton = { TextButton(onClick = { report = null }) { Text(stringResource(R.string.close)) } },
+            dismissButton = { TextButton(onClick = done) { Text(stringResource(R.string.close)) } },
         )
     }
 }

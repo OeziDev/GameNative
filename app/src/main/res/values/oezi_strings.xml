@@ -189,4 +189,13 @@
     <string name="oezi_running_paused">The game is paused. Tap to go back.</string>
     <string name="oezi_running_other">Close it before you start another game. Progress you have not saved will be lost.</string>
     <string name="oezi_running_close_first">Close the game first</string>
+    <string name="oezi_crash_background">Android closed the game while another app was in front.</string>
+    <string name="oezi_crash_game">The game ended by itself while another app was in front.</string>
+    <string name="oezi_crash_row">Share the crash record</string>
+    <string name="oezi_battery_row">Stay open in the background</string>
+    <string name="oezi_battery_on">Allowed</string>
+    <string name="oezi_battery_allow">Allow</string>
+    <string name="oezi_battery_later">Not now</string>
+    <string name="oezi_battery_title">Keep games open in the background?</string>
+    <string name="oezi_battery_text">Your phone\'s battery saving can close games while you use another app. Allow OeziPlay to run without it. An open game then uses more battery.</string>
 </resources>

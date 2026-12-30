@@ -811,7 +811,9 @@ fun PluviaMain(
                     }
                 }
 
-                MainViewModel.MainUiEvent.OnLoggedOut -> {
+                // Steam can end the session at any time. The open game does not need it, and leaving its screen
+                // for the sign-in page would lose it.
+                MainViewModel.MainUiEvent.OnLoggedOut -> if (OeziRunning.game.isEmpty()) {
                     // Clear persisted route so next login starts fresh from Home
                     viewModel.clearPersistedRoute()
                     // Pop stack and go back to login

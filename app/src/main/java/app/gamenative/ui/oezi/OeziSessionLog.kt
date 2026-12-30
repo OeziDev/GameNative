@@ -1,0 +1,112 @@
+/*
+ * OeziPlay
+ * Copyright (C) 2026 OeziDev
+ *
+ * This file is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License as published by the Free Software Foundation, version 3 or later.
+ */
+package app.gamenative.ui.oezi
+
+import android.app.ActivityManager
+import android.content.Context
+import android.system.Os
+import android.system.OsConstants
+import app.gamenative.PluviaApp
+import app.gamenative.utils.ContainerUtils
+import timber.log.Timber
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
+
+/**
+ * Short notes about the open game: how it is set up, how much memory is left, which programs run. When Android
+ * ends the app or the game behind another app nobody sees why, and these notes are all that remains.
+ */
+internal object OeziSessionLog {
+    private const val NAME = "oezi_session.txt"
+    private const val CLOSED = "closed"
+    private const val MAX_LINES = 400
+
+    // One thread, so the lines stay in order and the game never waits for the storage
+    private val writer = Executors.newSingleThreadExecutor()
+
+    fun file(context: Context) = File(context.filesDir, NAME)
+
+    fun begin(context: Context, appId: String) = write {
+        file(context).writeText("== $appId, ${OeziPlay.NAME} ${OeziPlay.VERSION} ==\n")
+        append(context, setup(context, appId))
+        append(context, usage(context))
+    }
+
+    fun note(context: Context, text: String) = write { append(context, text) }
+
+    fun noteUsage(context: Context) = write {
+        append(context, (if (PluviaApp.isActivityInForeground) "in front: " else "behind: ") + usage(context))
+    }
+
+    fun end(context: Context) = write { append(context, CLOSED) }
+
+    /** Whether the app went away while a game was open. Read this before the next game begins. */
+    fun unfinished(context: Context): Boolean =
+        runCatching { file(context).takeIf { it.exists() }?.readLines()?.lastOrNull { it.isNotBlank() } }.getOrNull()
+            ?.let { !it.endsWith(CLOSED) } ?: false
+
+    /** Waits until everything noted so far is in the file. */
+    fun flush() {
+        runCatching { writer.submit {}.get() }
+    }
+
+    private fun write(block: () -> Unit) {
+        writer.execute { runCatching(block).onFailure { Timber.w(it, "Could not note the session") } }
+    }
+
+    private fun append(context: Context, text: String) {
+        val file = file(context)
+        val time = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(Date())
+        file.appendText("$time $text\n")
+        // A long evening must not fill the storage; the start says how the game is set up, so it stays
+        if (file.length() > 120_000) {
+            val lines = file.readLines()
+            if (lines.size > MAX_LINES) file.writeText((lines.take(3) + "..." + lines.takeLast(MAX_LINES / 2)).joinToString("\n", postfix = "\n"))
+        }
+    }
+
+    private fun setup(context: Context, appId: String): String {
+        val c = ContainerUtils.getContainer(context, appId)
+        return listOf(
+            "wine=${c.wineVersion}", "emulator=${c.emulator}", "wow64=${c.isWoW64Mode}",
+            "fex=${c.fexCoreVersion}/${c.fexCorePreset}", "box64=${c.box64Version}/${c.box64Preset}",
+            "driver=${c.graphicsDriver}(${c.graphicsDriverConfig})", "dx=${c.dxWrapper}(${c.dxWrapperConfig})",
+            "renderer=${c.displayRenderer}/${c.displayServer}", "present=${c.rendererPresentMode}", "screen=${c.screenSize}",
+            "audio=${c.audioDriver}", "cpu=${c.cpuList}", "startup=${c.startupSelection}", "suspend=${c.suspendPolicy}",
+            "keepRunning=${OeziPrefs.keepRunning}",
+        ).joinToString(" ")
+    }
+
+    private fun usage(context: Context): String {
+        val memory = ActivityManager.MemoryInfo()
+        context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
+        val programs = programs()
+        return "free ${memory.availMem / MB} of ${memory.totalMem / MB} MB" +
+            (if (memory.lowMemory) " LOW" else "") +
+            ", ${programs.size} programs: " + programs.take(8).joinToString { "${it.first} ${it.second}" }
+    }
+
+    /** The app and everything it started, the largest first, with the megabytes each one holds. */
+    private fun programs(): List<Pair<String, Long>> {
+        val page = Os.sysconf(OsConstants._SC_PAGESIZE)
+        val own = Os.getuid()
+        return File("/proc").listFiles { f -> f.name.first().isDigit() }.orEmpty().mapNotNull { dir ->
+            runCatching {
+                if (Os.stat(dir.path).st_uid != own) return@runCatching null
+                val name = File(dir, "cmdline").readText().substringBefore('\u0000')
+                    .substringAfterLast('/').substringAfterLast('\\').ifEmpty { File(dir, "comm").readText().trim() }
+                name.take(28) to File(dir, "statm").readText().split(' ')[1].toLong() * page / MB
+            }.getOrNull()
+        }.sortedByDescending { it.second }
+    }
+
+    private const val MB = 1024L * 1024
+}

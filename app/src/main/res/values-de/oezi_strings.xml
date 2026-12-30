@@ -189,4 +189,13 @@
     <string name="oezi_running_paused">Das Spiel ist pausiert. Tippen, um zurückzukehren.</string>
     <string name="oezi_running_other">Beende es, bevor du ein anderes Spiel startest. Nicht gespeicherter Fortschritt geht verloren.</string>
     <string name="oezi_running_close_first">Beende zuerst das Spiel</string>
+    <string name="oezi_crash_background">Android hat das Spiel beendet, während eine andere App vorne war.</string>
+    <string name="oezi_crash_game">Das Spiel hat sich beendet, während eine andere App vorne war.</string>
+    <string name="oezi_crash_row">Absturzprotokoll teilen</string>
+    <string name="oezi_battery_row">Im Hintergrund offen bleiben</string>
+    <string name="oezi_battery_on">Erlaubt</string>
+    <string name="oezi_battery_allow">Erlauben</string>
+    <string name="oezi_battery_later">Jetzt nicht</string>
+    <string name="oezi_battery_title">Spiele im Hintergrund offen halten?</string>
+    <string name="oezi_battery_text">Der Akkusparmodus kann Spiele beenden, während du eine andere App nutzt. Erlaube OeziPlay, ohne ihn zu laufen. Ein offenes Spiel braucht dann mehr Akku.</string>
 </resources>

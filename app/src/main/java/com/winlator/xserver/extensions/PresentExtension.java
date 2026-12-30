@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.xserver.extensions;
 
 import static com.winlator.xserver.XClientRequestHandler.RESPONSE_CODE_SUCCESS;
@@ -52,6 +53,19 @@ public class PresentExtension implements Extension {
     // frames starve the swapchain.
     private volatile boolean eagerIdleRelease = false;
     private int supersededDrops = 0;
+
+    // Frames per second for a game that nobody can see, 0 while it is on screen. Drawing at full speed behind
+    // another app only heats the phone and takes memory bandwidth from what is in front.
+    private volatile int hiddenFrameRate = 0;
+
+    public void setHiddenFrameRate(int limit) {
+        this.hiddenFrameRate = Math.max(0, limit);
+    }
+
+    private int effectiveFrameRate() {
+        final int limit = frameRateLimit, hidden = hiddenFrameRate;
+        return hidden > 0 && (limit <= 0 || hidden < limit) ? hidden : limit;
+    }
 
     public void setEagerIdleRelease(boolean eager) {
         this.eagerIdleRelease = eager;
@@ -116,7 +130,12 @@ public class PresentExtension implements Extension {
             while (!Thread.interrupted()) {
                 PendingIdle p = cpuQueue.peek();
                 if (p == null) {
-                    java.util.concurrent.locks.LockSupport.parkNanos(500_000L);
+                    // Sleeps until there is something to pace instead of looking 2000 times a second
+                    try {
+                        cpuQueue.offer(cpuQueue.take());
+                    } catch (InterruptedException e) {
+                        break;
+                    }
                     continue;
                 }
                 long now = System.nanoTime();
@@ -324,7 +343,7 @@ public class PresentExtension implements Extension {
         final XServerRenderer xr = client.xServer.getRenderer();
         final VulkanRenderer vr = (xr instanceof VulkanRenderer) ? (VulkanRenderer) xr : null;
         final ASurfaceRenderer asr = (xr instanceof ASurfaceRenderer) ? (ASurfaceRenderer) xr : null;
-        final int targetFps = this.frameRateLimit;
+        final int targetFps = effectiveFrameRate();
 
         long ust = System.nanoTime() / 1000;
         long msc = ust / (targetFps > 0 ? (1_000_000L / targetFps) : (1_000_000L / 60));

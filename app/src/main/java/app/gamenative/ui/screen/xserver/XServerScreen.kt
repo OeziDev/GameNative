@@ -5006,6 +5006,7 @@ private fun setupXEnvironment(
             Timber.w("Ignoring termination of a previous game session (status %d)", status)
             return@Callback
         }
+        if (!isExiting.get()) app.gamenative.ui.oezi.OeziCrashReport.gameEnded(context.applicationContext, status)
         if (status != 0) {
             Timber.e("Guest program terminated with status: $status")
             onGameLaunchError?.invoke("Game terminated with error status: $status")

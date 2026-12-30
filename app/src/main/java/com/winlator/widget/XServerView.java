@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.widget;
 
 import android.annotation.SuppressLint;
@@ -72,6 +73,7 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
 
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
+        xServer.setHidden(false);
         if (isGamescopeMode()) {
             // The window's size: the daemon's mode only when no scan-out geometry was named.
             int[] defaultSize = AppUtils.parseScreenSize(PluviaApp.getNativeDisplaySize());
@@ -125,6 +127,7 @@ public class XServerView extends SurfaceView implements SurfaceHolder.Callback, 
 
     @Override
     public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+        xServer.setHidden(true);
         if (isGamescopeMode()) {
             // A display power cycle destroys this Surface but must NOT end the session: the daemon, its
             // sockets and gamescope's connection stay alive, and the next surfaceCreated retargets the new

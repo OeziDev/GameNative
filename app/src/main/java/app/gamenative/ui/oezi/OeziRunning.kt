@@ -97,6 +97,7 @@ internal object OeziRunning {
         PluviaApp.touchpadView?.releasePointerCapture()
         // The in-game menu stops the game while it is open; behind the home page it goes on, as behind other apps
         if (OeziPrefs.keepRunning) resume()
+        PluviaApp.xServerView?.getxServer()?.setHidden(true)
         away = true
     }
 
@@ -104,6 +105,7 @@ internal object OeziRunning {
     fun back() {
         away = false
         asked = false
+        PluviaApp.xServerView?.getxServer()?.setHidden(false)
         resume()
     }
 
