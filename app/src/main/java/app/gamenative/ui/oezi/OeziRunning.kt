@@ -115,6 +115,7 @@ internal object OeziRunning {
         return true
     }
 
+    /** Ends the open game. Its screen goes with it, and the home page below that screen is what remains. */
     fun close() {
         asked = false
         // A stopped program cannot end itself
