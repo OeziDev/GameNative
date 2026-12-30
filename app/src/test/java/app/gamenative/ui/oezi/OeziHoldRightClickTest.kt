@@ -51,7 +51,7 @@ class OeziHoldRightClickTest {
         event.recycle()
     }
 
-    private fun wait(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(ms, TimeUnit.MILLISECONDS)
+    private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(ms, TimeUnit.MILLISECONDS)
 
     private fun rightClicks(times: Int) {
         verify(exactly = times) { xServer.injectPointerButtonPress(Pointer.Button.BUTTON_RIGHT) }
@@ -61,9 +61,9 @@ class OeziHoldRightClickTest {
     private fun holds(touchscreen: Boolean) {
         val pad = pad(touchscreen)
         pad.touch(MotionEvent.ACTION_DOWN, 200f)
-        wait(600)
+        pass(600)
         pad.touch(MotionEvent.ACTION_UP, 200f)
-        wait(600)
+        pass(600)
         rightClicks(1)
         verify(exactly = 0) { xServer.injectPointerButtonPress(Pointer.Button.BUTTON_LEFT) }
     }
@@ -76,19 +76,19 @@ class OeziHoldRightClickTest {
         for (touchscreen in listOf(false, true)) {
             val pad = pad(touchscreen)
             pad.touch(MotionEvent.ACTION_DOWN, 200f)
-            wait(80)
+            pass(80)
             pad.touch(MotionEvent.ACTION_UP, 200f)
-            wait(600)
+            pass(600)
             pad.touch(MotionEvent.ACTION_DOWN, 200f)
             pad.touch(MotionEvent.ACTION_MOVE, 400f)
-            wait(600)
+            pass(600)
             pad.touch(MotionEvent.ACTION_UP, 400f)
-            wait(600)
+            pass(600)
             TouchpadView.setHoldRightClick(false)
             pad.touch(MotionEvent.ACTION_DOWN, 200f)
-            wait(600)
+            pass(600)
             pad.touch(MotionEvent.ACTION_UP, 200f)
-            wait(600)
+            pass(600)
         }
         rightClicks(0)
     }
