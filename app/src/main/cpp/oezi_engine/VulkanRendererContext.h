@@ -224,6 +224,7 @@ private:
         bool                 isAHB          = false;
         bool                 needsTransition = false;
         AHardwareBuffer*     ahb            = nullptr;
+        uint64_t             lastUse        = 0;
     };
 
     struct RenderEntry { int64_t id; int x, y; };
