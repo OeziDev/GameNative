@@ -107,6 +107,7 @@ internal object OeziRunning {
         resume()
     }
 
+    /** Lets a stopped game go on. */
     private fun resume() {
         if (!PluviaApp.isOverlayPaused) return
         PluviaApp.xEnvironment?.onResume()
