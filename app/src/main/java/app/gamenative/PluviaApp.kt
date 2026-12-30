@@ -72,6 +72,7 @@ class PluviaApp : SplitCompatApplication() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        app.gamenative.ui.oezi.OeziEngine.prepare(this)
 
         preloadSystemLibraries()
 

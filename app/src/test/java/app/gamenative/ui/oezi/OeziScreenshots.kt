@@ -38,6 +38,10 @@ import org.json.JSONObject
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertEquals
@@ -276,6 +280,22 @@ class OeziScreenshots {
         compose.onNodeWithText("Oyun çalışıyor", substring = true, useUnmergedTree = true).performTouchInput { down(center); up() }
         assertEquals(1, backs)
         OeziRunning.ended()
+    }
+
+    /** The choice between the two engines, with what each of them measured last. */
+    @Test @Config(qualifiers = "tr-w384dp-h832dp-port-xhdpi")
+    fun engine() {
+        var own by mutableStateOf(false)
+        compose.setContent {
+            PluviaTheme {
+                OeziEngineDialog(own, needsRestart = own, measured = { if (it) null else "Son ölçüm: 41 fps, Hearts of Iron IV" }, { own = it }, {})
+            }
+        }
+        compose.onNodeWithText("Kapat").assertExists()
+        compose.onNodeWithText("Oezi Motor (deneme)").performClick()
+        compose.waitForIdle()
+        assertTrue(own)
+        compose.onNodeWithText("Yeniden başlat").assertExists()
     }
 
     /** A command that cannot be taken back asks once; the player's own ones are kept for the game. */

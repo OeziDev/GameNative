@@ -198,4 +198,13 @@
     <string name="oezi_battery_later">Şimdi değil</string>
     <string name="oezi_battery_title">Oyunlar arka planda açık kalsın mı?</string>
     <string name="oezi_battery_text">Telefonun pil tasarrufu, başka uygulamadayken oyunu kapatabilir. OeziPlay\'e bunun dışında çalışma izni ver. Açık oyun o zaman daha çok pil harcar.</string>
+    <string name="oezi_engine_row">Oyun motoru</string>
+    <string name="oezi_engine_classic">Klasik</string>
+    <string name="oezi_engine_own">Oezi Motor (deneme)</string>
+    <string name="oezi_engine_classic_text">Şimdiye kadar oynadığın motor.</string>
+    <string name="oezi_engine_own_text">Görüntüyü ekrana veren kısmın bizim derlediğimiz hali. Arka planda dinlenir, kullanmadığı belleği geri verir.</string>
+    <string name="oezi_engine_fps">Son ölçüm: %1$d fps, %2$s</string>
+    <string name="oezi_engine_restart_text">Değişiklik OeziPlay yeniden başlayınca geçerli olur.</string>
+    <string name="oezi_engine_restart">Yeniden başlat</string>
+    <string name="oezi_engine_back">Klasik motora dön</string>
 </resources>

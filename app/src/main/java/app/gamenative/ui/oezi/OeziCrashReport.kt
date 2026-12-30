@@ -223,7 +223,19 @@ internal fun OeziCrashDialog() {
                     },
                 ) { Text(stringResource(R.string.oezi_crash_share)) }
             },
-            dismissButton = { TextButton(onClick = done) { Text(stringResource(R.string.close)) } },
+            dismissButton = {
+                // Our own engine is on trial, so the way back is at hand
+                if (shown.messageRes == R.string.oezi_crash_native && OeziEngine.own) {
+                    TextButton(
+                        onClick = {
+                            OeziEngine.own = false
+                            done()
+                            if (OeziEngine.needsRestart && OeziRunning.game.isEmpty()) OeziEngine.restart(context)
+                        },
+                    ) { Text(stringResource(R.string.oezi_engine_back)) }
+                }
+                TextButton(onClick = done) { Text(stringResource(R.string.close)) }
+            },
         )
     }
 }

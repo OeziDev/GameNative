@@ -456,6 +456,12 @@ public class XServer {
 
     private static final int HIDDEN_FRAME_RATE = 30;
 
+    /** Frames the games have handed over so far. */
+    public long getPresentedFrames() {
+        PresentExtension present = getExtension(PresentExtension.MAJOR_OPCODE);
+        return present != null ? present.getPresented() : 0;
+    }
+
     public <T extends Extension> T getExtension(int opcode) {
         return (T)extensions.get(opcode);
     }

@@ -63,7 +63,7 @@ class OeziGameService : Service() {
             OeziSessionLog.noteUsage(this)
             // Short steps, so that leaving the app is noted soon
             val front = PluviaApp.isActivityInForeground
-            var left = if (front) 120 else 20
+            var left = if (front) 60 else 20
             while (left > 0 && PluviaApp.isActivityInForeground == front) {
                 delay(2_000)
                 left -= 2

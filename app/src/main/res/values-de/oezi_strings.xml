@@ -198,4 +198,13 @@
     <string name="oezi_battery_later">Jetzt nicht</string>
     <string name="oezi_battery_title">Spiele im Hintergrund offen halten?</string>
     <string name="oezi_battery_text">Der Akkusparmodus kann Spiele beenden, während du eine andere App nutzt. Erlaube OeziPlay, ohne ihn zu laufen. Ein offenes Spiel braucht dann mehr Akku.</string>
+    <string name="oezi_engine_row">Spiel-Engine</string>
+    <string name="oezi_engine_classic">Klassisch</string>
+    <string name="oezi_engine_own">Oezi-Engine (Test)</string>
+    <string name="oezi_engine_classic_text">Mit der du bisher gespielt hast.</string>
+    <string name="oezi_engine_own_text">Unser eigener Bau des Teils, der das Bild zeigt. Ruht im Hintergrund und gibt freien Speicher zurück.</string>
+    <string name="oezi_engine_fps">Zuletzt gemessen: %1$d fps, %2$s</string>
+    <string name="oezi_engine_restart_text">Die Änderung gilt nach einem Neustart von OeziPlay.</string>
+    <string name="oezi_engine_restart">Neu starten</string>
+    <string name="oezi_engine_back">Klassische Engine</string>
 </resources>

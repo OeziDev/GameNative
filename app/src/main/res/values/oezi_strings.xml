@@ -198,4 +198,13 @@
     <string name="oezi_battery_later">Not now</string>
     <string name="oezi_battery_title">Keep games open in the background?</string>
     <string name="oezi_battery_text">Your phone\'s battery saving can close games while you use another app. Allow OeziPlay to run without it. An open game then uses more battery.</string>
+    <string name="oezi_engine_row">Game engine</string>
+    <string name="oezi_engine_classic">Classic</string>
+    <string name="oezi_engine_own">Oezi engine (test)</string>
+    <string name="oezi_engine_classic_text">The one you have been playing with.</string>
+    <string name="oezi_engine_own_text">Our own build of the part that shows the picture. Rests in the background and gives unused memory back.</string>
+    <string name="oezi_engine_fps">Last measured: %1$d fps, %2$s</string>
+    <string name="oezi_engine_restart_text">The change counts after OeziPlay restarts.</string>
+    <string name="oezi_engine_restart">Restart</string>
+    <string name="oezi_engine_back">Classic engine</string>
 </resources>

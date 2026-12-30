@@ -9,6 +9,12 @@ package app.gamenative.ui.oezi
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
 import app.gamenative.PluviaApp
@@ -19,6 +25,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /**
  * Short notes about the open game: how it is set up, how much memory is left, which programs run. When Android
@@ -35,6 +42,9 @@ internal object OeziSessionLog {
     fun file(context: Context) = File(context.filesDir, NAME)
 
     fun begin(context: Context, appId: String) = write {
+        game = appId
+        samples.clear()
+        lastTime = 0L
         file(context).writeText("== $appId, ${OeziPlay.NAME} ${OeziPlay.VERSION} ==\n")
         append(context, setup(context, appId))
         append(context, usage(context))
@@ -43,10 +53,50 @@ internal object OeziSessionLog {
     fun note(context: Context, text: String) = write { append(context, text) }
 
     fun noteUsage(context: Context) = write {
-        append(context, (if (PluviaApp.isActivityInForeground) "in front: " else "behind: ") + usage(context))
+        val front = PluviaApp.isActivityInForeground && !OeziRunning.away
+        val fps = fps()
+        if (front && wasFront && fps != null) samples += fps
+        wasFront = front
+        append(context, "${if (front) "in front" else "behind"}: ${fps ?: "?"} fps, ${power(context)}, ${usage(context)}")
     }
 
-    fun end(context: Context) = write { append(context, CLOSED) }
+    fun end(context: Context) = write {
+        // The middle value: loading screens and pauses do not count, and three minutes are the least to say anything
+        if (samples.size >= 3) {
+            val fps = samples.sorted()[samples.size / 2]
+            OeziEngine.measured(game, fps)
+            append(context, "measured $fps fps with ${OeziEngine.name}")
+        }
+        samples.clear()
+        append(context, CLOSED)
+    }
+
+    private var game = ""
+    private val samples = ArrayList<Int>()
+    private var wasFront = false
+    private var lastTime = 0L
+    private var lastFrames = 0L
+
+    /** Frames per second since the last call. */
+    private fun fps(): Int? {
+        val frames = PluviaApp.xServerView?.getxServer()?.presentedFrames ?: return null
+        val now = SystemClock.elapsedRealtime()
+        val seconds = (now - lastTime) / 1000.0
+        val made = frames - lastFrames
+        val known = lastTime != 0L && seconds > 5 && made >= 0
+        lastTime = now
+        lastFrames = frames
+        return if (known) (made / seconds).roundToInt() else null
+    }
+
+    /** What the phone pays for it: battery current, warmth and how far Android already slows things down. */
+    private fun power(context: Context): String {
+        val current = context.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+        val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val warmth = (battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10
+        val throttled = if (Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
+        return "current $current, $warmth C, thermal $throttled"
+    }
 
     /** Whether the app went away while a game was open. Read this before the next game begins. */
     fun unfinished(context: Context): Boolean =
@@ -76,7 +126,7 @@ internal object OeziSessionLog {
     private fun setup(context: Context, appId: String): String {
         val c = ContainerUtils.getContainer(context, appId)
         return listOf(
-            "wine=${c.wineVersion}", "emulator=${c.emulator}", "wow64=${c.isWoW64Mode}",
+            "engine=${OeziEngine.name}", "wine=${c.wineVersion}", "emulator=${c.emulator}", "wow64=${c.isWoW64Mode}",
             "fex=${c.fexCoreVersion}/${c.fexCorePreset}", "box64=${c.box64Version}/${c.box64Preset}",
             "driver=${c.graphicsDriver}(${c.graphicsDriverConfig})", "dx=${c.dxWrapper}(${c.dxWrapperConfig})",
             "renderer=${c.displayRenderer}/${c.displayServer}", "present=${c.rendererPresentMode}", "screen=${c.screenSize}",

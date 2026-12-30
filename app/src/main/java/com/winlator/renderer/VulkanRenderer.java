@@ -29,7 +29,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
                                        Pointer.OnPointerMotionListener,
                                        XServerRenderer {
 
-    static { System.loadLibrary("vulkan_renderer"); }
+    static { app.gamenative.ui.oezi.OeziEngine.load(); }
     public static final int EFFECT_NONE = 0;
     public static final int EFFECT_FSR = 1;
     public static final int EFFECT_DLS = 2;

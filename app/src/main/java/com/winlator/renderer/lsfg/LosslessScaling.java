@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.renderer.lsfg;
 
 import android.content.Context;
@@ -17,7 +18,7 @@ public final class LosslessScaling {
 
     static {
         try {
-            System.loadLibrary("vulkan_renderer");
+            app.gamenative.ui.oezi.OeziEngine.load();
         } catch (Throwable t) {
             Log.w(TAG, "Failed to load libvulkan_renderer: " + t.getMessage());
         }

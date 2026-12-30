@@ -62,6 +62,13 @@ public class PresentExtension implements Extension {
         this.hiddenFrameRate = Math.max(0, limit);
     }
 
+    // Frames the games have handed over so far, for measuring
+    private volatile long presented = 0;
+
+    public long getPresented() {
+        return presented;
+    }
+
     private int effectiveFrameRate() {
         final int limit = frameRateLimit, hidden = hiddenFrameRate;
         return hidden > 0 && (limit <= 0 || hidden < limit) ? hidden : limit;
@@ -344,6 +351,7 @@ public class PresentExtension implements Extension {
         final VulkanRenderer vr = (xr instanceof VulkanRenderer) ? (VulkanRenderer) xr : null;
         final ASurfaceRenderer asr = (xr instanceof ASurfaceRenderer) ? (ASurfaceRenderer) xr : null;
         final int targetFps = effectiveFrameRate();
+        presented++;
 
         long ust = System.nanoTime() / 1000;
         long msc = ust / (targetFps > 0 ? (1_000_000L / targetFps) : (1_000_000L / 60));
