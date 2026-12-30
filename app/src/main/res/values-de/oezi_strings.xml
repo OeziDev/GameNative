@@ -133,6 +133,7 @@
     <string name="oezi_key_android">Android-Tastatur</string>
     <string name="oezi_key_close">Tastatur schließen</string>
     <string name="oezi_key_move">Tastatur verschieben</string>
+    <string name="oezi_tile_right_click">Halten = Rechtsklick</string>
     <string name="oezi_tile_background">Im Hintergrund</string>
     <string name="oezi_game_channel">Laufendes Spiel</string>
     <string name="oezi_game_running">Das Spiel läuft. Tippen, um zurückzukehren.</string>

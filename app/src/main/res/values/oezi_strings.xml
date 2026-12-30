@@ -133,6 +133,7 @@
     <string name="oezi_key_android">Android keyboard</string>
     <string name="oezi_key_close">Close keyboard</string>
     <string name="oezi_key_move">Move keyboard</string>
+    <string name="oezi_tile_right_click">Hold for right click</string>
     <string name="oezi_tile_background">Run in background</string>
     <string name="oezi_game_channel">Running game</string>
     <string name="oezi_game_running">The game is running. Tap to go back.</string>

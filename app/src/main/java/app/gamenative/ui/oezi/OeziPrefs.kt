@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import com.winlator.widget.InputControlsView
+import com.winlator.widget.TouchpadView
 import java.util.Locale
 
 /** OeziPlay's own in-game settings. Global, not per game. */
@@ -23,6 +24,7 @@ internal object OeziPrefs {
     private const val CONTROL_SCALE = "oezi_control_scale"
     private const val GLASS_CONTROLS = "oezi_glass_controls"
     private const val KEEP_RUNNING = "oezi_keep_running"
+    private const val HOLD_RIGHT_CLICK = "oezi_hold_right_click"
     private const val MAX_HINTS = 3f
 
     // Compose state, so the button over the game follows the switch in the menu at once.
@@ -113,6 +115,16 @@ internal object OeziPrefs {
             PrefManager.setBoolean(KEEP_RUNNING, value)
         }
 
+    /** Whether one finger held still on the game is a right click. */
+    private val holdRightClickState by lazy { mutableStateOf(PrefManager.getBoolean(HOLD_RIGHT_CLICK, true)) }
+    var holdRightClick: Boolean
+        get() = holdRightClickState.value
+        set(value) {
+            holdRightClickState.value = value
+            PrefManager.setBoolean(HOLD_RIGHT_CLICK, value)
+            TouchpadView.setHoldRightClick(value)
+        }
+
     var controlScale: Float
         get() = PrefManager.getFloat(CONTROL_SCALE, 1f)
         set(value) = PrefManager.setFloat(CONTROL_SCALE, value)
@@ -128,6 +140,7 @@ internal object OeziPrefs {
     /** Applies the saved look to a freshly created overlay. */
     @JvmStatic
     fun applyTo(view: InputControlsView) {
+        TouchpadView.setHoldRightClick(holdRightClick)
         InputControlsView.setOeziStyle(glassControls)
         view.setControlScale(controlScale)
     }

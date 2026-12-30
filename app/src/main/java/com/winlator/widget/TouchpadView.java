@@ -1,9 +1,11 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package com.winlator.widget;
 
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
@@ -94,6 +96,15 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
 
     // ── Gesture configuration ────────────────────────────────────────
     private TouchGestureConfig gestureConfig = new TouchGestureConfig();
+
+    // One finger held still is a right click, unless the game's own gestures give the long press another meaning
+    private static volatile boolean holdRightClick = true;
+    private static final int HOLD_RIGHT_CLICK_MS = 450;
+    private Runnable holdRightClickRunnable;
+
+    public static void setHoldRightClick(boolean enabled) {
+        holdRightClick = enabled;
+    }
 
     // Long-press detection
     private Runnable longPressRunnable;
@@ -496,6 +507,8 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
                 suppressNextLeftTap = false;
                 fingers[pointerId] = new Finger(event.getX(actionIndex), event.getY(actionIndex));
                 numFingers++;
+                cancelHoldRightClick();
+                if (numFingers == 1 && !simTouchScreen) scheduleHoldRightClick(fingers[pointerId]);
                 if (simTouchScreen) {
                     if (pointerId == 0) {
                         continueClick = true;
@@ -529,6 +542,8 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
                             int pointerIndex = event.findPointerIndex(i);
                             if (pointerIndex >= 0) {
                                 fingers[i].update(event.getX(pointerIndex), event.getY(pointerIndex));
+                                // Once it has moved it steers the cursor, also when it comes back to where it was
+                                if (fingers[i].travelDistance() >= MAX_TAP_TRAVEL_DISTANCE) cancelHoldRightClick();
                                 handleFingerMove(fingers[i]);
                             } else {
                                 handleFingerUp(fingers[i]);
@@ -542,6 +557,7 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_POINTER_UP:
+                cancelHoldRightClick();
                 if (fingers[pointerId] != null) {
                     fingers[pointerId].update(event.getX(actionIndex), event.getY(actionIndex));
                     handleFingerUp(fingers[pointerId]);
@@ -555,7 +571,31 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
         return true;
     }
 
+    private void scheduleHoldRightClick(Finger finger) {
+        if (!holdRightClick) return;
+        holdRightClickRunnable = () -> {
+            holdRightClickRunnable = null;
+            // While the mouse steers a camera, a finger that rests is only aiming
+            if (numFingers != 1 || scrolling || !isEnabled() || !pointerButtonRightEnabled || xServer.isRelativeMouseMovement()) return;
+            if (moveCursorToTouchpoint) moveAbsoluteMouse(finger.x, finger.y);
+            clickRightByHolding();
+        };
+        postDelayed(holdRightClickRunnable, HOLD_RIGHT_CLICK_MS);
+    }
+
+    private void cancelHoldRightClick() {
+        if (holdRightClickRunnable == null) return;
+        removeCallbacks(holdRightClickRunnable);
+        holdRightClickRunnable = null;
+    }
+
+    private void clickRightByHolding() {
+        injectHoldAction(TouchGestureConfig.ACTION_RIGHT_CLICK, TouchGestureConfig.MOUSE_BEHAVIOR_CLICK);
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+    }
+
     void cancelTouchInput() {
+        cancelHoldRightClick();
         hasAbsoluteMousePosition = false;
         cancelSimulatedTouchPress();
         cancelPointerButtonLeft(fingerPointerButtonLeft);
@@ -907,6 +947,14 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
                 notifyGesture("Long Press", true);
             };
             postDelayed(longPressRunnable, gestureConfig.getLongPressDelay());
+        } else if (holdRightClick && !xServer.isRelativeMouseMovement()) {
+            longPressRunnable = () -> {
+                longPressTriggered = true;
+                clickRightByHolding();
+                notifyHighlight(touchDownRawX, touchDownRawY);
+                notifyGesture("Long Press", true);
+            };
+            postDelayed(longPressRunnable, HOLD_RIGHT_CLICK_MS);
         }
 
         // Tap: immediate cursor move (press is deferred to UP for click, or MOVE for drag)
