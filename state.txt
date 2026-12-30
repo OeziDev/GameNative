@@ -1,0 +1,2 @@
+19:44:19 started on 2 cores, 7 GB, 48G free
+19:44:22 FAILED: the Android tools did not arrive
