@@ -12,6 +12,9 @@ What is different:
 - The drawing thread has a display priority and tells Android how much work a frame is (performance hints).
 - Built with -O3 and link-time optimisation for ARMv8.2.
 
+When it is chosen, every game is drawn by it, also those that are set to Gamescope (see `OeziEngine.draws`). HDR and
+Gamescope's filters are not available then.
+
 What it is not: Wine, FEX/Box64, DXVK and the graphics driver do most of the work of a game and are separate parts.
 
 Build: the workflow `oeziplay-engine.yml` builds `liboezi_engine.so` from this folder; the result is committed to
