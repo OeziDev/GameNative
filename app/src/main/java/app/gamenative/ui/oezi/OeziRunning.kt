@@ -77,7 +77,7 @@ internal object OeziRunning {
     var away by mutableStateOf(false)
         private set
 
-    /** Another game was asked for while this one is open. */
+    /** Another game was asked for while this one is open: shows the question whether to close it. */
     var asked by mutableStateOf(false)
 
     fun opened(appId: String) {
