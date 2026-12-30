@@ -1,0 +1,10 @@
+{
+  "name": "OeziPlay APK",
+  "image": "mcr.microsoft.com/devcontainers/java:17-bookworm",
+  "hostRequirements": { "cpus": 4 },
+  "containerEnv": {
+    "POSTHOG_API_KEY": "dummy",
+    "POSTHOG_HOST": "https://analytics.invalid"
+  },
+  "postCreateCommand": "bash .devcontainer/build.sh"
+}
