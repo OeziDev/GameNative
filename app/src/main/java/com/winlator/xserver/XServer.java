@@ -452,6 +452,8 @@ public class XServer {
     public void setHidden(boolean hidden) {
         PresentExtension present = getExtension(PresentExtension.MAJOR_OPCODE);
         if (present != null) present.setHiddenFrameRate(hidden ? HIDDEN_FRAME_RATE : 0);
+        // Gamescope has a limit of its own
+        app.gamenative.display.GamescopeCommandQueue.setHidden(hidden);
     }
 
     private static final int HIDDEN_FRAME_RATE = 30;

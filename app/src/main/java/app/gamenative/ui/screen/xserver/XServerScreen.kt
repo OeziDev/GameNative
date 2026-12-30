@@ -6536,7 +6536,8 @@ private fun hasContainerVariantChanged(container: Container, imageFs: ImageFs): 
 
 /** Launch-time check that the container selects X11; */
 internal fun resolveDisplayX11(container: Container?): Boolean {
-    return container == null || Container.isX11Display(container.containerVariant, container.displayServer)
+    return container == null || Container.isX11Display(container.containerVariant, container.displayServer) ||
+        app.gamenative.ui.oezi.OeziEngine.draws
 }
 
 /**

@@ -106,6 +106,7 @@ internal fun OeziBackgroundRows() {
         highlight = free,
         onClick = { if (!free) OeziBattery.request(context) },
     )
+    OeziHelperLimitRow()
     YouRow(
         text = stringResource(R.string.oezi_crash_row),
         icon = Icons.Rounded.BugReport,

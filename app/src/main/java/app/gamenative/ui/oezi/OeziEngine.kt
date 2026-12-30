@@ -95,6 +95,13 @@ object OeziEngine {
         loaded = CLASSIC
     }
 
+    /** Whether our engine draws the games in this run of the app. They then go through it instead of Gamescope. */
+    val draws: Boolean
+        get() {
+            if (own) load()
+            return loaded == OWN
+        }
+
     /** Remembers how fast the last game ran with the engine in use, to compare the two. */
     internal fun measured(appId: String, fps: Int) = PrefManager.setString("oezi_fps_$name", "$fps $appId")
 

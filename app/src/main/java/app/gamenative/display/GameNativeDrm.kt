@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.display
 
 import android.annotation.SuppressLint
@@ -7,6 +8,7 @@ import android.os.SystemClock
 import android.view.Surface
 import app.gamenative.PluviaApp
 import app.gamenative.events.AndroidEvent
+import app.gamenative.ui.oezi.OeziSessionLog
 import com.winlator.widget.FrameRating
 import timber.log.Timber
 
@@ -125,6 +127,7 @@ object GameNativeDrm {
     @JvmStatic
     @Synchronized
     fun onFramePublished() {
+        OeziSessionLog.gamescopeFrames++
         val rating = frameRating ?: return
         val now = SystemClock.elapsedRealtime()
         rating.countDisplayFrame()

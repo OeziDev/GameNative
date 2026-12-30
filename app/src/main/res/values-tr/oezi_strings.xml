@@ -202,9 +202,18 @@
     <string name="oezi_engine_classic">Klasik</string>
     <string name="oezi_engine_own">Oezi Motor (deneme)</string>
     <string name="oezi_engine_classic_text">Şimdiye kadar oynadığın motor.</string>
-    <string name="oezi_engine_own_text">Görüntüyü ekrana veren kısmın bizim derlediğimiz hali. Arka planda dinlenir, kullanmadığı belleği geri verir.</string>
+    <string name="oezi_engine_own_text">Görüntüyü ekrana veren kısmın bizim derlediğimiz hali. Her oyunu Gamescope yerine kendisi çizer, bu yüzden HDR ve Gamescope filtreleri bununla çalışmaz. Arka planda dinlenir, kullanmadığı belleği geri verir.</string>
     <string name="oezi_engine_fps">Son ölçüm: %1$d fps, %2$s</string>
     <string name="oezi_engine_restart_text">Değişiklik OeziPlay yeniden başlayınca geçerli olur.</string>
     <string name="oezi_engine_restart">Yeniden başlat</string>
     <string name="oezi_engine_back">Klasik motora dön</string>
+    <string name="oezi_limit_row">Android\'in yan program sınırı</string>
+    <string name="oezi_limit_off">Kapalı</string>
+    <string name="oezi_limit_more">Kapat</string>
+    <string name="oezi_limit_switch">Alt işlem kısıtlamalarını devre dışı bırak</string>
+    <string name="oezi_limit_build">Derleme numarası</string>
+    <string name="oezi_limit_text">Bir Windows oyunu birçok küçük programla çalışır. Android bunların sayısını sınırlar ve fazlasını sormadan kapatır, oyun da onlarla birlikte gider.</string>
+    <string name="oezi_limit_step_switch">Geliştirici seçeneklerinde “%1$s” anahtarını aç. Geliştirici seçenekleri sonra da açık kalsın, yoksa Android bunu geri alır. Bazı banka uygulamaları bu seçenekleri sevmez.</string>
+    <string name="oezi_limit_step_unlock">Önce geliştirici seçeneklerini aç: telefon bilgisinde, yazılım bilgileri altında “%1$s” satırına yedi kez dokun. Sonra buraya dön.</string>
+    <string name="oezi_limit_open">Ayarları aç</string>
 </resources>

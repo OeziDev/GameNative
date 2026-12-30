@@ -12,6 +12,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.BatteryManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -296,6 +298,19 @@ class OeziScreenshots {
         compose.waitForIdle()
         assertTrue(own)
         compose.onNodeWithText("Yeniden başlat").assertExists()
+    }
+
+    /** What to do against Android's limit depends on whether the developer options are unlocked. */
+    @Test @Config(qualifiers = "tr-w384dp-h832dp-port-xhdpi")
+    fun helperLimit() {
+        val resolver = app.contentResolver
+        assertTrue(OeziHelperLimit.isInTheWay(app))
+        Settings.Global.putInt(resolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 1)
+        compose.setContent { OeziHelperLimitDialog(onDone = {}) }
+        compose.onNodeWithText("Alt işlem kısıtlamalarını devre dışı bırak", substring = true).assertExists()
+        compose.onNodeWithText("Ayarları aç").assertExists()
+        Settings.Global.putString(resolver, "settings_enable_monitor_phantom_procs", "false")
+        assertFalse(OeziHelperLimit.isInTheWay(app))
     }
 
     /** A command that cannot be taken back asks once; the player's own ones are kept for the game. */

@@ -37,4 +37,16 @@ class OeziSessionLogTest {
         OeziSessionLog.flush()
         assertFalse("the last game's notes go", "STEAM_1" in OeziSessionLog.file(context).readText())
     }
+
+    /** The last words of the programs help to find the reason, but a key among them must not leave the phone. */
+    @Test fun `the end of a game keeps the last output without keys`() {
+        OeziSessionLog.begin(context, "STEAM_1")
+        OeziSessionLog.noteGameEnd(context, "ended with 137", "device lost\ntoken " + "aB3".repeat(40))
+        OeziSessionLog.flush()
+        val text = OeziSessionLog.file(context).readText()
+        assertTrue("ended with 137" in text && "| device lost" in text && "| token ..." in text)
+        assertFalse("aB3aB3" in text)
+        OeziSessionLog.end(context)
+        OeziSessionLog.flush()
+    }
 }

@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.display
 
 import timber.log.Timber
@@ -18,6 +19,9 @@ object GamescopeCommandQueue {
     private var look: GamescopeLook? = null
     private var fpsLimit: Int? = null
     private var cursorVisible: Boolean? = null
+
+    /** The game goes on while another app or the home page is in front; nobody sees more than a few frames then. */
+    private var hidden = false
 
     /** Desired Scaling Mode (the scaler); applied by spawning the guest client. */
     private var scaler: GamescopeScalingMode? = null
@@ -118,6 +122,17 @@ object GamescopeCommandQueue {
     /** Set the frame-rate cap (0 = uncapped); re-applied with the rest of the state. */
     fun setFpsLimit(fps: Int) = update { fpsLimit = fps }
 
+    /** Set whether the game is out of sight; it then draws at most [HIDDEN_FPS] frames per second. */
+    @JvmStatic
+    fun setHidden(value: Boolean) = update { hidden = value }
+
+    private const val HIDDEN_FPS = 30
+
+    private fun fpsNow(): Int {
+        val limit = fpsLimit ?: 0
+        return if (hidden && (limit == 0 || limit > HIDDEN_FPS)) HIDDEN_FPS else limit
+    }
+
     /** Set whether gamescope draws the cursor; re-applied with the rest of the state. */
     fun setCursorVisible(visible: Boolean) = update { cursorVisible = visible }
 
@@ -145,7 +160,7 @@ object GamescopeCommandQueue {
         val f: GamescopeScalingFilter?
         val s: Int?
         val l: GamescopeLook?
-        val fps: Int?
+        val fps: Int
         val cursor: Boolean?
         val dir: File?
         val acts: List<GamescopeConVar>
@@ -155,7 +170,7 @@ object GamescopeCommandQueue {
             f = filter
             s = sharpness
             l = look
-            fps = fpsLimit
+            fps = fpsNow()
             cursor = cursorVisible
             dir = gamescopeDir
             acts = actions.values.toList()
@@ -171,7 +186,7 @@ object GamescopeCommandQueue {
             val path = if (look == GamescopeLook.OFF || dir == null) "" else GamescopeSettings.lutPath(dir, look)
             exec(GamescopeConVar.SET_LOOK, path)
         }
-        fps?.let { GameNativeDrm.nativeSetFpsLimit(it) }
+        GameNativeDrm.nativeSetFpsLimit(fps)
         cursor?.let { exec(GamescopeConVar.CURSOR_COMPOSITE, if (it) "1" else "0") }
         if (scalerChanged) scalerExecutor.execute(::applyScaler)
         acts.forEach { exec(it) }

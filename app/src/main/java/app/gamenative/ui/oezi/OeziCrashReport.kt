@@ -32,6 +32,7 @@ import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.theme.PluviaTheme
+import app.gamenative.utils.GuestOutputTail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
@@ -58,7 +59,8 @@ internal object OeziCrashReport {
     /** The game's program is gone and the player did not close it. [status] is what it left with. */
     fun gameEnded(context: Context, status: Int) {
         val behind = !PluviaApp.isActivityInForeground
-        OeziSessionLog.note(context, "the game's program ended with $status, ${if (behind) "behind another app" else "in front"}")
+        val where = if (behind) "behind another app" else "in front"
+        OeziSessionLog.noteGameEnd(context, "the game's program ended with $status, $where", GuestOutputTail.snapshot())
         if (!behind) return
         Thread({
             // 137: ended from outside, which on a phone is Android
@@ -204,6 +206,8 @@ internal fun OeziCrashDialog() {
         report = withContext(Dispatchers.IO) { OeziCrashReport.takePending(context.applicationContext) }
     }
     val gameEnd by OeziCrashReport.gameEnd.collectAsState()
+    var explainLimit by remember { mutableStateOf(false) }
+    if (explainLimit) OeziHelperLimitDialog(onDone = { explainLimit = false })
     val shown = gameEnd ?: report ?: return
     val done = {
         report = null
@@ -233,6 +237,14 @@ internal fun OeziCrashDialog() {
                             if (OeziEngine.needsRestart && OeziRunning.game.isEmpty()) OeziEngine.restart(context)
                         },
                     ) { Text(stringResource(R.string.oezi_engine_back)) }
+                }
+                if (shown.messageRes == R.string.oezi_crash_background && OeziHelperLimit.isInTheWay(context)) {
+                    TextButton(
+                        onClick = {
+                            done()
+                            explainLimit = true
+                        },
+                    ) { Text(stringResource(R.string.oezi_limit_more)) }
                 }
                 TextButton(onClick = done) { Text(stringResource(R.string.close)) }
             },

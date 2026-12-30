@@ -35,6 +35,8 @@ internal object OeziSessionLog {
     private const val NAME = "oezi_session.txt"
     private const val CLOSED = "closed"
     private const val MAX_LINES = 400
+    private const val OUTPUT_LINES = 60
+    private val LONG_RUN = Regex("[A-Za-z0-9_\\-+/=.]{60,}")
 
     // One thread, so the lines stay in order and the game never waits for the storage
     private val writer = Executors.newSingleThreadExecutor()
@@ -44,6 +46,7 @@ internal object OeziSessionLog {
     fun begin(context: Context, appId: String) = write {
         game = appId
         samples.clear()
+        running = emptyMap()
         lastTime = 0L
         file(context).writeText("== $appId, ${OeziPlay.NAME} ${OeziPlay.VERSION} ==\n")
         append(context, setup(context, appId))
@@ -60,6 +63,19 @@ internal object OeziSessionLog {
         append(context, "${if (front) "in front" else "behind"}: ${fps ?: "?"} fps, ${power(context)}, ${usage(context)}")
     }
 
+    /**
+     * The game's program is gone. What is left of the others tells who went first, and the last lines the
+     * programs wrote often name the reason. Long runs of letters are cut: they could be a key.
+     */
+    fun noteGameEnd(context: Context, text: String, output: String) = write {
+        append(context, text)
+        append(context, usage(context))
+        append(context, "still there: ${running.values.sorted().joinToString()}")
+        output.lines().filter { it.isNotBlank() }.takeLast(OUTPUT_LINES).forEach {
+            append(context, "| " + it.replace(LONG_RUN, "...").take(300))
+        }
+    }
+
     fun end(context: Context) = write {
         // The middle value: loading screens and pauses do not count, and three minutes are the least to say anything
         if (samples.size >= 3) {
@@ -74,12 +90,19 @@ internal object OeziSessionLog {
     private var game = ""
     private val samples = ArrayList<Int>()
     private var wasFront = false
+
+    // Process id and name of what ran at the last look
+    private var running = emptyMap<Int, String>()
+
+    /** Frames Gamescope has shown so far; they do not pass our own X server. */
+    @Volatile
+    var gamescopeFrames = 0L
     private var lastTime = 0L
     private var lastFrames = 0L
 
     /** Frames per second since the last call. */
     private fun fps(): Int? {
-        val frames = PluviaApp.xServerView?.getxServer()?.presentedFrames ?: return null
+        val frames = gamescopeFrames + (PluviaApp.xServerView?.getxServer()?.presentedFrames ?: return null)
         val now = SystemClock.elapsedRealtime()
         val seconds = (now - lastTime) / 1000.0
         val made = frames - lastFrames
@@ -131,7 +154,7 @@ internal object OeziSessionLog {
             "driver=${c.graphicsDriver}(${c.graphicsDriverConfig})", "dx=${c.dxWrapper}(${c.dxWrapperConfig})",
             "renderer=${c.displayRenderer}/${c.displayServer}", "present=${c.rendererPresentMode}", "screen=${c.screenSize}",
             "audio=${c.audioDriver}", "cpu=${c.cpuList}", "startup=${c.startupSelection}", "suspend=${c.suspendPolicy}",
-            "keepRunning=${OeziPrefs.keepRunning}",
+            "keepRunning=${OeziPrefs.keepRunning}", "helperLimit=${if (OeziHelperLimit.isOff(context)) "off" else "on"}",
         ).joinToString(" ")
     }
 
@@ -139,13 +162,17 @@ internal object OeziSessionLog {
         val memory = ActivityManager.MemoryInfo()
         context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
         val programs = programs()
+        val now = programs.associate { it.pid to it.name }
+        val gone = (running - now.keys).values
+        running = now
         return "free ${memory.availMem / MB} of ${memory.totalMem / MB} MB" +
             (if (memory.lowMemory) " LOW" else "") +
-            ", ${programs.size} programs: " + programs.take(8).joinToString { "${it.first} ${it.second}" }
+            ", ${programs.size} programs: " + programs.take(8).joinToString { "${it.name} ${it.megabytes}" } +
+            if (gone.isEmpty()) "" else ", ended: ${gone.sorted().joinToString()}"
     }
 
     /** The app and everything it started, the largest first, with the megabytes each one holds. */
-    private fun programs(): List<Pair<String, Long>> {
+    private fun programs(): List<Program> {
         val page = Os.sysconf(OsConstants._SC_PAGESIZE)
         val own = Os.getuid()
         return File("/proc").listFiles { f -> f.name.first().isDigit() }.orEmpty().mapNotNull { dir ->
@@ -153,10 +180,12 @@ internal object OeziSessionLog {
                 if (Os.stat(dir.path).st_uid != own) return@runCatching null
                 val name = File(dir, "cmdline").readText().substringBefore('\u0000')
                     .substringAfterLast('/').substringAfterLast('\\').ifEmpty { File(dir, "comm").readText().trim() }
-                name.take(28) to File(dir, "statm").readText().split(' ')[1].toLong() * page / MB
+                Program(dir.name.toInt(), name.take(28), File(dir, "statm").readText().split(' ')[1].toLong() * page / MB)
             }.getOrNull()
-        }.sortedByDescending { it.second }
+        }.sortedByDescending { it.megabytes }
     }
+
+    private class Program(val pid: Int, val name: String, val megabytes: Long)
 
     private const val MB = 1024L * 1024
 }
