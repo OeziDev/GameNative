@@ -51,24 +51,52 @@ class OeziGameService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION, notification(intent?.getStringExtra(GAME)))
+        name = intent?.getStringExtra(GAME)
+        shown = state()
+        startForeground(NOTIFICATION, notification(shown))
         if (watch == null) watch = scope.launch { watchMemory() }
         // A game does not survive the end of the app, so neither does this
         return START_NOT_STICKY
     }
 
-    /** Notes the memory now and then, more often behind other apps, where Android takes it away. */
+    /** Notes the memory now and then, and behind other apps holds the game before Android would end it. */
     private suspend fun watchMemory() {
         while (true) {
             OeziSessionLog.noteUsage(this)
-            // Short steps, so that leaving the app is noted soon
+            show()
             val front = PluviaApp.isActivityInForeground
-            var left = if (front) 60 else 20
-            while (left > 0 && PluviaApp.isActivityInForeground == front) {
-                delay(2_000)
-                left -= 2
+            var seconds = if (front) 60 else 20
+            var tight = 0
+            while (seconds-- > 0 && PluviaApp.isActivityInForeground == front) {
+                delay(1_000)
+                if (front || OeziMemoryGuard.holding || !OeziPrefs.keepRunning) continue
+                val look = OeziMemoryGuard.look(this, OeziSessionLog.gamePid)
+                val why = OeziMemoryGuard.reason(look)
+                tight = if (why == null) 0 else tight + 1
+                // Twice in a row: one short jam is no reason to stop
+                if (tight >= 2 && OeziMemoryGuard.hold()) {
+                    OeziSessionLog.note(this, "held: $why ($look)")
+                    show()
+                }
             }
         }
+    }
+
+    private var name: String? = null
+    private var shown = 0
+
+    /** What the notification says about the game. */
+    private fun state(): Int = when {
+        OeziMemoryGuard.holding -> R.string.oezi_game_held
+        !PluviaApp.isActivityInForeground && !OeziPrefs.keepRunning -> R.string.oezi_running_paused
+        else -> R.string.oezi_game_running
+    }
+
+    private fun show() {
+        val now = state()
+        if (now == shown) return
+        shown = now
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(now))
     }
 
     override fun onTrimMemory(level: Int) {
@@ -86,7 +114,7 @@ class OeziGameService : Service() {
         stopSelf()
     }
 
-    private fun notification(game: String?): Notification {
+    private fun notification(text: Int): Notification {
         val texts = LocaleHelper.applyLanguage(this, PrefManager.appLanguage)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, texts.getString(R.string.oezi_game_channel), NotificationManager.IMPORTANCE_LOW)
@@ -102,8 +130,8 @@ class OeziGameService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL)
-            .setContentTitle(game ?: texts.getString(R.string.app_name))
-            .setContentText(texts.getString(R.string.oezi_game_running))
+            .setContentTitle(name ?: texts.getString(R.string.app_name))
+            .setContentText(texts.getString(text))
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF2DD4BF.toInt())
             .setOngoing(true)
@@ -145,20 +173,17 @@ class OeziGameService : Service() {
 internal fun OeziGameSession() {
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val wanted = OeziPrefs.keepRunning
-    LaunchedEffect(wanted, lifecycle) {
-        if (wanted) {
-            // Android only allows the start while the app is in front; a minimized start is made up for here
-            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { OeziGameService.start(context) }
-        } else {
-            OeziGameService.stop(context)
-        }
+    // Also for a game that is paused behind other apps: without this Android ends it as one of the first
+    LaunchedEffect(lifecycle) {
+        // Android only allows the start while the app is in front; a minimized start is made up for here
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { OeziGameService.start(context) }
     }
     DisposableEffect(Unit) {
         OeziRunning.opened(OeziGameService.appId)
         OeziSessionLog.begin(context, OeziGameService.appId)
         onDispose {
             OeziRunning.ended()
+            OeziMemoryGuard.forget()
             OeziSessionLog.end(context)
             OeziGameService.stop(context)
         }

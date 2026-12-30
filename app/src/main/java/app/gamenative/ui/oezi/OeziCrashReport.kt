@@ -206,8 +206,6 @@ internal fun OeziCrashDialog() {
         report = withContext(Dispatchers.IO) { OeziCrashReport.takePending(context.applicationContext) }
     }
     val gameEnd by OeziCrashReport.gameEnd.collectAsState()
-    var explainLimit by remember { mutableStateOf(false) }
-    if (explainLimit) OeziHelperLimitDialog(onDone = { explainLimit = false })
     val shown = gameEnd ?: report ?: return
     val done = {
         report = null
@@ -237,14 +235,6 @@ internal fun OeziCrashDialog() {
                             if (OeziEngine.needsRestart && OeziRunning.game.isEmpty()) OeziEngine.restart(context)
                         },
                     ) { Text(stringResource(R.string.oezi_engine_back)) }
-                }
-                if (shown.messageRes == R.string.oezi_crash_background && OeziHelperLimit.isInTheWay(context)) {
-                    TextButton(
-                        onClick = {
-                            done()
-                            explainLimit = true
-                        },
-                    ) { Text(stringResource(R.string.oezi_limit_more)) }
                 }
                 TextButton(onClick = done) { Text(stringResource(R.string.close)) }
             },

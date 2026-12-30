@@ -136,6 +136,7 @@
     <string name="oezi_tile_background">Arka planda</string>
     <string name="oezi_game_channel">Çalışan oyun</string>
     <string name="oezi_game_running">Oyun çalışıyor. Dönmek için dokun.</string>
+    <string name="oezi_game_held">Telefonun belleği doldu, oyun duraklatıldı. Dönünce devam eder.</string>
     <string name="oezi_game_close">Oyunu kapat</string>
     <string name="oezi_key_paste">Yapıştır</string>
     <string name="oezi_paste_empty">Kopyalanmış yazı yok</string>
@@ -207,13 +208,4 @@
     <string name="oezi_engine_restart_text">Değişiklik OeziPlay yeniden başlayınca geçerli olur.</string>
     <string name="oezi_engine_restart">Yeniden başlat</string>
     <string name="oezi_engine_back">Klasik motora dön</string>
-    <string name="oezi_limit_row">Android\'in yan program sınırı</string>
-    <string name="oezi_limit_off">Kapalı</string>
-    <string name="oezi_limit_more">Kapat</string>
-    <string name="oezi_limit_switch">Alt işlem kısıtlamalarını devre dışı bırak</string>
-    <string name="oezi_limit_build">Derleme numarası</string>
-    <string name="oezi_limit_text">Bir Windows oyunu birçok küçük programla çalışır. Android bunların sayısını sınırlar ve fazlasını sormadan kapatır, oyun da onlarla birlikte gider.</string>
-    <string name="oezi_limit_step_switch">Geliştirici seçeneklerinde “%1$s” anahtarını aç. Geliştirici seçenekleri sonra da açık kalsın, yoksa Android bunu geri alır. Bazı banka uygulamaları bu seçenekleri sevmez.</string>
-    <string name="oezi_limit_step_unlock">Önce geliştirici seçeneklerini aç: telefon bilgisinde, yazılım bilgileri altında “%1$s” satırına yedi kez dokun. Sonra buraya dön.</string>
-    <string name="oezi_limit_open">Ayarları aç</string>
 </resources>

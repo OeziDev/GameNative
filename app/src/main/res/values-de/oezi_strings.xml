@@ -136,6 +136,7 @@
     <string name="oezi_tile_background">Im Hintergrund</string>
     <string name="oezi_game_channel">Laufendes Spiel</string>
     <string name="oezi_game_running">Das Spiel läuft. Tippen, um zurückzukehren.</string>
+    <string name="oezi_game_held">Pausiert, dem Telefon wurde der Speicher knapp. Läuft weiter, wenn du zurück bist.</string>
     <string name="oezi_game_close">Spiel beenden</string>
     <string name="oezi_key_paste">Einfügen</string>
     <string name="oezi_paste_empty">Noch nichts kopiert</string>
@@ -207,13 +208,4 @@
     <string name="oezi_engine_restart_text">Die Änderung gilt nach einem Neustart von OeziPlay.</string>
     <string name="oezi_engine_restart">Neu starten</string>
     <string name="oezi_engine_back">Klassische Engine</string>
-    <string name="oezi_limit_row">Androids Grenze für Hilfsprogramme</string>
-    <string name="oezi_limit_off">Aus</string>
-    <string name="oezi_limit_more">Ausschalten</string>
-    <string name="oezi_limit_switch">Beschränkungen für Unterprozesse deaktivieren</string>
-    <string name="oezi_limit_build">Buildnummer</string>
-    <string name="oezi_limit_text">Ein Windows-Spiel läuft als viele kleine Programme. Android begrenzt ihre Zahl und beendet überzählige ohne Nachfrage, und das Spiel endet mit ihnen.</string>
-    <string name="oezi_limit_step_switch">Schalte in den Entwickleroptionen „%1$s“ ein. Lass die Entwickleroptionen danach an, sonst nimmt Android es zurück. Manche Banking-Apps mögen sie nicht.</string>
-    <string name="oezi_limit_step_unlock">Schalte zuerst die Entwickleroptionen frei: Tippe in der Telefoninfo unter Softwareinformationen siebenmal auf „%1$s“. Komm dann hierher zurück.</string>
-    <string name="oezi_limit_open">Einstellungen öffnen</string>
 </resources>

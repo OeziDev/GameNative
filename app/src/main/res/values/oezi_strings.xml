@@ -136,6 +136,7 @@
     <string name="oezi_tile_background">Run in background</string>
     <string name="oezi_game_channel">Running game</string>
     <string name="oezi_game_running">The game is running. Tap to go back.</string>
+    <string name="oezi_game_held">Paused, the phone ran short of memory. Goes on when you are back.</string>
     <string name="oezi_game_close">Close game</string>
     <string name="oezi_key_paste">Paste</string>
     <string name="oezi_paste_empty">Nothing copied yet</string>
@@ -207,13 +208,4 @@
     <string name="oezi_engine_restart_text">The change counts after OeziPlay restarts.</string>
     <string name="oezi_engine_restart">Restart</string>
     <string name="oezi_engine_back">Classic engine</string>
-    <string name="oezi_limit_row">Android\'s limit for helper programs</string>
-    <string name="oezi_limit_off">Off</string>
-    <string name="oezi_limit_more">Turn off</string>
-    <string name="oezi_limit_switch">Disable child process restrictions</string>
-    <string name="oezi_limit_build">Build number</string>
-    <string name="oezi_limit_text">A Windows game runs as many small programs. Android limits their number and closes the surplus without asking, and the game goes with them.</string>
-    <string name="oezi_limit_step_switch">Turn on “%1$s” in the developer options. Leave the developer options on afterwards, or Android takes it back. Some banking apps do not like them.</string>
-    <string name="oezi_limit_step_unlock">First unlock the developer options: on the phone\'s info page, under software information, tap “%1$s” seven times. Then come back here.</string>
-    <string name="oezi_limit_open">Open settings</string>
 </resources>

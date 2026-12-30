@@ -590,6 +590,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         PowerManager.resume()
         PluviaApp.isActivityInForeground = true
+        app.gamenative.ui.oezi.OeziMemoryGuard.release()
 
         lifecycleScope.launch { app.gamenative.launch.LaunchReadiness.refresh() }
         // Re-apply immersive mode to ensure fullscreen persists

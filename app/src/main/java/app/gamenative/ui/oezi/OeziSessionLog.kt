@@ -14,6 +14,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
 import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
@@ -47,6 +48,7 @@ internal object OeziSessionLog {
         game = appId
         samples.clear()
         running = emptyMap()
+        gamePid = 0
         lastTime = 0L
         file(context).writeText("== $appId, ${OeziPlay.NAME} ${OeziPlay.VERSION} ==\n")
         append(context, setup(context, appId))
@@ -93,6 +95,11 @@ internal object OeziSessionLog {
 
     // Process id and name of what ran at the last look
     private var running = emptyMap<Int, String>()
+
+    /** The largest program at the last look, which is the game once it has started. */
+    @Volatile
+    var gamePid = 0
+        private set
 
     /** Frames Gamescope has shown so far; they do not pass our own X server. */
     @Volatile
@@ -154,7 +161,7 @@ internal object OeziSessionLog {
             "driver=${c.graphicsDriver}(${c.graphicsDriverConfig})", "dx=${c.dxWrapper}(${c.dxWrapperConfig})",
             "renderer=${c.displayRenderer}/${c.displayServer}", "present=${c.rendererPresentMode}", "screen=${c.screenSize}",
             "audio=${c.audioDriver}", "cpu=${c.cpuList}", "startup=${c.startupSelection}", "suspend=${c.suspendPolicy}",
-            "keepRunning=${OeziPrefs.keepRunning}", "helperLimit=${if (OeziHelperLimit.isOff(context)) "off" else "on"}",
+            "keepRunning=${OeziPrefs.keepRunning}",
         ).joinToString(" ")
     }
 
@@ -165,8 +172,9 @@ internal object OeziSessionLog {
         val now = programs.associate { it.pid to it.name }
         val gone = (running - now.keys).values
         running = now
+        gamePid = programs.firstOrNull { it.pid != Process.myPid() }?.pid ?: 0
         return "free ${memory.availMem / MB} of ${memory.totalMem / MB} MB" +
-            (if (memory.lowMemory) " LOW" else "") +
+            (if (memory.lowMemory) " LOW" else "") + ", ${OeziMemoryGuard.look(context, gamePid)}" +
             ", ${programs.size} programs: " + programs.take(8).joinToString { "${it.name} ${it.megabytes}" } +
             if (gone.isEmpty()) "" else ", ended: ${gone.sorted().joinToString()}"
     }
