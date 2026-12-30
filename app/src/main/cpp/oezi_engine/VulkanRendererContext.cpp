@@ -1815,6 +1815,9 @@ void VulkanRendererContext::setFilterMode(int mode) {
     RLOG("setFilterMode: %d -> %d (%s->%s)", filterMode, mode,
         filterMode==2?(cubicSupported?"CUBIC":"LINEAR"):filterMode==1?"NEAREST":"LINEAR", mode==2?(cubicSupported?"CUBIC":"LINEAR"):mode==1?"NEAREST":"LINEAR");
     if (filterMode==mode) { RLOG("setFilterMode: already set, skipping"); return; }
+    // The sampler and the queue belong to the drawing thread while it makes a frame
+    std::unique_lock<std::shared_mutex> frameLock(frameMutex);
+    std::lock_guard<std::mutex> lk(renderMutex);
     filterMode=mode;
     vk_.DeviceWaitIdle(device);
     if (sampler!=VK_NULL_HANDLE){vk_.DestroySampler(device,sampler,nullptr);sampler=VK_NULL_HANDLE;}
