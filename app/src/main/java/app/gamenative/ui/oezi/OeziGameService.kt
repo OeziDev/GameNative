@@ -57,7 +57,7 @@ class OeziGameService : Service() {
             NotificationChannel(CHANNEL, texts.getString(R.string.oezi_game_channel), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) },
         )
-        val back = packageManager.getLaunchIntentForPackage(packageName)?.let {
+        val back = packageManager.getLaunchIntentForPackage(packageName)?.putExtra(TO_GAME, true)?.let {
             PendingIntent.getActivity(this, 1, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val end = PendingIntent.getBroadcast(
@@ -81,6 +81,9 @@ class OeziGameService : Service() {
     companion object {
         private const val CHANNEL = "oezi_game"
         private const val GAME = "game"
+
+        /** Marks the way back from the notification: to the game itself, not to the page last open. */
+        const val TO_GAME = "oezi_to_game"
         private const val NOTIFICATION = 70
 
         /** The game being started, as the library names it. Set by the launch. */
@@ -116,5 +119,11 @@ internal fun OeziGameSession() {
             OeziGameService.stop(context)
         }
     }
-    DisposableEffect(Unit) { onDispose { OeziGameService.stop(context) } }
+    DisposableEffect(Unit) {
+        OeziRunning.opened(OeziGameService.appId)
+        onDispose {
+            OeziRunning.ended()
+            OeziGameService.stop(context)
+        }
+    }
 }

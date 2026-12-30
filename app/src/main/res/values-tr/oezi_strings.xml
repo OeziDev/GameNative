@@ -185,4 +185,8 @@
     <string name="oezi_cheat_ai">Yapay zekâ</string>
     <string name="oezi_cheat_operations">Casus görevleri</string>
     <string name="oezi_cheat_debug">Hata bilgisi</string>
+    <string name="oezi_running_named">%1$s çalışıyor</string>
+    <string name="oezi_running_paused">Oyun duraklatıldı. Dönmek için dokun.</string>
+    <string name="oezi_running_other">Başka oyun açmadan önce onu kapat. Kaydetmediğin ilerleme kaybolur.</string>
+    <string name="oezi_running_close_first">Önce oyunu kapat</string>
 </resources>

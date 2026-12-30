@@ -185,4 +185,8 @@
     <string name="oezi_cheat_ai">AI on or off</string>
     <string name="oezi_cheat_operations">Spy missions</string>
     <string name="oezi_cheat_debug">Debug info</string>
+    <string name="oezi_running_named">%1$s is running</string>
+    <string name="oezi_running_paused">The game is paused. Tap to go back.</string>
+    <string name="oezi_running_other">Close it before you start another game. Progress you have not saved will be lost.</string>
+    <string name="oezi_running_close_first">Close the game first</string>
 </resources>

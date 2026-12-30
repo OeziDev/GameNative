@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.DeviceThermostat
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.RadioButtonChecked
@@ -177,6 +178,12 @@ internal fun OeziHomeTab(
                     Tile(Icons.Filled.Bolt, R.string.oezi_short_trainer) {
                         OeziTrainer.toggle()
                         onDismiss()
+                    },
+                )
+                add(
+                    Tile(Icons.Filled.Home, R.string.oezi_nav_home) {
+                        onDismiss()
+                        OeziRunning.leave()
                     },
                 )
                 add(

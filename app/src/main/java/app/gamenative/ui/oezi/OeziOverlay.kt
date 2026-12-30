@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.AlertDialog
@@ -97,7 +98,7 @@ internal fun OeziGameOverlay(visible: Boolean, onOpenMenu: () -> Unit, onKeyboar
 
 /**
  * Small button that floats over the running game. A tap unfolds a short menu beside it (keyboard,
- * commands, full menu), which stays until the next tap. Holding it opens the keyboard. Dragging moves
+ * commands, home page, full menu), which stays until the next tap. Holding it opens the keyboard. Dragging moves
  * it to any place, also after a hold. It fades when left alone so it never hides the game.
  */
 @Composable
@@ -181,7 +182,7 @@ internal fun OeziFloatingMenu(
 
         // Beside the button, on the side with more room. Out of the way while the button is on the move.
         if (OeziPrefs.menuOpen && !dragging) {
-            val menuWidth = ItemWidth * 3 + 8.dp
+            val menuWidth = ItemWidth * 4 + 8.dp
             val menuPx = with(density) { menuWidth.toPx() }
             val space = with(density) { 2.dp.toPx() }
             val menuLeft = if (shownX + buttonPx / 2 < constraints.maxWidth / 2f) shownX + buttonPx + space else shownX - space - menuPx
@@ -205,6 +206,7 @@ internal fun OeziFloatingMenu(
                     touches++
                     OeziTrainer.toggle()
                 }
+                ShortMenuItem(Icons.Rounded.Home, R.string.oezi_nav_home, lit = false) { OeziRunning.leave() }
                 ShortMenuItem(Icons.Rounded.Menu, R.string.oezi_short_menu, lit = false) { openMenu() }
             }
         }

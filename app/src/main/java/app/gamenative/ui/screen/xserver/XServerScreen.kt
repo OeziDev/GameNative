@@ -85,6 +85,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import app.gamenative.R
 import app.gamenative.ui.oezi.OeziKeyboard
 import app.gamenative.ui.oezi.OeziPrefs
+import app.gamenative.ui.oezi.OeziRunning
 import app.gamenative.ui.oezi.OeziTrainer
 import app.gamenative.runtime.requireWineRuntime
 import app.gamenative.optimize.OptimizeCards
@@ -1654,6 +1655,8 @@ fun XServerScreen(
     }
 
     val gameBack: () -> Unit = gameBack@{
+        // The menu would open unseen behind the loading screen and stop the game that is still starting
+        if (PluviaApp.isBootingSplashShowing) return@gameBack
         val imeVisible = ViewCompat.getRootWindowInsets(view)
             ?.isVisible(WindowInsetsCompat.Type.ime()) == true
 
@@ -1746,9 +1749,10 @@ fun XServerScreen(
     // Modern only: API 33+ routes gesture-back through OnBackInvokedDispatcher,
     // which no longer delivers KEYCODE_BACK to MainActivity.dispatchKeyEvent.
     // BackHandler registers with OnBackPressedDispatcher to catch that path.
-    // Legacy flavor (targetSdk 28) still receives BACK as a KeyEvent, so it keeps
-    // master's event-bus route via registerBackAction(gameBack) below.
-    BackHandler(enabled = BuildConfig.MODERN_ANDROID) { gameBack() }
+    // Legacy flavor (targetSdk 28) still receives BACK as a KeyEvent and takes the event-bus route via
+    // registerBackAction(gameBack) below. It needs this too: without it, a back press that comes any other way
+    // (the floating menu, or BACK before the game has started) leaves this screen while the game goes on.
+    BackHandler { gameBack() }
 
     DisposableEffect(container) {
         registerBackAction(gameBack)
@@ -1812,7 +1816,10 @@ fun XServerScreen(
                 !ui.keepPausedForEditor
         // logD("onKeyEvent(${it.event.device.sources})\n\tisGamepad: $isGamepad\n\tisKeyboard: $isKeyboard\n\t${it.event}")
 
-        if (waitingForManualResume) {
+        if (OeziRunning.away) {
+            // The home page is in front
+            false
+        } else if (waitingForManualResume) {
             when (it.event.keyCode) {
                 KeyEvent.KEYCODE_ENTER,
                 KeyEvent.KEYCODE_BUTTON_A,
@@ -1895,7 +1902,7 @@ fun XServerScreen(
     val onMotionEvent: (AndroidEvent.MotionEvent) -> Boolean = {
         val isGamepad = ExternalController.isGameController(it.event?.device)
 
-        if ((ui.showElementEditor || ui.keepPausedForEditor || ui.showQuickMenu || ui.isEditMode) && isGamepad) {
+        if (OeziRunning.away || ((ui.showElementEditor || ui.keepPausedForEditor || ui.showQuickMenu || ui.isEditMode) && isGamepad)) {
             // Let Compose consume any gamepad motion while menu is visible.
             false
         } else {
@@ -2788,6 +2795,9 @@ fun XServerScreen(
                             setupExecutor.shutdown()
                         }
                     }
+                } else {
+                    // The game is already up, so no first window will come to end the loading screen
+                    view.post { PluviaApp.events.emit(AndroidEvent.ClearBootingSplash) }
                 }
             }
             PluviaApp.xServerView = xServerView

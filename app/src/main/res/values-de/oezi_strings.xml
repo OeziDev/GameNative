@@ -185,4 +185,8 @@
     <string name="oezi_cheat_ai">KI</string>
     <string name="oezi_cheat_operations">Agenteneinsatz</string>
     <string name="oezi_cheat_debug">Debug-Infos</string>
+    <string name="oezi_running_named">%1$s läuft</string>
+    <string name="oezi_running_paused">Das Spiel ist pausiert. Tippen, um zurückzukehren.</string>
+    <string name="oezi_running_other">Beende es, bevor du ein anderes Spiel startest. Nicht gespeicherter Fortschritt geht verloren.</string>
+    <string name="oezi_running_close_first">Beende zuerst das Spiel</string>
 </resources>

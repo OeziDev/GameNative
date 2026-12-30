@@ -131,6 +131,8 @@ import app.gamenative.ui.enums.Orientation
 import app.gamenative.ui.model.FirstGameFollowUp
 import app.gamenative.ui.model.MainViewModel
 import app.gamenative.ui.screen.DebugPaywallScreen
+import app.gamenative.ui.oezi.OeziHomeWhileRunning
+import app.gamenative.ui.oezi.OeziRunning
 import app.gamenative.ui.screen.HomeScreen
 import app.gamenative.ui.screen.PluviaScreen
 import app.gamenative.ui.screen.library.components.MembershipSheet
@@ -593,7 +595,10 @@ fun PluviaMain(
     // arrive pre-login (cold-boot via stored creds) and downstream cloud-sync needs a settled answer.
     val launchIntentApp: (resolvedAppId: String, hasTemporaryOverride: Boolean, execArgs: String?) -> Unit = { resolvedAppId, hasTemporaryOverride, execArgs ->
         val requestedGameId = runCatching { ContainerUtils.extractGameIdFromContainerId(resolvedAppId) }.getOrNull()
-        if (SteamService.keepAlive && requestedGameId != null && ActiveGameRegistry.get()?.appId == requestedGameId) {
+        if (OeziRunning.takes(resolvedAppId)) {
+            Timber.i("[PluviaMain]: A game is open, not starting $resolvedAppId")
+            viewModel.setLoadingDialogVisible(false)
+        } else if (SteamService.keepAlive && requestedGameId != null && ActiveGameRegistry.get()?.appId == requestedGameId) {
             Timber.i("[PluviaMain]: Game $resolvedAppId already running; bringing XServer screen forward")
             viewModel.setLoadingDialogVisible(false)
             val currentRoute = navController.currentDestination?.route
@@ -2503,6 +2508,19 @@ fun PluviaMain(
                             viewModel.onGameLaunchError(error)
                         },
                     )
+                    OeziHomeWhileRunning(
+                        home = remember { navController.previousBackStackEntry },
+                        isOffline = xServerIsOffline,
+                        isSteamConnected = state.isSteamConnected,
+                    ) { onBack ->
+                        SettingsScreen(
+                            appTheme = state.appTheme,
+                            paletteStyle = state.paletteStyle,
+                            onAppTheme = viewModel::setTheme,
+                            onPaletteStyle = viewModel::setPalette,
+                            onBack = onBack,
+                        )
+                    }
                 }
 
                 /** HTML5 Game Screen  **/

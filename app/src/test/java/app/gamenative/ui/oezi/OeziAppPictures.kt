@@ -225,6 +225,11 @@ class OeziAppPictures {
     @Test @Config(qualifiers = "tr-w832dp-h384dp-land-xhdpi")
     fun homeWide() = shot("22-ana-sayfa-yatay") { Home() }
 
+    @Test @Config(qualifiers = "tr-w832dp-h384dp-land-xhdpi")
+    fun homeWhileRunning() = shot("39-oyun-calisiyor") {
+        OeziRunningFrame(games.first().name, games.first(), paused = false, onBack = {}, onClose = {}) { Home() }
+    }
+
     @Test fun library() = shot("23-kutuphane") { Library(PaneType.GRID_CAPSULE) }
 
     @Test fun libraryRows() = shot("24-kutuphane-liste") { Library(PaneType.LIST) }

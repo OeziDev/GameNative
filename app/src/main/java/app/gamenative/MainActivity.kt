@@ -29,7 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
+import app.gamenative.ui.oezi.OeziGameService
 import app.gamenative.ui.oezi.OeziPrefs
+import app.gamenative.ui.oezi.OeziRunning
 import app.gamenative.ui.component.LastInput
 import app.gamenative.html5.host.PAUSE_MEDIA_JS
 import app.gamenative.html5.host.RESUME_MEDIA_JS
@@ -367,6 +369,10 @@ class MainActivity : ComponentActivity() {
         // recents re-delivers the same intent with this flag — don't re-launch
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
             Timber.d("[IntentLaunch]: Ignoring intent re-delivered from recents")
+            return
+        }
+        if (intent.getBooleanExtra(OeziGameService.TO_GAME, false)) {
+            OeziRunning.back()
             return
         }
         if (intent.action == Intent.ACTION_VIEW &&
@@ -766,7 +772,7 @@ class MainActivity : ComponentActivity() {
         //  Idealy, compose handles back presses automaticially in which we can override it in certain composables.
         //  Since LibraryScreen uses its own navigation system, this will need to be re-worked accordingly.
         if (!eventDispatched) {
-            if (event.keyCode == KeyEvent.KEYCODE_BACK && SteamService.keepAlive) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK && SteamService.keepAlive && !OeziRunning.away) {
                 if (event.action == KeyEvent.ACTION_DOWN) {
                     PluviaApp.events.emit(AndroidEvent.BackPressed)
                     eventDispatched = true

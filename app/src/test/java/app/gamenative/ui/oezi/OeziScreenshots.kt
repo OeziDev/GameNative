@@ -201,6 +201,10 @@ class OeziScreenshots {
         assertEquals("1 0", "$keyboard $menu")
         compose.onNodeWithText("Menü", useUnmergedTree = true).performTouchInput { down(center); up() }
         assertEquals("1 1", "$keyboard $menu")
+        OeziRunning.opened(HEARTS_OF_IRON_4)
+        compose.onNodeWithText("Ana sayfa", useUnmergedTree = true).performTouchInput { down(center); up() }
+        assertTrue(OeziRunning.away)
+        OeziRunning.ended()
         compose.onNodeWithText("Hileler", useUnmergedTree = true).performTouchInput { down(center); up() }
         assertTrue(OeziTrainer.open)
         OeziTrainer.close()
@@ -253,6 +257,25 @@ class OeziScreenshots {
     fun trainerWarGerman() = shot("16-hileler-de") {
         OeziPrefs.trainerPage = 2
         Game(profile = null) { OeziTrainerWindow(HEARTS_OF_IRON_4) {} }
+    }
+
+    /** From the home page: the open game is never started a second time, and another one has to wait. */
+    @Test fun runningGame() {
+        assertEquals("nothing open", false, OeziRunning.takes("STEAM_1"))
+        OeziRunning.opened("STEAM_1")
+        OeziRunning.leave()
+        assertTrue(OeziRunning.away)
+        assertTrue(OeziRunning.takes("STEAM_2"))
+        assertTrue(OeziRunning.asked && OeziRunning.away)
+        assertTrue(OeziRunning.takes("STEAM_1"))
+        assertEquals("back in the game", "false false", "${OeziRunning.away} ${OeziRunning.asked}")
+        var backs = 0
+        compose.setContent {
+            PluviaTheme { OeziRunningFrame("Oyun", null, paused = false, onBack = { backs++ }, onClose = {}) {} }
+        }
+        compose.onNodeWithText("Oyun çalışıyor", substring = true, useUnmergedTree = true).performTouchInput { down(center); up() }
+        assertEquals(1, backs)
+        OeziRunning.ended()
     }
 
     /** A command that cannot be taken back asks once; the player's own ones are kept for the game. */
