@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -338,6 +339,23 @@ class OeziScreenshots {
     }
 
     @Test fun menuHome() = shot("3-menu") { Game { Menu(visible = true) } }
+
+    /** Further down in the menu: how fast the game goes on behind other apps. */
+    @Test fun menuBehind() {
+        compose.setContent { PluviaTheme { Game { Menu(visible = true) } } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Dondur").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(0, OeziPrefs.behindFps)
+        compose.onNodeWithText("5 FPS").performClick()
+        compose.waitForIdle()
+        assertEquals(5, OeziPrefs.behindFps)
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
+        File("build/oezi-screens/17-menu-arka-plan.png").apply { parentFile?.mkdirs() }
+            .outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     @Test fun menuHot() {
         battery(tempTenths = 441)

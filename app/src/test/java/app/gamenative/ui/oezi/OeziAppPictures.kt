@@ -274,6 +274,8 @@ class OeziAppPictures {
     @Test @Config(qualifiers = "de-w832dp-h384dp-land-xhdpi")
     fun gameSettingsWide() = shot("37-oyun-ayarlari-yatay", dialog = true) { GameSettings() }
 
+    @Test fun behind() = shot("40-arka-plan", dialog = true) { OeziBehindDialog(onDone = {}) }
+
     @Test fun login() = shot("38-giris") {
         UserLoginScreenContent(
             snackBarHostState = remember { SnackbarHostState() }, connectionState = ConnectionState.CONNECTED, userLoginState = UserLoginState(),
