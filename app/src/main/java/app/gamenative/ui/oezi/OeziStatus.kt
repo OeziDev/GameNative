@@ -48,6 +48,9 @@ internal data class OeziStatus(
     val charging: Boolean = false,
     val temperatureC: Float? = null,
     val clock: String = "",
+    /** How busy the busiest thread of the game and the graphics chip are, in percent, -1 when unknown. */
+    val thread: Int = -1,
+    val graphics: Int = -1,
 ) {
     val isHot: Boolean get() = (temperatureC ?: 0f) >= HOT_C
     val isWarm: Boolean get() = (temperatureC ?: 0f) >= WARM_C
@@ -70,6 +73,8 @@ private fun readStatus(context: Context): OeziStatus {
         charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0,
         temperatureC = if (tenths > 0) tenths / 10f else null,
         clock = DateFormat.getTimeFormat(context).format(Date()),
+        thread = OeziThreadGuide.hottest?.load ?: -1,
+        graphics = OeziThreadGuide.graphicsLoad(),
     )
 }
 

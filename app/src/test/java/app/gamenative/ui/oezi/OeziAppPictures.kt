@@ -22,9 +22,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import app.gamenative.PrefManager
+import app.gamenative.R
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreGameDetails
 import app.gamenative.ui.data.UserLoginState
@@ -275,6 +277,12 @@ class OeziAppPictures {
     fun gameSettingsWide() = shot("37-oyun-ayarlari-yatay", dialog = true) { GameSettings() }
 
     @Test fun behind() = shot("40-arka-plan", dialog = true) { OeziBehindDialog(onDone = {}) }
+
+    @Test fun speed() = shot("41-hiz", dialog = true) {
+        OeziSpeedDialog(facts = OeziGameFacts(64, "DirectX 11", marked = false), fast = false, fellBack = true, onFast = {}, onDone = {}) {
+            SwitchLine(R.string.oezi_speed_map, stringResource(R.string.oezi_speed_map_changed, 9), on = true) {}
+        }
+    }
 
     @Test fun login() = shot("38-giris") {
         UserLoginScreenContent(

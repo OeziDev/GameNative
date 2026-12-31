@@ -11,9 +11,11 @@ import android.view.View
 import app.gamenative.PluviaApp
 import app.gamenative.R
 import app.gamenative.powercontrol.PowerManager
+import app.gamenative.powercontrol.PowerProfile
 import app.gamenative.powercontrol.profiles.PerformancePreset
 import app.gamenative.ui.component.QuickMenuAction
 import timber.log.Timber
+import java.io.File
 
 /**
  * One-tap game modes. Each mode sets the frame limit and, where the phone's power driver is
@@ -30,7 +32,8 @@ internal enum class OeziGameMode(
     val floor: Float,
 ) {
     COOL(R.string.oezi_mode_cool, 30, 0.5f, 0.5f, 0f),
-    BALANCED(R.string.oezi_mode_balanced, 45, 0.75f, 0.75f, 0f),
+    // The processor stays free: it does most of the work, and held back it makes the game itself slower
+    BALANCED(R.string.oezi_mode_balanced, 45, 1f, 0.75f, 0f),
     SMOOTH(R.string.oezi_mode_smooth, 60, 1f, 1f, 0f),
     MAX(R.string.oezi_mode_max, null, 1f, 1f, 0.5f),
     ;
@@ -45,6 +48,21 @@ internal enum class OeziGameMode(
 /** Index into a driver range of [size] steps for a 0..1 [fraction]. */
 internal fun oeziLevel(size: Int, fraction: Float): Int =
     if (size <= 1) 0 else ((size - 1) * fraction).toInt().coerceIn(0, size - 1)
+
+/**
+ * Up to version 36 the balanced mode held the processor back, and that was saved with the game. Takes it back,
+ * once for each game: a limit the player sets later stays.
+ */
+internal fun liftProcessor(saved: PowerProfile, folder: File?, steps: List<Long>): PowerProfile {
+    val done = File(folder ?: return saved, ".config/.oezi-processor")
+    if (done.exists()) return saved
+    runCatching {
+        done.parentFile?.mkdirs()
+        done.createNewFile()
+    }
+    val held = steps.getOrNull(oeziLevel(steps.size, 0.75f)) ?: return saved
+    return if (saved.name == PerformancePreset.CUSTOM.displayName && saved.maxCpuFreq == held) saved.copy(maxCpuFreq = steps.last()) else saved
+}
 
 /** Blocking driver calls: call from a background thread. */
 internal fun applyPowerCeilings(mode: OeziGameMode) {

@@ -4854,9 +4854,9 @@ private fun setupXEnvironment(
         guestProgramLauncherComponent.box64Version = container.box64Version
         guestProgramLauncherComponent.box86Version = container.box86Version
         guestProgramLauncherComponent.box86Preset = container.box86Preset
-        guestProgramLauncherComponent.box64Preset = container.box64Preset
+        guestProgramLauncherComponent.box64Preset = app.gamenative.ui.oezi.OeziSpeed.box(container.box64Preset)
         if (guestProgramLauncherComponent is BionicProgramLauncherComponent) {
-            guestProgramLauncherComponent.setFEXCorePreset(container.fexCorePreset)
+            guestProgramLauncherComponent.setFEXCorePreset(app.gamenative.ui.oezi.OeziSpeed.fex(container.fexCorePreset))
         }
         guestProgramLauncherComponent.setPreUnpack {
             // First: the launcher has just stopped every Wine process, and the steps below may start Wine again.
@@ -5010,7 +5010,7 @@ private fun setupXEnvironment(
     fun chainPreInstallSteps(remaining: List<PreInstallSteps.PreInstallCommand>) {
         (guestProgramLauncherComponent as? BionicProgramLauncherComponent)?.apply {
             setFEXCorePreset(
-                if (remaining.firstOrNull()?.marker.let { it == Marker.GOG_SCRIPT_INSTALLED || it == Marker.GOG_BONUS_INSTALLER_RUN }) FEXCorePreset.STABILITY else container.fexCorePreset,
+                if (remaining.firstOrNull()?.marker.let { it == Marker.GOG_SCRIPT_INSTALLED || it == Marker.GOG_BONUS_INSTALLER_RUN }) FEXCorePreset.STABILITY else app.gamenative.ui.oezi.OeziSpeed.fex(container.fexCorePreset),
             )
             setGameStart(remaining.isEmpty())
         }

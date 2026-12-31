@@ -55,6 +55,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,9 +83,10 @@ import app.gamenative.ui.component.QuickMenuAction
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.theme.PluviaTheme
 import com.winlator.widget.InputControlsView
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Gyro aiming as the home tab needs it; null where the game has no container. */
 internal class OeziGyro(val available: Boolean, val enabled: Boolean, val onToggle: () -> Unit)
@@ -144,8 +146,14 @@ internal fun OeziHomeTab(
                 .padding(horizontal = 8.dp),
         ) {
             if (status.isHot && mode != OeziGameMode.COOL) {
-                HeatNotice(onCool = { select(OeziGameMode.COOL) })
-                Spacer(Modifier.height(8.dp))
+                Notice(
+                    icon = Icons.Filled.DeviceThermostat,
+                    tint = PluviaTheme.colors.accentWarning,
+                    text = stringResource(R.string.oezi_heat_notice),
+                    onClick = { select(OeziGameMode.COOL) },
+                )
+            } else {
+                LimitNotice(status, mode, if (performance.fpsLimiterEnabled) performance.fpsLimiterTarget else 0) { select(OeziGameMode.SMOOTH) }
             }
 
             GroupTitle(R.string.oezi_section_mode)
@@ -509,22 +517,46 @@ private fun RowScope.TileCell(tile: Tile) {
 }
 
 @Composable
-private fun HeatNotice(onCool: () -> Unit) {
+private fun LimitNotice(status: OeziStatus, mode: OeziGameMode?, limit: Int, onFaster: () -> Unit) {
+    val now = OeziSpeed.limit(status.fps, limit, status.thread, status.graphics)
+        // Cool and a limit of the player's own are a choice, and a warm phone has no room
+        .takeUnless { it == OeziSpeed.Limit.FRAME_LIMIT && (mode != OeziGameMode.BALANCED || status.isWarm) }
+    var shown by remember { mutableStateOf<OeziSpeed.Limit?>(null) }
+    // The numbers jump about: only what lasts is worth a line
+    LaunchedEffect(now) {
+        delay(2_500)
+        shown = now
+    }
+    when (shown) {
+        OeziSpeed.Limit.FRAME_LIMIT -> Notice(
+            icon = Icons.Filled.Speed,
+            tint = MaterialTheme.colorScheme.primary,
+            text = stringResource(R.string.oezi_limit_frames, limit, OeziGameMode.SMOOTH.fps ?: 60),
+            onClick = onFaster,
+        )
+        OeziSpeed.Limit.PROCESSOR -> Notice(Icons.Filled.Speed, PluviaTheme.colors.accentWarning, stringResource(R.string.oezi_limit_processor))
+        OeziSpeed.Limit.GRAPHICS -> Notice(Icons.Filled.Speed, PluviaTheme.colors.accentWarning, stringResource(R.string.oezi_limit_graphics))
+        null -> Unit
+    }
+}
+
+@Composable
+private fun Notice(icon: ImageVector, tint: Color, text: String, onClick: (() -> Unit)? = null) {
     val shape = PluviaTheme.shape(14.dp)
-    val warning = PluviaTheme.colors.accentWarning
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
+            .padding(bottom = 8.dp)
             .fillMaxWidth()
             .clip(shape)
-            .background(warning.copy(alpha = 0.14f))
-            .clickable(onClick = onCool)
+            .background(tint.copy(alpha = 0.14f))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Icon(Icons.Filled.DeviceThermostat, contentDescription = null, tint = warning, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Text(
-            text = stringResource(R.string.oezi_heat_notice),
+            text = text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
         )

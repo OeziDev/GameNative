@@ -212,4 +212,24 @@
     <string name="oezi_engine_restart_text">Değişiklik OeziPlay yeniden başlayınca geçerli olur.</string>
     <string name="oezi_engine_restart">Yeniden başlat</string>
     <string name="oezi_engine_back">Klasik motora dön</string>
+    <string name="oezi_speed_title">Hız</string>
+    <string name="oezi_speed_safe">Güvenli</string>
+    <string name="oezi_speed_fast">Hızlı</string>
+    <string name="oezi_speed_safe_hint">Oyunun kendi ayarı. Çökme ihtimali en düşük.</string>
+    <string name="oezi_speed_fast_hint">İşlemci tarafında güvenlik kontrolleri atlanır. Hızlanabilir ama oyun çökebilir ya da kayıt bozulabilir, kaydını yedekle. Çökerse kendisi Güvenli moda döner.</string>
+    <string name="oezi_speed_fell">Bu oyun Hızlı modda çöktü, Güvenli moda döndü.</string>
+    <string name="oezi_speed_bits">%1$d bit</string>
+    <string name="oezi_speed_marked">Bu oyunda motora yol gösteren işaretler var, Güvenli modda da hızlı çalışır. Hızlı mod burada az şey katar.</string>
+    <string name="oezi_speed_unmarked">Bu oyunda motora yol gösteren işaretler yok. Hızlı mod burada fark edebilir.</string>
+    <string name="oezi_speed_guide">Ana iş hızlı çekirdekte</string>
+    <string name="oezi_speed_guide_hint">Oyunun en yoğun parçasını bulur ve telefonun en hızlı çekirdeklerinde tutar. Tüm oyunlar için geçerli.</string>
+    <string name="oezi_speed_map">Sade harita</string>
+    <string name="oezi_speed_map_hint">Haritadaki ağaç, gölge, hava ve parlamayı kapatır. Tek dokunuşla geri gelir.</string>
+    <string name="oezi_speed_map_open">Önce oyunu kapat.</string>
+    <string name="oezi_speed_map_missing">Oyunu bir kez açıp kapat. Ayar dosyasını o zaman yazar.</string>
+    <string name="oezi_speed_map_nothing">Oyunun ayarlarında kapatılacak bir şey bulunamadı.</string>
+    <string name="oezi_speed_map_changed">%1$d ayar değişti. Oyunu bir daha açınca geçerli olur.</string>
+    <string name="oezi_limit_frames">Oyun %1$d FPS sınırında duruyor, telefonda güç var. %2$d FPS için dokun.</string>
+    <string name="oezi_limit_processor">İşlemcinin bir çekirdeği dolu. Grafiği düşürmek pek yardım etmez. Oyunun sayfasındaki Hız bölümüne bak.</string>
+    <string name="oezi_limit_graphics">Ekran kartı dolu. Daha düşük çözünürlük oyunu hızlandırır.</string>
 </resources>

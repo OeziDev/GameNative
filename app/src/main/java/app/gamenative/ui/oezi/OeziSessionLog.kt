@@ -62,7 +62,7 @@ internal object OeziSessionLog {
         val fps = fps()
         if (front && wasFront && fps != null) samples += fps
         wasFront = front
-        append(context, "${if (front) "in front" else "behind"}: ${fps ?: "?"} fps, ${power(context)}, ${usage(context)}")
+        append(context, "${if (front) "in front" else "behind"}: ${fps ?: "?"} fps, ${power(context)}, ${OeziThreadGuide.describe()}, graphics ${OeziThreadGuide.graphicsLoad()}%, ${usage(context)}")
     }
 
     /**
@@ -95,6 +95,11 @@ internal object OeziSessionLog {
 
     // Process id and name of what ran at the last look
     private var running = emptyMap<Int, String>()
+
+    /** Only finds the game again, without a line in the notes. */
+    fun lookForGame() = write { gamePid = largest(programs()) }
+
+    private fun largest(programs: List<Program>): Int = programs.firstOrNull { it.pid != Process.myPid() }?.pid ?: 0
 
     /** The largest program at the last look, which is the game once it has started. */
     @Volatile
@@ -161,7 +166,9 @@ internal object OeziSessionLog {
             "driver=${c.graphicsDriver}(${c.graphicsDriverConfig})", "dx=${c.dxWrapper}(${c.dxWrapperConfig})",
             "renderer=${c.displayRenderer}/${c.displayServer}", "present=${c.rendererPresentMode}", "screen=${c.screenSize}",
             "audio=${c.audioDriver}", "cpu=${c.cpuList}", "startup=${c.startupSelection}", "suspend=${c.suspendPolicy}",
-            "behind=${OeziPrefs.behindFps}fps",
+            "behind=${OeziPrefs.behindFps}fps", "speed=${if (OeziSpeed.isFast(appId)) "fast" else "safe"}",
+            "guide=${OeziThreadGuide.enabled}", "map=${if (OeziPlainMap.active) "plain" else "full"}",
+            "program=${OeziGameScan.program(c)?.let(OeziGameScan::read)}",
         ).joinToString(" ")
     }
 
@@ -172,7 +179,7 @@ internal object OeziSessionLog {
         val now = programs.associate { it.pid to it.name }
         val gone = (running - now.keys).values
         running = now
-        gamePid = programs.firstOrNull { it.pid != Process.myPid() }?.pid ?: 0
+        gamePid = largest(programs)
         return "free ${memory.availMem / MB} of ${memory.totalMem / MB} MB" +
             (if (memory.lowMemory) " LOW" else "") + ", ${OeziMemoryGuard.look(context, gamePid)}" +
             ", ${programs.size} programs: " + programs.take(8).joinToString { "${it.name} ${it.megabytes}" } +

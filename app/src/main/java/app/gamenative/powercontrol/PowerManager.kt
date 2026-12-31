@@ -1,3 +1,4 @@
+// Changed for OeziPlay by OeziDev, 2026.
 package app.gamenative.powercontrol
 
 import android.content.Context
@@ -1978,7 +1979,7 @@ object PowerManager {
         } else {
             val jsonString = profileFile.readText()
             Timber.tag("PowerManager").d("Restoring power profile from ${profileFile.absolutePath}: $jsonString")
-            json.decodeFromString<PowerProfile>(jsonString)
+            app.gamenative.ui.oezi.liftProcessor(json.decodeFromString<PowerProfile>(jsonString), containerDir, getAvailableCpuFrequencies())
         }
     }
 

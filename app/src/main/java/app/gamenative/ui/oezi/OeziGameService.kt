@@ -54,7 +54,10 @@ class OeziGameService : Service() {
         name = intent?.getStringExtra(GAME)
         shown = state()
         startForeground(NOTIFICATION, notification(shown))
-        if (watch == null) watch = scope.launch { watchMemory() }
+        if (watch == null) {
+            watch = scope.launch { watchMemory() }
+            scope.launch { OeziThreadGuide.run(this@OeziGameService) }
+        }
         // A game does not survive the end of the app, so neither does this
         return START_NOT_STICKY
     }

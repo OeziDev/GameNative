@@ -1234,6 +1234,8 @@ private fun GameNotes(
 
         html5SwitchHint?.invoke(Modifier.fillMaxWidth(), playFocus)
 
+        if (isInstalled && displayInfo.runtime == "wine") app.gamenative.ui.oezi.OeziSpeedRow(displayInfo.appId)
+
         if (immersiveMode.isSupported && isInstalled) {
             Row(
                 modifier = Modifier

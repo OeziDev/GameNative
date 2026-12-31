@@ -212,4 +212,24 @@
     <string name="oezi_engine_restart_text">Die Änderung gilt nach einem Neustart von OeziPlay.</string>
     <string name="oezi_engine_restart">Neu starten</string>
     <string name="oezi_engine_back">Klassische Engine</string>
+    <string name="oezi_speed_title">Tempo</string>
+    <string name="oezi_speed_safe">Sicher</string>
+    <string name="oezi_speed_fast">Schnell</string>
+    <string name="oezi_speed_safe_hint">So, wie das Spiel eingerichtet ist. Geringstes Risiko für Abstürze.</string>
+    <string name="oezi_speed_fast_hint">Der Prozessorteil lässt Sicherheitsprüfungen weg. Das kann schneller sein, aber das Spiel kann abstürzen oder einen Spielstand beschädigen, also sichere ihn. Nach einem Absturz geht es von selbst zurück auf Sicher.</string>
+    <string name="oezi_speed_fell">Dieses Spiel ist im Modus Schnell abgestürzt und läuft wieder auf Sicher.</string>
+    <string name="oezi_speed_bits">%1$d Bit</string>
+    <string name="oezi_speed_marked">Dieses Spiel bringt Hinweise mit, durch die der Motor auch auf Sicher schnell arbeitet. Schnell bringt hier wenig.</string>
+    <string name="oezi_speed_unmarked">Diesem Spiel fehlen die Hinweise, die der Motor braucht, um auf Sicher schnell zu sein. Schnell kann hier etwas bringen.</string>
+    <string name="oezi_speed_guide">Hauptarbeit auf schnelle Kerne</string>
+    <string name="oezi_speed_guide_hint">Findet den Teil des Spiels mit der meisten Arbeit und hält ihn auf den schnellsten Kernen. Gilt für alle Spiele.</string>
+    <string name="oezi_speed_map">Schlichte Karte</string>
+    <string name="oezi_speed_map_hint">Schaltet Bäume, Schatten, Wetter und Leuchten auf der Karte aus. Ein Tipp holt sie zurück.</string>
+    <string name="oezi_speed_map_open">Schließe zuerst das Spiel.</string>
+    <string name="oezi_speed_map_missing">Öffne und schließe das Spiel einmal. Dann schreibt es seine Einstellungen.</string>
+    <string name="oezi_speed_map_nothing">In den Einstellungen des Spiels gab es nichts zum Ausschalten.</string>
+    <string name="oezi_speed_map_changed">%1$d Einstellungen geändert. Sie gelten ab dem nächsten Start.</string>
+    <string name="oezi_limit_frames">Das Spiel hängt an der Grenze von %1$d FPS und das Handy hat Luft. Tippen für %2$d FPS.</string>
+    <string name="oezi_limit_processor">Ein Prozessorkern ist voll. Weniger Grafik hilft kaum. Sieh auf der Seite des Spiels unter Tempo nach.</string>
+    <string name="oezi_limit_graphics">Der Grafikchip ist voll. Eine kleinere Auflösung macht das Spiel schneller.</string>
 </resources>

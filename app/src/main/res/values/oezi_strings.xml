@@ -212,4 +212,24 @@
     <string name="oezi_engine_restart_text">The change counts after OeziPlay restarts.</string>
     <string name="oezi_engine_restart">Restart</string>
     <string name="oezi_engine_back">Classic engine</string>
+    <string name="oezi_speed_title">Speed</string>
+    <string name="oezi_speed_safe">Safe</string>
+    <string name="oezi_speed_fast">Fast</string>
+    <string name="oezi_speed_safe_hint">The way the game was set up. Least risk of a crash.</string>
+    <string name="oezi_speed_fast_hint">The processor part skips safety checks. Can be quicker, but the game may crash or spoil a save, so keep a copy of it. After a crash it goes back to Safe by itself.</string>
+    <string name="oezi_speed_fell">This game crashed in Fast mode, so it is back on Safe.</string>
+    <string name="oezi_speed_bits">%1$d bit</string>
+    <string name="oezi_speed_marked">This game brings notes that let the engine work quickly even on Safe. Fast adds little here.</string>
+    <string name="oezi_speed_unmarked">This game lacks the notes the engine needs to be quick on Safe. Fast can make a difference here.</string>
+    <string name="oezi_speed_guide">Main work on the fast cores</string>
+    <string name="oezi_speed_guide_hint">Finds the busiest part of the game and keeps it on the quickest cores of the phone. Applies to all games.</string>
+    <string name="oezi_speed_map">Plain map</string>
+    <string name="oezi_speed_map_hint">Turns off trees, shadows, weather and glow on the map. One tap brings them back.</string>
+    <string name="oezi_speed_map_open">Close the game first.</string>
+    <string name="oezi_speed_map_missing">Open and close the game once. It writes its settings then.</string>
+    <string name="oezi_speed_map_nothing">Nothing to turn off was found in the settings of the game.</string>
+    <string name="oezi_speed_map_changed">%1$d settings changed. They count from the next start.</string>
+    <string name="oezi_limit_frames">The game sits at the %1$d FPS limit and the phone has room. Tap for %2$d FPS.</string>
+    <string name="oezi_limit_processor">One processor core is full. Lower graphics will not help much. Look at Speed on the page of the game.</string>
+    <string name="oezi_limit_graphics">The graphics chip is full. A smaller resolution makes the game quicker.</string>
 </resources>

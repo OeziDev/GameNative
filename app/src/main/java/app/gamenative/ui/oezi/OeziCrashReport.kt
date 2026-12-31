@@ -61,6 +61,7 @@ internal object OeziCrashReport {
         val behind = !PluviaApp.isActivityInForeground
         val where = if (behind) "behind another app" else "in front"
         OeziSessionLog.noteGameEnd(context, "the game's program ended with $status, $where", GuestOutputTail.snapshot())
+        OeziSpeed.gameEnded(context, OeziGameService.appId, status)
         if (!behind) return
         Thread({
             // 137: ended from outside, which on a phone is Android
