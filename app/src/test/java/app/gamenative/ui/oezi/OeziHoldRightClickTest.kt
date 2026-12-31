@@ -28,7 +28,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
-/** One finger held still clicks right, in the trackpad mode and in the touchscreen mode. */
+/** One finger held still clicks right, in the trackpad mode and in the touchscreen mode. A tap stays a left click. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34], shadows = [InputDeviceManagerButtonReleaseTest.HeadlessDrawable::class])
 class OeziHoldRightClickTest {
