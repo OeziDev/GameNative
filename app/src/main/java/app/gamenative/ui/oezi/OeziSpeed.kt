@@ -8,12 +8,28 @@
 package app.gamenative.ui.oezi
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateMapOf
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.LocaleHelper
 import com.winlator.box86_64.Box86_64Preset
 import com.winlator.fexcore.FEXCorePreset
+
+/**
+ * Choices kept as text. Writing them runs in the background, so one read right after it was made would still be
+ * the old one; this remembers it, and screens that show it follow.
+ */
+internal object OeziSaved {
+    private val latest = mutableStateMapOf<String, String>()
+
+    fun get(key: String): String = latest[key] ?: PrefManager.getString(key, "")
+
+    fun set(key: String, value: String) {
+        latest[key] = value
+        PrefManager.setString(key, value)
+    }
+}
 
 /**
  * How boldly the processor part is translated, for each game. "Fast" leaves out the checks that keep threads in
@@ -28,12 +44,12 @@ internal object OeziSpeed {
 
     private fun key(game: String) = "oezi_speed_$game"
 
-    fun isFast(game: String): Boolean = PrefManager.getString(key(game), "") == "fast"
+    fun isFast(game: String): Boolean = OeziSaved.get(key(game)) == "fast"
 
     /** Whether the game went back to safe because it ended with an error. */
-    fun fellBack(game: String): Boolean = PrefManager.getString(key(game), "") == "fell"
+    fun fellBack(game: String): Boolean = OeziSaved.get(key(game)) == "fell"
 
-    fun choose(game: String, fast: Boolean) = PrefManager.setString(key(game), if (fast) "fast" else "")
+    fun choose(game: String, fast: Boolean) = OeziSaved.set(key(game), if (fast) "fast" else "")
 
     /** The setting to start with. One the player made in the game's own settings stays as it is. */
     fun fex(own: String): String = if (own in careful && isFast(OeziGameService.appId)) FEXCorePreset.PERFORMANCE else own
@@ -43,7 +59,7 @@ internal object OeziSpeed {
     /** [status] is what the game's program ended with; 137 means Android ended it, which says nothing about the speed. */
     fun gameEnded(context: Context, game: String, status: Int) {
         if (status == 0 || status == 137 || !isFast(game)) return
-        PrefManager.setString(key(game), "fell")
+        OeziSaved.set(key(game), "fell")
         OeziSessionLog.note(context, "speed: back to safe after status $status")
         SnackbarManager.show(LocaleHelper.applyLanguage(context, PrefManager.appLanguage).getString(R.string.oezi_speed_fell))
     }

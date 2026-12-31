@@ -7,7 +7,6 @@
  */
 package app.gamenative.ui.oezi
 
-import app.gamenative.PrefManager
 import com.winlator.container.Container
 import com.winlator.xenvironment.ImageFs
 import java.io.File
@@ -26,7 +25,7 @@ internal object OeziPlainMap {
         "advanced_shaders", "shadows", "multi_sampling",
     )
 
-    val active: Boolean get() = PrefManager.getString(KEPT, "").isNotEmpty()
+    val active: Boolean get() = OeziSaved.get(KEPT).isNotEmpty()
 
     /** The files the game has written so far. */
     fun files(container: Container): List<File> {
@@ -46,15 +45,15 @@ internal object OeziPlainMap {
                 kept += old.map { "${file.name}|${it.first}|${it.second}" }
             }
             changed = kept.size
-            if (kept.isNotEmpty()) PrefManager.setString(KEPT, kept.joinToString("\n"))
+            if (kept.isNotEmpty()) OeziSaved.set(KEPT, kept.joinToString("\n"))
         } else {
-            val kept = PrefManager.getString(KEPT, "").lines().map { it.split('|') }.filter { it.size == 3 }
+            val kept = OeziSaved.get(KEPT).lines().map { it.split('|') }.filter { it.size == 3 }
             for (file in files(container)) {
                 val mine = kept.filter { it[0] == file.name }.map { it[1] to it[2] }
                 if (mine.isNotEmpty()) file.writeText(restored(file.readText(), mine))
                 changed += mine.size
             }
-            PrefManager.setString(KEPT, "")
+            OeziSaved.set(KEPT, "")
         }
         return changed
     }

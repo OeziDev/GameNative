@@ -48,7 +48,7 @@ import timber.log.Timber
 @Composable
 internal fun OeziSpeedRow(game: String) {
     var choosing by remember { mutableStateOf(false) }
-    var fast by remember(game) { mutableStateOf(OeziSpeed.isFast(game)) }
+    val fast = OeziSpeed.isFast(game)
     OeziPanel {
         YouRow(
             text = stringResource(R.string.oezi_speed_title),
@@ -65,10 +65,7 @@ internal fun OeziSpeedRow(game: String) {
         facts = facts,
         fast = fast,
         fellBack = OeziSpeed.fellBack(game),
-        onFast = {
-            OeziSpeed.choose(game, it)
-            fast = it
-        },
+        onFast = { OeziSpeed.choose(game, it) },
         onDone = { choosing = false },
         extra = { if (game == OeziPlainMap.GAME) PlainMapSwitch(context, game) },
     )
@@ -166,7 +163,7 @@ internal fun SwitchLine(title: Int, hint: String, on: Boolean, enabled: Boolean 
 @Composable
 private fun PlainMapSwitch(context: Context, game: String) {
     val scope = rememberCoroutineScope()
-    var on by remember { mutableStateOf(OeziPlainMap.active) }
+    val on = OeziPlainMap.active
     var changed by remember { mutableStateOf<Int?>(null) }
     val ready by produceState(false) {
         value = withContext(Dispatchers.IO) {
@@ -189,7 +186,6 @@ private fun PlainMapSwitch(context: Context, game: String) {
                 runCatching { OeziPlainMap.set(ContainerUtils.getContainer(context, game), wanted) }
                     .onFailure { Timber.w(it, "Could not change the map settings") }.getOrDefault(0)
             }
-            on = OeziPlainMap.active
         }
     }
 }
