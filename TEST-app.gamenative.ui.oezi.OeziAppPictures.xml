@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziAppPictures" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:08" hostname="runnervmdxvd2" time="32.945">
+  <properties/>
+  <testcase name="librarySearch" classname="app.gamenative.ui.oezi.OeziAppPictures" time="13.791"/>
+  <testcase name="gameWide" classname="app.gamenative.ui.oezi.OeziAppPictures" time="1.429"/>
+  <testcase name="behind" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.889"/>
+  <testcase name="gameOptions" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.883"/>
+  <testcase name="youWide" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.949"/>
+  <testcase name="libraryRows" classname="app.gamenative.ui.oezi.OeziAppPictures" time="1.697"/>
+  <testcase name="libraryWide" classname="app.gamenative.ui.oezi.OeziAppPictures" time="1.579"/>
+  <testcase name="homeWide" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.875"/>
+  <testcase name="you" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.752"/>
+  <testcase name="game" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.713"/>
+  <testcase name="home" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.927"/>
+  <testcase name="login" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.685"/>
+  <testcase name="speed" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.623"/>
+  <testcase name="library" classname="app.gamenative.ui.oezi.OeziAppPictures" time="1.06"/>
+  <testcase name="settingsLook" classname="app.gamenative.ui.oezi.OeziAppPictures" time="1.101"/>
+  <testcase name="settingsWide" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.664"/>
+  <testcase name="gameSettingsWide" classname="app.gamenative.ui.oezi.OeziAppPictures" time="1.133"/>
+  <testcase name="settings" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.553"/>
+  <testcase name="gameSettings" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.718"/>
+  <testcase name="gameDownloading" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.59"/>
+  <testcase name="homeWhileRunning" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.688"/>
+  <testcase name="installPlace" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.041"/>
+  <testcase name="homeEmpty" classname="app.gamenative.ui.oezi.OeziAppPictures" time="0.596"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

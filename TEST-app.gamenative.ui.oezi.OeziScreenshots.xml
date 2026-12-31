@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziScreenshots" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:23" hostname="runnervmdxvd2" time="24.423">
+  <properties/>
+  <testcase name="keyboardSmall" classname="app.gamenative.ui.oezi.OeziScreenshots" time="7.594"/>
+  <testcase name="shortMenu" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.346"/>
+  <testcase name="engine" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.463"/>
+  <testcase name="trainerButtons" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.375"/>
+  <testcase name="runningGame" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.286"/>
+  <testcase name="keyboardTyping" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.319"/>
+  <testcase name="trainer" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.934"/>
+  <testcase name="menuBehind" classname="app.gamenative.ui.oezi.OeziScreenshots" time="1.13"/>
+  <testcase name="splash" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.835"/>
+  <testcase name="menuHome" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.899"/>
+  <testcase name="pressed" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.892"/>
+  <testcase name="menuPortrait" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.773"/>
+  <testcase name="game" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.911"/>
+  <testcase name="trainerInstant" classname="app.gamenative.ui.oezi.OeziScreenshots" time="1.345"/>
+  <testcase name="keyboard" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.915"/>
+  <testcase name="splashLongTip" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.783"/>
+  <testcase name="mouseSwitch" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.913"/>
+  <testcase name="menuHot" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.958"/>
+  <testcase name="menuHud" classname="app.gamenative.ui.oezi.OeziScreenshots" time="1.311"/>
+  <testcase name="trainerWarGerman" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.762"/>
+  <testcase name="strategy" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.831"/>
+  <testcase name="shooter" classname="app.gamenative.ui.oezi.OeziScreenshots" time="0.844"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.intent.action.BATTERY_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

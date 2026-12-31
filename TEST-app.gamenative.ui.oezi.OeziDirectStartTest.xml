@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziDirectStartTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:41" hostname="runnervmdxvd2" time="1.744">
+  <properties/>
+  <testcase name="a game that has nothing but its launcher keeps it" classname="app.gamenative.ui.oezi.OeziDirectStartTest" time="1.477"/>
+  <testcase name="the menu button makes room for the mouse switch" classname="app.gamenative.ui.oezi.OeziDirectStartTest" time="0.046"/>
+  <testcase name="hearts of iron opens without the paradox launcher" classname="app.gamenative.ui.oezi.OeziDirectStartTest" time="0.046"/>
+  <testcase name="a game beside its launcher folder is found" classname="app.gamenative.ui.oezi.OeziDirectStartTest" time="0.064"/>
+  <testcase name="broken or foreign paradox settings are no trap" classname="app.gamenative.ui.oezi.OeziDirectStartTest" time="0.059"/>
+  <testcase name="other launchers are passed over too" classname="app.gamenative.ui.oezi.OeziDirectStartTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

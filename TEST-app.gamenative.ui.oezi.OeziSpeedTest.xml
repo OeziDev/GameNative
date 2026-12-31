@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziSpeedTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:47" hostname="runnervmdxvd2" time="0.344">
+  <properties/>
+  <testcase name="what holds a game is told apart" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.038"/>
+  <testcase name="a plain map changes only what is there and comes back" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.047"/>
+  <testcase name="the old brake goes once" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.052"/>
+  <testcase name="a program tells its bits, its graphics and whether it has notes" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.036"/>
+  <testcase name="a thread goes to the fast cores after two busy looks and leaves when calm" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.03"/>
+  <testcase name="fast counts for its own game only and ends with an error" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.108"/>
+  <testcase name="fast cores are the few that stand out" classname="app.gamenative.ui.oezi.OeziSpeedTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

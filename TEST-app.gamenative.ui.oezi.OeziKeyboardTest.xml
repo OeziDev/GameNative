@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziKeyboardTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:42" hostname="runnervmdxvd2" time="0.126">
+  <properties/>
+  <testcase name="a second tap locks shift, a third lets go" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.029"/>
+  <testcase name="closing leaves nothing pressed" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.001"/>
+  <testcase name="a command opens the console, types, sends and closes" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.09"/>
+  <testcase name="every layout has what a console needs" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.004"/>
+  <testcase name="a key stays down until the finger leaves" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.0"/>
+  <testcase name="a held ctrl works for several keys and ends with the finger" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.0"/>
+  <testcase name="a typed character does not fight with a pressed shift" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.0"/>
+  <testcase name="shift lasts for one key" classname="app.gamenative.ui.oezi.OeziKeyboardTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

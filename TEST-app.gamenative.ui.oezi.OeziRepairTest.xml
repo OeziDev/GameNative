@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziRepairTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:43" hostname="runnervmdxvd2" time="9.242">
+  <properties/>
+  <testcase name="decrypting file names replaces the list only with a whole one" classname="app.gamenative.ui.oezi.OeziRepairTest" time="0.377"/>
+  <testcase name="a large list survives saving and reading" classname="app.gamenative.ui.oezi.OeziRepairTest" time="8.306"/>
+  <testcase name="without a list the exe is found on disk" classname="app.gamenative.ui.oezi.OeziRepairTest" time="0.051"/>
+  <testcase name="a list cut short anywhere is noticed and does not throw" classname="app.gamenative.ui.oezi.OeziRepairTest" time="0.216"/>
+  <testcase name="a damaged list leaves the record and is repaired once" classname="app.gamenative.ui.oezi.OeziRepairTest" time="0.229"/>
+  <testcase name="an error while preparing a launch is shown and does not escape" classname="app.gamenative.ui.oezi.OeziRepairTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

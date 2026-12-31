@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.gamenative.ui.oezi.OeziHoldRightClickTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T13:46:13" hostname="runnervmdxvd2" time="9.22">
+  <properties/>
+  <testcase name="a moving finger and the switch off do not click right" classname="app.gamenative.ui.oezi.OeziHoldRightClickTest" time="7.937"/>
+  <testcase name="holding clicks right on the trackpad" classname="app.gamenative.ui.oezi.OeziHoldRightClickTest" time="0.54"/>
+  <testcase name="a short tap still clicks left" classname="app.gamenative.ui.oezi.OeziHoldRightClickTest" time="0.279"/>
+  <testcase name="holding clicks right on the touchscreen" classname="app.gamenative.ui.oezi.OeziHoldRightClickTest" time="0.463"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+]]></system-err>
+</testsuite>
