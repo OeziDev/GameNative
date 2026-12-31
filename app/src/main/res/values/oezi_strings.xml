@@ -217,7 +217,7 @@
     <string name="oezi_speed_fast">Fast</string>
     <string name="oezi_speed_safe_hint">The way the game was set up. Least risk of a crash.</string>
     <string name="oezi_speed_fast_hint">The processor part skips safety checks. Can be quicker, but the game may crash or spoil a save, so keep a copy of it. After a crash it goes back to Safe by itself.</string>
-    <string name="oezi_speed_fell">This game crashed in Fast mode, so it is back on Safe.</string>
+    <string name="oezi_speed_fell">This game ended with an error in Fast mode, so it is back on Safe.</string>
     <string name="oezi_speed_bits">%1$d bit</string>
     <string name="oezi_speed_marked">This game brings notes that let the engine work quickly even on Safe. Fast adds little here.</string>
     <string name="oezi_speed_unmarked">This game lacks the notes the engine needs to be quick on Safe. Fast can make a difference here.</string>
