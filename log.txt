@@ -1,0 +1,237 @@
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake:154 (include)
+  CMakeLists.txt:5 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:55 (include)
+  /usr/local/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake:154 (include)
+  CMakeLists.txt:5 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/4.5.1/CMakeSystem.cmake:8 (include)
+  CMakeLists.txt:5 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- The C compiler identification is Clang 18.0.4
+-- The CXX compiler identification is Clang 18.0.4
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/share/cmake-4.5/Modules/Platform/Android-Clang.cmake:23 (include)
+  /usr/local/share/cmake-4.5/Modules/Platform/Android-Clang-C.cmake:1 (include)
+  /usr/local/share/cmake-4.5/Modules/CMakeCInformation.cmake:48 (include)
+  CMakeLists.txt:5 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Detecting C compiler ABI info
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/4.5.1/CMakeSystem.cmake:8 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/CMakeScratch/TryCompile-RaaRaa/CMakeLists.txt:4 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:55 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/4.5.1/CMakeSystem.cmake:8 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/CMakeScratch/TryCompile-RaaRaa/CMakeLists.txt:4 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/share/cmake-4.5/Modules/Platform/Android-Clang.cmake:23 (include)
+  /usr/local/share/cmake-4.5/Modules/Platform/Android-Clang-C.cmake:1 (include)
+  /usr/local/share/cmake-4.5/Modules/CMakeCInformation.cmake:48 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/CMakeScratch/TryCompile-RaaRaa/CMakeLists.txt:4 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/4.5.1/CMakeSystem.cmake:8 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/CMakeScratch/TryCompile-JDm8SQ/CMakeLists.txt:4 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android-legacy.toolchain.cmake:35 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/android.toolchain.cmake:55 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/4.5.1/CMakeSystem.cmake:8 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/CMakeScratch/TryCompile-JDm8SQ/CMakeLists.txt:4 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (deprecated) at /usr/local/lib/android/sdk/ndk/27.3.13750724/build/cmake/flags.cmake:18 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+Call Stack (most recent call first):
+  /usr/local/share/cmake-4.5/Modules/Platform/Android-Clang.cmake:23 (include)
+  /usr/local/share/cmake-4.5/Modules/Platform/Android-Clang-CXX.cmake:1 (include)
+  /usr/local/share/cmake-4.5/Modules/CMakeCXXInformation.cmake:48 (include)
+  /home/runner/work/GameNative/GameNative/build/CMakeFiles/CMakeScratch/TryCompile-JDm8SQ/CMakeLists.txt:4 (project)
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (9.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/runner/work/GameNative/GameNative/build
+ninja: Entering directory `build'
+[1/46] Building CXX object adrenotools-build/lib/linkernsbypass/CMakeFiles/linkernsbypass.dir/elf_soname_patcher.cpp.o
+[2/46] Building CXX object adrenotools-build/lib/linkernsbypass/CMakeFiles/linkernsbypass.dir/android_linker_ns.cpp.o
+/home/runner/work/GameNative/GameNative/build/adrenotools-patched/lib/linkernsbypass/android_linker_ns.cpp:76:5: warning: missing field 'reserved_addr' initializer [-Wmissing-field-initializers]
+   76 |     };
+      |     ^
+/home/runner/work/GameNative/GameNative/build/adrenotools-patched/lib/linkernsbypass/android_linker_ns.cpp:124:5: warning: missing field 'reserved_addr' initializer [-Wmissing-field-initializers]
+  124 |     };
+      |     ^
+/home/runner/work/GameNative/GameNative/build/adrenotools-patched/lib/linkernsbypass/android_linker_ns.cpp:114:5: warning: 'snprintf' will always be truncated; specified size is 3, but format string expands to at least 4 [-Wformat-truncation]
+  114 |     snprintf(sonameOverwrite.data(), sonameOverwrite.size(), "%03u", TargetId++);
+      |     ^
+3 warnings generated.
+[3/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_common.cpp.o
+[4/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_analysis.cpp.o
+[5/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_chunk_shex.cpp.o
+[6/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_chunk_isgn.cpp.o
+[7/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_defs.cpp.o
+[8/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_decoder.cpp.o
+[9/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_header.cpp.o
+[10/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_names.cpp.o
+[11/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_reader.cpp.o
+[12/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/spirv/spirv_code_buffer.cpp.o
+[13/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_module.cpp.o
+[14/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_util.cpp.o
+[15/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/util/util_log.cpp.o
+[16/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/util/util_string.cpp.o
+[17/46] Building CXX object adrenotools-build/CMakeFiles/adrenotools.dir/src/driver.cpp.o
+/home/runner/work/GameNative/GameNative/build/adrenotools-patched/src/driver.cpp:133:5: warning: missing field 'id' initializer [-Wmissing-field-initializers]
+  133 |     };
+      |     ^
+/home/runner/work/GameNative/GameNative/build/adrenotools-patched/src/driver.cpp:169:5: warning: missing field 'va_len' initializer [-Wmissing-field-initializers]
+  169 |     };
+      |     ^
+2 warnings generated.
+[18/46] Linking CXX static library adrenotools-build/lib/linkernsbypass/liblinkernsbypass.a
+[19/46] Building CXX object adrenotools-build/CMakeFiles/adrenotools.dir/src/bcenabler.cpp.o
+[20/46] Linking CXX static library adrenotools-build/libadrenotools.a
+[21/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/spirv/spirv_module.cpp.o
+[22/46] Building CXX object dxbc/CMakeFiles/dxbc.dir/src/dxbc/dxbc_compiler.cpp.o
+[23/46] Linking CXX static library dxbc/libdxbc.a
+[24/46] Generating window_vert.h
+/home/runner/work/GameNative/GameNative/app/src/main/cpp/oezi_engine/window.vert
+[25/46] Generating window_frag.h
+/home/runner/work/GameNative/GameNative/app/src/main/cpp/oezi_engine/window.frag
+[26/46] Building CXX object CMakeFiles/oezi_engine.dir/vulkan_jni.cpp.o
+[27/46] Building CXX object CMakeFiles/oezi_engine.dir/VulkanRendererLsfg.cpp.o
+[28/46] Building CXX object CMakeFiles/oezi_engine.dir/VulkanRendererScanout.cpp.o
+/home/runner/work/GameNative/GameNative/app/src/main/cpp/oezi_engine/VulkanRendererScanout.cpp:166:72: warning: unused parameter 'x' [-Wunused-parameter]
+  166 | void VulkanRendererContext::scanoutSetBuffer(AHardwareBuffer* ahb, int x, int y, int w, int h, int fenceFd) {
+      |                                                                        ^
+/home/runner/work/GameNative/GameNative/app/src/main/cpp/oezi_engine/VulkanRendererScanout.cpp:166:79: warning: unused parameter 'y' [-Wunused-parameter]
+  166 | void VulkanRendererContext::scanoutSetBuffer(AHardwareBuffer* ahb, int x, int y, int w, int h, int fenceFd) {
+      |                                                                               ^
+2 warnings generated.
+[29/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_beta.cpp.o
+[30/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_alpha.cpp.o
+[31/46] Building C object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_dll.c.o
+[32/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_dxbc.cpp.o
+[33/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_chain.cpp.o
+[34/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_delta.cpp.o
+[35/46] Building C object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_jni.c.o
+[36/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_gamma.cpp.o
+[37/46] Building C object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_probe.c.o
+[38/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_common.cpp.o
+[39/46] Building C object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/vk_dispatch.c.o
+[40/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_mipmaps.cpp.o
+[41/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_pacer.cpp.o
+[42/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_generate.cpp.o
+[43/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/lsfg_shaders.cpp.o
+[44/46] Building CXX object CMakeFiles/oezi_engine.dir/home/runner/work/GameNative/GameNative/app/src/main/cpp/lsfg/vkr_lsfg.cpp.o
+[45/46] Building CXX object CMakeFiles/oezi_engine.dir/VulkanRendererContext.cpp.o
+[46/46] Linking CXX shared library liboezi_engine.so
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x177f40 0x177f40 R E 0x4000
+  LOAD           0x177f40 0x000000000017bf40 0x000000000017bf40 0x0094b8 0x00a0c0 RW  0x4000
+  LOAD           0x1813f8 0x00000000001893f8 0x00000000001893f8 0x0001e0 0x003398 RW  0x4000
+  0x0000000000000001 (NEEDED)       Shared library: [liblog.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libandroid.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libvulkan.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libdl.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+same functions as the classic engine
