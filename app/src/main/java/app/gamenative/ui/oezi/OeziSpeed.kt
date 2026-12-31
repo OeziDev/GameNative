@@ -8,11 +8,9 @@
 package app.gamenative.ui.oezi
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
-import android.widget.Toast
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.LocaleHelper
 import com.winlator.box86_64.Box86_64Preset
 import com.winlator.fexcore.FEXCorePreset
@@ -47,10 +45,7 @@ internal object OeziSpeed {
         if (status == 0 || status == 137 || !isFast(game)) return
         PrefManager.setString(key(game), "fell")
         OeziSessionLog.note(context, "speed: back to safe after status $status")
-        Handler(Looper.getMainLooper()).post {
-            val texts = LocaleHelper.applyLanguage(context, PrefManager.appLanguage)
-            Toast.makeText(context, texts.getString(R.string.oezi_speed_fell), Toast.LENGTH_LONG).show()
-        }
+        SnackbarManager.show(LocaleHelper.applyLanguage(context, PrefManager.appLanguage).getString(R.string.oezi_speed_fell))
     }
 
     enum class Limit { FRAME_LIMIT, PROCESSOR, GRAPHICS }
