@@ -7,21 +7,22 @@
  */
 package app.gamenative.ui.oezi
 
+import android.app.Activity
 import android.app.Application
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
-import androidx.test.core.app.ApplicationProvider
 import app.gamenative.data.TouchGestureConfig
 import com.winlator.widget.TouchpadView
+import com.winlator.xserver.InputDeviceManagerButtonReleaseTest
 import com.winlator.xserver.Pointer
 import com.winlator.xserver.ScreenInfo
 import com.winlator.xserver.XServer
-import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -29,67 +30,85 @@ import java.util.concurrent.TimeUnit
 
 /** One finger held still clicks right, in the trackpad mode and in the touchscreen mode. */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class, sdk = [34])
+@Config(application = Application::class, sdk = [34], shadows = [InputDeviceManagerButtonReleaseTest.HeadlessDrawable::class])
 class OeziHoldRightClickTest {
-    private val xServer = mockk<XServer>(relaxed = true) {
-        every { effectiveScreenInfo } returns ScreenInfo(1280, 720)
-        every { isRelativeMouseMovement } returns false
-        // A mock is made without its constructor, so its fields are empty
-        XServer::class.java.getDeclaredField("pointer").apply { isAccessible = true }.set(this, Pointer(this))
-    }
+    /** What the game got, in order: "+RIGHT" for a button that goes down, "-RIGHT" for one that comes up. */
+    private val clicks = mutableListOf<String>()
 
-    private fun pad(touchscreen: Boolean) = TouchpadView(ApplicationProvider.getApplicationContext(), xServer, false).apply {
-        setTouchscreenMode(touchscreen)
-        setGestureConfig(TouchGestureConfig.compatibilityDefaults())
+    private fun pad(touchscreen: Boolean): TouchpadView {
+        val server = XServer(ScreenInfo(1280, 720), false)
+        server.renderer = mockk(relaxed = true)
+        server.pointer.addOnPointerMotionListener(object : Pointer.OnPointerMotionListener {
+            override fun onPointerButtonPress(button: Pointer.Button) {
+                clicks += "+" + button.name.removePrefix("BUTTON_")
+            }
+
+            override fun onPointerButtonRelease(button: Pointer.Button) {
+                clicks += "-" + button.name.removePrefix("BUTTON_")
+            }
+        })
+        // On a page, because a view that is on none keeps its delayed work for later
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val pad = TouchpadView(activity, server, false)
+        activity.setContentView(pad)
+        pad.setTouchscreenMode(touchscreen)
+        pad.setGestureConfig(TouchGestureConfig.compatibilityDefaults())
         TouchpadView.setHoldRightClick(true)
+        pass(50)
+        clicks.clear()
+        return pad
     }
 
     private fun TouchpadView.touch(action: Int, x: Float) {
         val now = SystemClock.uptimeMillis()
-        val event = MotionEvent.obtain(now, now, action, x, 300f, 0)
+        val event = MotionEvent.obtain(now, now, action, x, 200f, 0)
         onTouchEvent(event)
         event.recycle()
     }
 
     private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(ms, TimeUnit.MILLISECONDS)
 
-    private fun rightClicks(times: Int) {
-        verify(exactly = times) { xServer.injectPointerButtonPress(Pointer.Button.BUTTON_RIGHT) }
-        verify(exactly = times) { xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT) }
+    private fun TouchpadView.hold() {
+        touch(MotionEvent.ACTION_DOWN, 100f)
+        pass(600)
+        // A tap is told from a hold by the real clock, which does not move with the one above
+        Thread.sleep(TouchpadView.MAX_TAP_MILLISECONDS + 50L)
+        touch(MotionEvent.ACTION_UP, 100f)
+        pass(600)
     }
 
-    private fun holds(touchscreen: Boolean) {
-        val pad = pad(touchscreen)
-        pad.touch(MotionEvent.ACTION_DOWN, 200f)
-        pass(600)
-        pad.touch(MotionEvent.ACTION_UP, 200f)
-        pass(600)
-        rightClicks(1)
-        verify(exactly = 0) { xServer.injectPointerButtonPress(Pointer.Button.BUTTON_LEFT) }
+    @Test fun `holding clicks right on the trackpad`() {
+        pad(touchscreen = false).hold()
+        assertEquals(listOf("+RIGHT", "-RIGHT"), clicks)
     }
 
-    @Test fun `holding clicks right on the trackpad`() = holds(touchscreen = false)
+    @Test fun `holding clicks right on the touchscreen`() {
+        pad(touchscreen = true).hold()
+        assertEquals(listOf("+RIGHT", "-RIGHT"), clicks)
+    }
 
-    @Test fun `holding clicks right on the touchscreen`() = holds(touchscreen = true)
-
-    @Test fun `a short tap, a moving finger and the switch off do not click right`() {
+    @Test fun `a short tap still clicks left`() {
         for (touchscreen in listOf(false, true)) {
             val pad = pad(touchscreen)
-            pad.touch(MotionEvent.ACTION_DOWN, 200f)
+            pad.touch(MotionEvent.ACTION_DOWN, 100f)
             pass(80)
-            pad.touch(MotionEvent.ACTION_UP, 200f)
+            pad.touch(MotionEvent.ACTION_UP, 100f)
             pass(600)
-            pad.touch(MotionEvent.ACTION_DOWN, 200f)
-            pad.touch(MotionEvent.ACTION_MOVE, 400f)
+            assertEquals("touchscreen $touchscreen", listOf("+LEFT", "-LEFT"), clicks)
+        }
+    }
+
+    @Test fun `a moving finger and the switch off do not click right`() {
+        for (touchscreen in listOf(false, true)) {
+            val pad = pad(touchscreen)
+            pad.touch(MotionEvent.ACTION_DOWN, 100f)
+            pad.touch(MotionEvent.ACTION_MOVE, 250f)
             pass(600)
-            pad.touch(MotionEvent.ACTION_UP, 400f)
+            pad.touch(MotionEvent.ACTION_UP, 250f)
             pass(600)
             TouchpadView.setHoldRightClick(false)
-            pad.touch(MotionEvent.ACTION_DOWN, 200f)
-            pass(600)
-            pad.touch(MotionEvent.ACTION_UP, 200f)
-            pass(600)
+            pad.hold()
+            assertEquals("touchscreen $touchscreen", emptyList<String>(), clicks.filter { "RIGHT" in it })
         }
-        rightClicks(0)
     }
 }
