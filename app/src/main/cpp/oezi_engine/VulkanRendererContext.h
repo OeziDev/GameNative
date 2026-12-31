@@ -161,6 +161,8 @@ public:
     uint64_t getSourceFrameCount() const;
 
     void onSurfaceResized(int width, int height);
+    /** The size the engine draws in: the game's pixels where that is enough, else those of the display. */
+    VkExtent2D drawExtent(VkExtent2D display) const;
     void setTransform(float ox, float oy, float sx, float sy);
     void updatePointerPosition(short x, short y);
     void updateWindowContent(int64_t id, void* pixels, short w, short h, short stride, int x, int y);
@@ -334,6 +336,8 @@ private:
     VkSwapchainKHR   swapchain   = VK_NULL_HANDLE;
     VkFormat         swapchainFmt;
     VkExtent2D       swapchainExt;
+    VkExtent2D       displayExt{};   // the size of the surface on the display, swapchainExt can be smaller
+    VkExtent2D       drawnFor{};     // what drawExtent said when the swapchain was made
 
     std::vector<VkImage>       swapchainImages;
     std::vector<VkImageView>   swapchainViews;

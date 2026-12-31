@@ -12,6 +12,7 @@ import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import com.winlator.widget.InputControlsView
 import com.winlator.widget.TouchpadView
+import com.winlator.xserver.XServer
 import java.util.Locale
 
 /** OeziPlay's own in-game settings. Global, not per game. */
@@ -24,6 +25,7 @@ internal object OeziPrefs {
     private const val CONTROL_SCALE = "oezi_control_scale"
     private const val GLASS_CONTROLS = "oezi_glass_controls"
     private const val KEEP_RUNNING = "oezi_keep_running"
+    private const val BEHIND_FPS = "oezi_behind_fps"
     private const val HOLD_RIGHT_CLICK = "oezi_hold_right_click"
     private const val MAX_HINTS = 3f
 
@@ -106,14 +108,29 @@ internal object OeziPrefs {
             .ifEmpty { Locale.getDefault().language }
         set(value) = PrefManager.setString("oezi_keyboard_layout", value)
 
-    /** Whether a game goes on while another app is in front. Off, it stops until the player is back. */
-    private val keepRunningState by lazy { mutableStateOf(PrefManager.getBoolean(KEEP_RUNNING, true)) }
-    var keepRunning: Boolean
-        get() = keepRunningState.value
+    /** What [behindFps] can be. */
+    val BEHIND_CHOICES = listOf(0, 5, 10, 15, 30)
+
+    /** Frames per second of a game while another app is in front. 0 stops it until the player is back. */
+    private val behindFpsState by lazy {
+        mutableStateOf(if (PrefManager.getBoolean(KEEP_RUNNING, true)) PrefManager.getFloat(BEHIND_FPS, 5f).toInt() else 0)
+    }
+    var behindFps: Int
+        get() = behindFpsState.value
         set(value) {
-            keepRunningState.value = value
-            PrefManager.setBoolean(KEEP_RUNNING, value)
+            behindFpsState.value = value
+            PrefManager.setBoolean(KEEP_RUNNING, value > 0)
+            if (value > 0) PrefManager.setFloat(BEHIND_FPS, value.toFloat())
+            applyBehindFps()
+            // The home page is in front of the game right now
+            if (OeziRunning.away) PluviaApp.xServerView?.getxServer()?.setHidden(true)
         }
+
+    /** Whether a game goes on while another app is in front. */
+    val keepRunning: Boolean get() = behindFps > 0
+
+    /** Behind the home page even a game that is to stop behind other apps goes on, so it gets the least there is. */
+    private fun applyBehindFps() = XServer.setHiddenFrameRate(if (behindFps > 0) behindFps else 5)
 
     /** Whether one finger held still on the game is a right click. */
     private val holdRightClickState by lazy { mutableStateOf(PrefManager.getBoolean(HOLD_RIGHT_CLICK, true)) }
@@ -141,6 +158,7 @@ internal object OeziPrefs {
     @JvmStatic
     fun applyTo(view: InputControlsView) {
         TouchpadView.setHoldRightClick(holdRightClick)
+        applyBehindFps()
         InputControlsView.setOeziStyle(glassControls)
         view.setControlScale(controlScale)
     }

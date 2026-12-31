@@ -20,8 +20,8 @@ object GamescopeCommandQueue {
     private var fpsLimit: Int? = null
     private var cursorVisible: Boolean? = null
 
-    /** The game goes on while another app or the home page is in front; nobody sees more than a few frames then. */
-    private var hidden = false
+    /** The most frames per second while another app or the home page is in front, 0 while the game is on screen. */
+    private var hiddenFps = 0
 
     /** Desired Scaling Mode (the scaler); applied by spawning the guest client. */
     private var scaler: GamescopeScalingMode? = null
@@ -122,15 +122,13 @@ object GamescopeCommandQueue {
     /** Set the frame-rate cap (0 = uncapped); re-applied with the rest of the state. */
     fun setFpsLimit(fps: Int) = update { fpsLimit = fps }
 
-    /** Set whether the game is out of sight; it then draws at most [HIDDEN_FPS] frames per second. */
+    /** Set the most frames per second for a game that is out of sight, or 0 when it is on screen again. */
     @JvmStatic
-    fun setHidden(value: Boolean) = update { hidden = value }
-
-    private const val HIDDEN_FPS = 30
+    fun setHidden(fps: Int) = update { hiddenFps = fps }
 
     private fun fpsNow(): Int {
         val limit = fpsLimit ?: 0
-        return if (hidden && (limit == 0 || limit > HIDDEN_FPS)) HIDDEN_FPS else limit
+        return if (hiddenFps > 0 && (limit == 0 || limit > hiddenFps)) hiddenFps else limit
     }
 
     /** Set whether gamescope draws the cursor; re-applied with the rest of the state. */

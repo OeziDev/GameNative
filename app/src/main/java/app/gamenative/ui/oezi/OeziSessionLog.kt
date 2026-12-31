@@ -161,7 +161,7 @@ internal object OeziSessionLog {
             "driver=${c.graphicsDriver}(${c.graphicsDriverConfig})", "dx=${c.dxWrapper}(${c.dxWrapperConfig})",
             "renderer=${c.displayRenderer}/${c.displayServer}", "present=${c.rendererPresentMode}", "screen=${c.screenSize}",
             "audio=${c.audioDriver}", "cpu=${c.cpuList}", "startup=${c.startupSelection}", "suspend=${c.suspendPolicy}",
-            "keepRunning=${OeziPrefs.keepRunning}",
+            "behind=${OeziPrefs.behindFps}fps",
         ).joinToString(" ")
     }
 

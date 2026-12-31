@@ -4,6 +4,7 @@
 #include "VulkanRendererContext.h"
 #include "../lsfg/vk_dispatch.h"
 #include <chrono>
+#include <cmath>
 #include <stdexcept>
 #include <cstdlib>
 #include <cstring>
@@ -335,10 +336,33 @@ void VulkanRendererContext::createLogicalDevice() {
     vk_.GetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
 }
 
+// A 1280x720 game on a 3120x1440 display used to be drawn with 4.5 million pixels for every frame, only to enlarge it.
+// The display can enlarge by itself while it shows the picture, so the engine draws the game's own pixels and hands over
+// a small picture: a quarter of the drawing, of the memory traffic and of the memory. Sharpening and the other effects,
+// and the filter without smoothing, need the pixels of the display.
+VkExtent2D VulkanRendererContext::drawExtent(VkExtent2D display) const {
+    if (display.width == 0 || display.height == 0 || containerWidth <= 0 || containerHeight <= 0) return display;
+    if (activeEffectId != 0 || activeEffectMask != 0 || filterMode != 0) return display;
+
+    // How many pixels of the display one pixel of the game covers. Up to a quarter more is not worth a second scaling.
+    auto side = [](uint32_t full, float scale, int game) -> uint32_t {
+        const float pixels = (float)full * scale / (float)game;
+        if (!(pixels > 1.25f)) return full;
+        // The same number of pixels left and right of the picture, so that every pixel of the game hits one of ours
+        const int border = (int)lroundf(((float)full / pixels - (float)game) * 0.5f);
+        const int size = game + 2 * border;
+        return size >= 64 && size < (int)full ? (uint32_t)size : full;
+    };
+    return {side(display.width, sceneScaleX, containerWidth), side(display.height, sceneScaleY, containerHeight)};
+}
+
 void VulkanRendererContext::createSwapchain() {
     VkSurfaceCapabilitiesKHR caps;
     vk_.GetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice,surface,&caps);
-    swapchainExt=(caps.currentExtent.width!=0xFFFFFFFF)?caps.currentExtent:VkExtent2D{(uint32_t)surfaceWidth,(uint32_t)surfaceHeight};
+    displayExt=(caps.currentExtent.width!=0xFFFFFFFF)?caps.currentExtent:VkExtent2D{(uint32_t)surfaceWidth,(uint32_t)surfaceHeight};
+    drawnFor=drawExtent(displayExt);
+    swapchainExt=drawnFor;
+    if (swapchainExt.width < caps.minImageExtent.width || swapchainExt.height < caps.minImageExtent.height) swapchainExt=displayExt;
     uint32_t fmtN=0; vk_.GetPhysicalDeviceSurfaceFormatsKHR(physicalDevice,surface,&fmtN,nullptr);
     std::vector<VkSurfaceFormatKHR> fmts(fmtN); vk_.GetPhysicalDeviceSurfaceFormatsKHR(physicalDevice,surface,&fmtN,fmts.data());
     swapchainFmt = VK_FORMAT_R8G8B8A8_UNORM;
@@ -384,6 +408,8 @@ void VulkanRendererContext::createSwapchain() {
     ci.compositeAlpha=compositeAlpha; ci.presentMode=presentMode; ci.clipped=VK_TRUE;
     ci.oldSwapchain=oldSwapchain;
     if (vk_.CreateSwapchainKHR(device,&ci,nullptr,&swapchain)!=VK_SUCCESS) throw std::runtime_error("swapchain");
+    __android_log_print(ANDROID_LOG_WARN,"OeziEngine","draws %ux%u for a display of %ux%u",
+        swapchainExt.width,swapchainExt.height,displayExt.width,displayExt.height);
     RLOG("swapchain created: %dx%d format=%d presentMode=%d compositeAlpha=%d imgCount=%u",
         swapchainExt.width,swapchainExt.height,(int)swapchainFmt,(int)presentMode,(int)compositeAlpha,imgCount);
     if (oldSwapchain!=VK_NULL_HANDLE) vk_.DestroySwapchainKHR(device,oldSwapchain,nullptr);
@@ -882,6 +908,17 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, VkFramebuffer targe
     vk_.CmdSetViewport(cb, 0, 1, &vp);
     VkRect2D sc{{0,0},tgtExt}; vk_.CmdSetScissor(cb, 0, 1, &sc);
 
+    // Drawn in the game's own size, a picture that lies half a pixel off would be blurred for nothing
+    const bool exact = !toXr && (swapchainExt.width != displayExt.width || swapchainExt.height != displayExt.height);
+    auto snap = [exact](float& lo, float& hi, uint32_t size, int texels) {
+        if (!exact) return;
+        const float a = (lo + 1.f) * 0.5f * (float)size, b = (hi + 1.f) * 0.5f * (float)size;
+        if (fabsf((b - a) - (float)texels) >= 1.f) return;
+        const float from = roundf(a);
+        lo = from / (float)size * 2.f - 1.f;
+        hi = (from + (float)texels) / (float)size * 2.f - 1.f;
+    };
+
     vk_.CmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
     for (auto& d : draws) {
         if (d.ds==VK_NULL_HANDLE) continue;
@@ -891,6 +928,8 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, VkFramebuffer targe
         pc.ndcY0=(oy+(float)d.y*sy)/ch*2.f-1.f;
         pc.ndcX1=(ox+(float)(d.x+d.w)*sx)/cw*2.f-1.f;
         pc.ndcY1=(oy+(float)(d.y+d.h)*sy)/ch*2.f-1.f;
+        snap(pc.ndcX0, pc.ndcX1, tgtExt.width, d.w);
+        snap(pc.ndcY0, pc.ndcY1, tgtExt.height, d.h);
         pc.useTexAlpha = 0;
         pc.effectId = activeEffectId;
         pc.sharpness = activeSharpness;
@@ -912,6 +951,8 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, VkFramebuffer targe
         WindowPushConstants cpc{};
         cpc.ndcX0=(ox+cx*sx)/cw*2.f-1.f; cpc.ndcY0=(oy+cy*sy)/ch*2.f-1.f;
         cpc.ndcX1=(ox+(cx+curW)*sx)/cw*2.f-1.f; cpc.ndcY1=(oy+(cy+curH)*sy)/ch*2.f-1.f;
+        snap(cpc.ndcX0, cpc.ndcX1, tgtExt.width, curW);
+        snap(cpc.ndcY0, cpc.ndcY1, tgtExt.height, curH);
         cpc.useTexAlpha = 1;
         cpc.effectId = 0;
         cpc.sharpness = 0.f;
@@ -1128,6 +1169,13 @@ void VulkanRendererContext::renderFrame() {
     }
     if (surfaceWidth==0||surfaceHeight==0) return;
 
+    // Another filter, an effect or another place on the screen can ask for another size
+    if (!fbResized.load() && swapchain != VK_NULL_HANDLE) {
+        std::lock_guard<std::mutex> lk(renderMutex);
+        const VkExtent2D wanted = drawExtent(displayExt);
+        if (wanted.width != drawnFor.width || wanted.height != drawnFor.height) fbResized.store(true);
+    }
+
     if (fbResized.load()) {
         for (auto& f:inFlightFences) {
             if (f != VK_NULL_HANDLE) vk_.WaitForFences(device,1,&f,VK_TRUE,UINT64_MAX);
@@ -1136,7 +1184,11 @@ void VulkanRendererContext::renderFrame() {
         bool ok=false;
         try{createSwapchain();createFramebuffers();createCmdBufs();imgInFlight.assign(swapchainImages.size(),VK_NULL_HANDLE);
 ok=true;}catch(...){}
-        if (ok) fbResized.store(false);
+        if (ok) {
+            fbResized.store(false);
+            // The picture has to be drawn again in the new size, also when the game sends nothing new
+            needsRender.store(true);
+        }
         return;
     }
 

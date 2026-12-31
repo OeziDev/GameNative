@@ -10,6 +10,9 @@ What is different:
 - Going to the background and back is one locked step, and never waits for a display that takes no more frames.
 - Buffers of an old resolution are given back instead of being kept until the window closes.
 - The drawing thread has a display priority and tells Android how much work a frame is (performance hints).
+- Draws in the game's own size and lets the display enlarge the picture. A 1280x720 game on a 3120x1440 display takes
+  about a quarter of the pixels, of the memory traffic and of the memory for finished pictures. With an effect, FSR or
+  the filter without smoothing it draws in the display's size, because those work on the display's pixels.
 - Built with -O3 and link-time optimisation for ARMv8.2.
 
 When it is chosen, every game is drawn by it, also those that are set to Gamescope (see `OeziEngine.draws`). HDR and

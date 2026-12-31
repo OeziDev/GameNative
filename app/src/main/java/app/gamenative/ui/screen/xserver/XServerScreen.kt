@@ -2771,14 +2771,7 @@ fun XServerScreen(
 
                             if (!PluviaApp.isActivityInForeground && !neverSuspend && !OeziPrefs.keepRunning) {
                                 PluviaApp.xEnvironment?.onPause()
-                                if (manualResumeMode) {
-                                    view.post {
-                                        PluviaApp.isOverlayPaused = true
-                                        Timber.d("Game paused after environment setup while app was backgrounded (manual resume required)")
-                                    }
-                                } else {
-                                    Timber.d("Game paused after environment setup while app was backgrounded")
-                                }
+                                Timber.d("Game paused after environment setup while app was backgrounded")
                             }
                         } catch (e: Exception) {
                             Timber.e(e, "Error during wine setup operations")

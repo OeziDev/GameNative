@@ -672,12 +672,8 @@ class MainActivity : ComponentActivity() {
                         runCatching { webView.onPause() }.onFailure { Timber.w(it, "webView.onPause failed") }
                         SteamService.onGameProcessesSuspended()
                     }
-                    if (PluviaApp.isManualSuspendMode()) {
-                        PluviaApp.isOverlayPaused = true
-                        Timber.d("Game paused due to app backgrounded (manual resume required)")
-                    } else {
-                        Timber.d("Game paused due to app backgrounded")
-                    }
+                    // The player chose this pause for the time away, so coming back ends it, whatever the suspend policy
+                    Timber.d("Game paused due to app backgrounded")
                 }
             }
         }

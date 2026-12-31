@@ -451,12 +451,21 @@ public class XServer {
     /** Whether the game's picture is out of sight: another app or the home page is in front. */
     public void setHidden(boolean hidden) {
         PresentExtension present = getExtension(PresentExtension.MAJOR_OPCODE);
-        if (present != null) present.setHiddenFrameRate(hidden ? HIDDEN_FRAME_RATE : 0);
+        if (present != null) present.setHiddenFrameRate(hidden ? hiddenFrameRate : 0);
         // Gamescope has a limit of its own
-        app.gamenative.display.GamescopeCommandQueue.setHidden(hidden);
+        app.gamenative.display.GamescopeCommandQueue.setHidden(hidden ? hiddenFrameRate : 0);
     }
 
-    private static final int HIDDEN_FRAME_RATE = 30;
+    private static volatile int hiddenFrameRate = 5;
+
+    /** The most frames per second a game draws while it is out of sight. */
+    public static void setHiddenFrameRate(int fps) {
+        hiddenFrameRate = Math.max(1, fps);
+    }
+
+    public static int getHiddenFrameRate() {
+        return hiddenFrameRate;
+    }
 
     /** Frames the games have handed over so far. */
     public long getPresentedFrames() {

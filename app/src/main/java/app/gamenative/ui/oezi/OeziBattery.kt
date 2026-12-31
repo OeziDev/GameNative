@@ -99,6 +99,7 @@ internal fun OeziBackgroundRows() {
     val scope = rememberCoroutineScope()
     var free by remember { mutableStateOf(OeziBattery.isFree(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { free = OeziBattery.isFree(context) }
+    OeziBehindRow()
     YouRow(
         text = stringResource(R.string.oezi_battery_row),
         icon = Icons.Rounded.BatteryChargingFull,

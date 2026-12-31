@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RocketLaunch
@@ -203,17 +203,23 @@ internal fun OeziHomeTab(
                     },
                 )
                 add(
-                    Tile(Icons.Filled.Layers, R.string.oezi_tile_background, on = OeziPrefs.keepRunning) {
-                        OeziPrefs.keepRunning = !OeziPrefs.keepRunning
-                    },
-                )
-                add(
                     Tile(Icons.Filled.RadioButtonChecked, R.string.oezi_tile_menu_button, on = OeziPrefs.menuButton) {
                         OeziPrefs.menuButton = !OeziPrefs.menuButton
                     },
                 )
             }
             Grid(items = tiles, columns = if (wide) 3 else 2) { _, tile -> TileCell(tile) }
+
+            GroupTitle(R.string.oezi_behind_title)
+            Grid(items = OeziPrefs.BEHIND_CHOICES, columns = 5) { _, fps ->
+                TextCell(behindText(fps), selected = fps == OeziPrefs.behindFps) { OeziPrefs.behindFps = fps }
+            }
+            Text(
+                text = stringResource(R.string.oezi_behind_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 2.dp, top = 5.dp),
+            )
 
             GroupTitle(R.string.oezi_section_buttons)
             ButtonLook()
@@ -434,6 +440,36 @@ private fun RowScope.ChoiceCell(
 
 /** A quick action. [on] null means it has no on/off state. */
 private class Tile(val icon: ImageVector, val labelRes: Int, val on: Boolean? = null, val onClick: () -> Unit)
+
+/** One of several short choices next to each other. */
+@Composable
+private fun RowScope.TextCell(text: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = PluviaTheme.shape(14.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val (fill, edge) = cellColors(selected)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(fill)
+            .border(1.5.dp, edge, shape)
+            .focusRing(interaction, shape, width = 2.dp)
+            .selectable(selected = selected, interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 3.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text = text,
+            fontSize = 13.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) OeziTurquoise else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
 
 @Composable
 private fun RowScope.TileCell(tile: Tile) {

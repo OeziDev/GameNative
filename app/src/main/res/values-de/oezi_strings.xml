@@ -134,7 +134,10 @@
     <string name="oezi_key_close">Tastatur schließen</string>
     <string name="oezi_key_move">Tastatur verschieben</string>
     <string name="oezi_tile_right_click">Halten = Rechtsklick</string>
-    <string name="oezi_tile_background">Im Hintergrund</string>
+    <string name="oezi_behind_title">Im Hintergrund</string>
+    <string name="oezi_behind_row">Spiel im Hintergrund</string>
+    <string name="oezi_behind_pause">Anhalten</string>
+    <string name="oezi_behind_hint">Weniger FPS schonen das Telefon. Ein angehaltenes Spiel steht still und läuft weiter, wenn du zurück bist.</string>
     <string name="oezi_game_channel">Laufendes Spiel</string>
     <string name="oezi_game_running">Das Spiel läuft. Tippen, um zurückzukehren.</string>
     <string name="oezi_game_held">Pausiert, dem Telefon wurde der Speicher knapp. Läuft weiter, wenn du zurück bist.</string>

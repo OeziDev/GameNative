@@ -134,7 +134,10 @@
     <string name="oezi_key_close">Klavyeyi kapat</string>
     <string name="oezi_key_move">Klavyeyi taşı</string>
     <string name="oezi_tile_right_click">Basılı tut: sağ tık</string>
-    <string name="oezi_tile_background">Arka planda</string>
+    <string name="oezi_behind_title">Arka planda</string>
+    <string name="oezi_behind_row">Arka planda oyun</string>
+    <string name="oezi_behind_pause">Dondur</string>
+    <string name="oezi_behind_hint">Az FPS telefonu daha az yorar. Dondurulan oyun tamamen durur, dönünce devam eder.</string>
     <string name="oezi_game_channel">Çalışan oyun</string>
     <string name="oezi_game_running">Oyun çalışıyor. Dönmek için dokun.</string>
     <string name="oezi_game_held">Telefonun belleği doldu, oyun duraklatıldı. Dönünce devam eder.</string>
